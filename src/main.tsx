@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import { lazy, Suspense, useCallback, useEffect, useState, type ComponentType } from 'react'
-import { components, concepts, findConcept, lessonLink, modules, orderedConcepts, relationships,
+import { components, concepts, findConcept, lessonLink, modules, orderedConcepts,
   search, subjectLink, subjects, type Concept } from './curriculum'
 import './style.css'
 
@@ -37,7 +37,6 @@ function App() {
   const [bookmarks, setBookmarks] = useStored<string[]>('conceptlab-bookmarks', [])
   const [completed, setCompleted] = useStored<string[]>('conceptlab-completed', [])
   const [reading, setReading] = useStored<Record<string, number>>('conceptlab-reading', {})
-  const [navOpen, setNavOpen] = useState(false)
   const [, page, subject, slug, anchor] = route.split('/')
   const active = concepts.find(concept => page === 'lesson' && concept.subjectId === subject && concept.slug === slug)
   const scrollToSection = useCallback((node: HTMLElement | null) => {
@@ -48,7 +47,7 @@ function App() {
   const currentIndex = active ? orderedConcepts.indexOf(active) : -1
 
   useEffect(() => {
-    const handle = () => { setRoute(location.hash || '#/'); setQuery(''); setNavOpen(false) }
+    const handle = () => { setRoute(location.hash || '#/'); setQuery('') }
     window.addEventListener('hashchange', handle)
     return () => window.removeEventListener('hashchange', handle)
   }, [])
@@ -83,14 +82,14 @@ function App() {
   }, [])
   const results = query.trim() ? search(query) : []
   const toggle = (values: string[], key: string) => values.includes(key) ? values.filter(id => id !== key) : [...values, key]
-  const connectionList = active ? relationships.filter(edge => edge.source === active.id || edge.target === active.id) : []
   const resume = orderedConcepts.find(concept => !completed.includes(concept.id) && reading[concept.id]) ??
     orderedConcepts.find(concept => !completed.includes(concept.id))
   const availableSubjects = page === 'subjects' && activeSubject ? [activeSubject] : subjects
 
   return <>
-    <header><a className="brand" href="#/"><span className="logo" aria-hidden="true">C</span>ConceptLab</a>
-      <button className="menu" onClick={() => setNavOpen(!navOpen)} aria-expanded={navOpen}>Menu</button>
+    <header className="topbar"><a className="brand" href="#/">ConceptLab<span aria-hidden="true">↗</span></a>
+      <nav aria-label="Main navigation">{navigation.map(([title, href]) =>
+        <a key={href} href={href} aria-current={route === href ? 'page' : undefined}>{title}</a>)}</nav>
       <div className="search">
         <input id="global-search" type="search" aria-label="Search concepts" placeholder="Search concepts…" value={query}
           onChange={event => setQuery(event.target.value)} />
@@ -104,80 +103,47 @@ function App() {
       </button>
     </header>
     <div className="shell">
-      <aside className={navOpen ? 'sidebar open' : 'sidebar'}>
-        <nav aria-label="Main navigation">{navigation.map(([title, href]) =>
-          <a key={href} href={href} aria-current={route === href ? 'page' : undefined}>
-            <span aria-hidden="true">{['◈', '▤', '◇', '▷', '⟳', '♧'][navigation.findIndex(item => item[1] === href)]}</span>{title}
-          </a>)}</nav>
-        <div className="course-nav"><span className="eyebrow">CURRICULUM</span>
-          {subjects.map(item => <details key={item.id} open={item.id === (subject ?? subjects[0]?.id)}>
-            <summary>{item.title}</summary>
-            <a href={subjectLink(item.id)}>Subject overview</a>
-            {modules.filter(module => module.subjectId === item.id).map(module =>
-              <details key={module.id} open={module.id === active?.moduleId || !active}>
-                <summary>{module.title}</summary>
-                {concepts.filter(concept => concept.subjectId === item.id && concept.moduleId === module.id)
-                  .map(concept => <a key={concept.id} href={lessonLink(concept)}
-                    aria-current={concept.id === active?.id ? 'page' : undefined}>{concept.title}</a>)}
-              </details>)}
-          </details>)}
-        </div>
-      </aside>
       <main>
         <Suspense fallback={<p role="status">Loading…</p>}>
-        {active ? <div className="lesson-layout">
-          <article>
-            <div className="breadcrumb"><a href="#/subjects">Subjects</a> / <a href={subjectLink(active.subjectId)}>{activeSubject?.title}</a></div>
-            <span className="eyebrow">{active.difficulty}</span>
-            <h1>{active.title}</h1><p className="lead">{active.summary}</p>
+        {active ? <article className="workspace">
+          <div className="workspace-head">
+            <div><a href={subjectLink(active.subjectId)}>{activeSubject?.title}</a><h1>{active.title}</h1></div>
             <div className="toolbar">
               <button aria-pressed={bookmarks.includes(active.id)} onClick={() => setBookmarks(toggle(bookmarks, active.id))}>
-                {bookmarks.includes(active.id) ? 'Bookmarked' : 'Bookmark lesson'}
+                {bookmarks.includes(active.id) ? 'Saved' : 'Save lesson'}
               </button>
               <button aria-pressed={completed.includes(active.id)} onClick={() => setCompleted(toggle(completed, active.id))}>
                 {completed.includes(active.id) ? 'Completed' : 'Mark complete'}
               </button>
             </div>
-            {!!activeLabs.length && <div className="lesson-scenes">
-              {activeLabs.map(id => {
-                const Scene = labViews[id]
-                return <Scene key={id} />
-              })}
-            </div>}
-            <label className="reading">Reading progress <progress max="100" value={reading[active.id] ?? 0} /></label>
-            {active.sections.map(section => {
-              const View = sectionViews[section.path]
-              const key = `${active.id}/${section.id}`
-              return <section key={key} id={section.id} className="lesson-section" ref={anchor === section.id ? scrollToSection : undefined}>
-                <div className="section-heading"><h2>{section.title}</h2>
-                  <button aria-label={`Bookmark ${section.title}`} aria-pressed={bookmarks.includes(key)}
-                    onClick={() => setBookmarks(toggle(bookmarks, key))}>{bookmarks.includes(key) ? '★' : '☆'}</button>
-                </div>
-                <details open={anchor === section.id || !activeLabs.length}>
-                  <summary>Read explanation</summary>
-                  <View />
+          </div>
+          <div className="workspace-body">
+            <div className="workbench">
+              <div className="bench-bar"><strong>Explore</strong><span>{active.summary}</span></div>
+              {activeLabs.map(id => { const Scene = labViews[id]; return <Scene key={id} /> })}
+            </div>
+            <aside className="field-notes">
+              <h2>Field notes</h2>
+              {active.sections.map(section => {
+                const View = sectionViews[section.path]
+                const key = active.id + '/' + section.id
+                return <details key={key} id={section.id} className="lesson-section" open={anchor === section.id || !activeLabs.length}
+                  ref={anchor === section.id ? scrollToSection : undefined}>
+                  <summary>{section.title}</summary>
+                  <div className="note-content"><View />
+                    <button aria-pressed={bookmarks.includes(key)} onClick={() => setBookmarks(toggle(bookmarks, key))}>
+                      {bookmarks.includes(key) ? 'Saved' : 'Save note'}
+                    </button>
+                  </div>
                 </details>
-              </section>
-            })}
-            <footer className="lesson-footer">
-              {orderedConcepts[currentIndex - 1] && <a href={lessonLink(orderedConcepts[currentIndex - 1])}>← {orderedConcepts[currentIndex - 1].title}</a>}
-              {orderedConcepts[currentIndex + 1] && <a href={lessonLink(orderedConcepts[currentIndex + 1])}>{orderedConcepts[currentIndex + 1].title} →</a>}
-            </footer>
-          </article>
-          <aside className="toc">
-            <nav aria-label="On this page"><h2>On this page</h2>
-              {active.sections.map(section => <a key={section.id} href={lessonLink(active, section.id)}>{section.title}</a>)}
-            </nav>
-            {!!connectionList.length && <><h2>Related concepts</h2>
-              {connectionList.map(edge => {
-                const related = findConcept(edge.source === active.id ? edge.target : edge.source)
-                return related && <div key={`${edge.source}-${edge.type}-${edge.target}`}>
-                  <a href={lessonLink(related)}>{related.title}</a><small>{edge.description}</small>
-                </div>
               })}
-            </>}
-          </aside>
-        </div> : page === 'map' ? <><h1>Knowledge map</h1><p className="lead">Explore how concepts connect across the curriculum.</p><KnowledgeMap /></>
+            </aside>
+          </div>
+          <footer className="lesson-footer">
+            {orderedConcepts[currentIndex - 1] && <a href={lessonLink(orderedConcepts[currentIndex - 1])}>← {orderedConcepts[currentIndex - 1].title}</a>}
+            {orderedConcepts[currentIndex + 1] && <a href={lessonLink(orderedConcepts[currentIndex + 1])}>{orderedConcepts[currentIndex + 1].title} →</a>}
+          </footer>
+        </article> : page === 'map' ? <><h1>Knowledge map</h1><p className="lead">Explore how concepts connect across the curriculum.</p><KnowledgeMap /></>
         : page === 'playground' ? <><h1>Playground</h1><div className="stack">{components.map(component => {
           const Lab = labViews[component.id]
           return <Lab key={component.id} />
@@ -207,14 +173,22 @@ function App() {
           </section>)}</div></>
         : page ? <><h1>Page unavailable</h1><a href="#/">Back to overview</a></>
         : <>
-          <div className="studio-intro"><h1>Explore a concept</h1>
-            {resume && <a className="primary" href={lessonLink(resume)}>{reading[resume.id] ? 'Continue learning' : 'Start exploring'}</a>}
+          <div className="atlas-head"><h1>Course atlas</h1>
+            {resume && <a className="primary" href={lessonLink(resume)}>{reading[resume.id] ? 'Resume lesson' : 'Start exploring'} ↗</a>}
           </div>
-          <div className="scene home-scene"><div className="scene-title"><h2>Arrays in memory</h2><a href="#/lesson/programming/array-memory">Open lesson →</a></div>
-            {(() => { const Scene = labViews['array-memory']; return <Scene /> })()}
+          <div className="atlas">
+            {subjects.map(item => {
+              const lessons = orderedConcepts.filter(concept => concept.subjectId === item.id)
+              return <section key={item.id} className="atlas-lane">
+                <h2><a href={subjectLink(item.id)}>{item.title}</a></h2>
+                {lessons.length ? <div className="atlas-path">{lessons.map(concept =>
+                  <a className="atlas-stop" key={concept.id} href={lessonLink(concept)}>
+                    <span className="atlas-node" aria-hidden="true" />
+                    <span>{concept.title}</span><small>{completed.includes(concept.id) ? 'Complete' : 'Open lab ↗'}</small>
+                  </a>)}</div> : <small>No lessons yet</small>}
+              </section>
+            })}
           </div>
-          <div className="list-heading"><h2>Explore lessons</h2><a href="#/subjects">View curriculum →</a></div>
-          <div className="cards">{orderedConcepts.map(concept => <LessonCard key={concept.id} concept={concept} />)}</div>
         </>}
         </Suspense>
       </main>

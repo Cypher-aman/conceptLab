@@ -1,9 +1,12 @@
 import { useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 
 const base = 0x1000
 const address = (value: number) => '0x' + value.toString(16).toUpperCase().padStart(4, '0')
 
 export default function ArrayMemory() {
+  const reduceMotion = useReducedMotion()
+  const [write, setWrite] = useState(0)
   const [input, setInput] = useState('42, -7, 256, 19')
   const [size, setSize] = useState(2)
   const [values, setValues] = useState([42, -7, 256, 19])
@@ -30,6 +33,7 @@ export default function ArrayMemory() {
         return
       }
       setValues(next)
+      setWrite(previous => previous + 1)
       setSelected(0)
       setHover(null)
       setError('')
@@ -45,13 +49,15 @@ export default function ArrayMemory() {
       <button className="primary" type="submit">Write to memory</button>
     </form>
     {error && <p role="alert">{error}</p>}
+    <div className="scene-inspector"><strong>Try it</strong><p>Write new values, then select a cell to find its starting address.</p></div>
     <div className="memory" aria-label="Simulated memory map">
       {values.map((value, i) => <button key={i} type="button" className="memory-cell" data-active={index === i}
         aria-pressed={selected === i} onPointerEnter={event => { if (event.pointerType === 'mouse') setHover(i) }}
         onPointerLeave={() => setHover(null)} onClick={() => setSelected(i)}>
         <span>array[{i}] · {value}</span>
         <span className="memory-bytes">{bytes(value).map((byte, offset) =>
-          <span key={offset}><small>{address(base + i * size + offset)}</small><strong>{byte}</strong></span>)}</span>
+          <motion.span key={write + ':' + offset} initial={reduceMotion || !write ? false : { opacity: 0, y: -9 }}
+            animate={{ opacity: 1, y: 0 }} transition={{ delay: reduceMotion ? 0 : (i * size + offset) * 0.025 }}><small>{address(base + i * size + offset)}</small><strong>{byte}</strong></motion.span>)}</span>
       </button>)}
     </div>
     <div className="scene-inspector"><strong>array[{index}] = {values[index]}</strong>
