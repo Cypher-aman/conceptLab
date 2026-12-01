@@ -1,0 +1,38 @@
+[
+  {
+    "id": "computer-networks",
+    "title": "Computer Networks",
+    "description": "Follow data from hosts through networks and up the protocol stack.",
+    "moduleIndex": "registry/indexes/computer-networks/modules.json"
+  },
+  {
+    "id": "low-level-design",
+    "title": "Low-Level Design",
+    "description": "Design maintainable software components.",
+    "moduleIndex": "registry/indexes/low-level-design/modules.json"
+  },
+  {
+    "id": "high-level-design",
+    "title": "High-Level Design",
+    "description": "Design systems and reason about their trade-offs.",
+    "moduleIndex": "registry/indexes/high-level-design/modules.json"
+  },
+  {
+    "id": "operating-systems",
+    "title": "Operating Systems",
+    "description": "Understand processes, memory and I/O.",
+    "moduleIndex": "registry/indexes/operating-systems/modules.json"
+  },
+  {
+    "id": "databases",
+    "title": "Databases",
+    "description": "Understand storage, transactions and query execution.",
+    "moduleIndex": "registry/indexes/databases/modules.json"
+  },
+  {
+    "id": "programming",
+    "title": "Programming",
+    "description": "Explore programming languages and implementation techniques.",
+    "moduleIndex": "registry/indexes/programming/modules.json"
+  }
+]

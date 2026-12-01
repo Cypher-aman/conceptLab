@@ -1,0 +1,9 @@
+A client chooses an initial sequence number, say 100, and sends SYN. A listening server chooses its own initial sequence number, say 500, and replies SYN + ACK with acknowledgment 101. The client acknowledges 501. SYN consumes one sequence number, so the first client data byte starts at 101.
+
+| Step | Sender | Flags | Sequence | Acknowledgment |
+| --- | --- | --- | --- | --- |
+| 1 | Client | SYN | 100 | — |
+| 2 | Server | SYN + ACK | 500 | 101 |
+| 3 | Client | ACK | 101 | 501 |
+
+The exchange synchronizes sequence spaces and allows options such as Maximum Segment Size, Window Scale and SACK Permitted to be exchanged. The two directions use independent sequence spaces. A lost SYN or SYN + ACK can be retried, subject to endpoint timeouts. FIN consumes one sequence number when a direction closes. A connection can be half-closed, with one direction still carrying data.

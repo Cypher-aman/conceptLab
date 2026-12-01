@@ -1,0 +1,60 @@
+{
+  "id": "cn.tcp",
+  "title": "Transmission Control Protocol",
+  "subjectId": "computer-networks",
+  "moduleId": "transport-layer",
+  "slug": "tcp",
+  "summary": "See how sequence numbers, acknowledgments and retransmissions make a byte stream reliable.",
+  "keywords": [
+    "TCP",
+    "ACK",
+    "reliability",
+    "retransmission",
+    "handshake"
+  ],
+  "order": 0,
+  "difficulty": "intermediate",
+  "status": "published",
+  "contentPath": "content/computer-networks/tcp/",
+  "sections": [
+    {
+      "id": "fundamentals",
+      "title": "Fundamentals",
+      "summary": "Fundamentals for Transmission Control Protocol.",
+      "path": "content/computer-networks/tcp/fundamentals.mdx",
+      "estimatedTokens": 500
+    },
+    {
+      "id": "handshake",
+      "title": "Connection establishment",
+      "summary": "Connection establishment for Transmission Control Protocol.",
+      "path": "content/computer-networks/tcp/handshake.mdx",
+      "estimatedTokens": 500
+    },
+    {
+      "id": "reliability",
+      "title": "Reliable delivery",
+      "summary": "Reliable delivery for Transmission Control Protocol.",
+      "path": "content/computer-networks/tcp/reliability.mdx",
+      "estimatedTokens": 500
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation and trade-offs",
+      "summary": "Implementation and trade-offs for Transmission Control Protocol.",
+      "path": "content/computer-networks/tcp/implementation.mdx",
+      "estimatedTokens": 500
+    },
+    {
+      "id": "revision",
+      "title": "Revision and interview questions",
+      "summary": "Revision and interview questions for Transmission Control Protocol.",
+      "path": "content/computer-networks/tcp/revision.mdx",
+      "estimatedTokens": 500
+    }
+  ],
+  "visualizations": [
+    "tcp-delivery"
+  ],
+  "version": 1
+}

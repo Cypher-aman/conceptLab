@@ -1,0 +1,8 @@
+[
+  {
+    "source": "cn.tcp",
+    "target": "cn.ip",
+    "type": "builds_on",
+    "description": "TCP carries its segments in IP packets."
+  }
+]

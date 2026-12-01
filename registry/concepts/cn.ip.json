@@ -1,0 +1,36 @@
+{
+  "id": "cn.ip",
+  "title": "Internet Protocol",
+  "subjectId": "computer-networks",
+  "moduleId": "network-layer",
+  "slug": "ip",
+  "summary": "Understand addressing, forwarding and best-effort delivery.",
+  "keywords": [
+    "IP",
+    "packet",
+    "router",
+    "TTL"
+  ],
+  "order": 0,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/computer-networks/ip/",
+  "sections": [
+    {
+      "id": "fundamentals",
+      "title": "Fundamentals",
+      "summary": "Fundamentals for Internet Protocol.",
+      "path": "content/computer-networks/ip/fundamentals.mdx",
+      "estimatedTokens": 500
+    },
+    {
+      "id": "forwarding",
+      "title": "Forwarding and failure",
+      "summary": "Forwarding and failure for Internet Protocol.",
+      "path": "content/computer-networks/ip/forwarding.mdx",
+      "estimatedTokens": 500
+    }
+  ],
+  "visualizations": [],
+  "version": 1
+}

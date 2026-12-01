@@ -1,0 +1,10 @@
+import Quiz from '../../../src/Quiz'
+
+<Quiz question="ACK 1101 is outstanding. Bytes 1201–1300 arrive first. What cumulative ACK can the receiver send?" answers={['1101', '1201', '1301']} correct={0} explanation="The cumulative ACK names the first missing byte. The receiver can buffer later bytes while waiting for 1101–1200." />
+
+## Interview practice
+
+1. Why can two writes be returned by one read, or one write by several reads? Describe how a length-prefixed reader handles both cases.
+2. When ACK 1301 arrives after ACK 1101 was lost, which bytes does the sender know the peer received?
+3. How would you distinguish a zero receive window from a small congestion window when investigating low throughput?
+4. An order was sent just before a disconnect. Why might a retry create a second order, and how would you design around that?

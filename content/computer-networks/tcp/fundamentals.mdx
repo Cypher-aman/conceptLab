@@ -1,0 +1,11 @@
+Imagine uploading a file over a path where a router occasionally drops a packet. Your application needs the original bytes in order. TCP provides that ordered byte stream over [IP](#/lesson/computer-networks/ip), whose service is best effort.
+
+## Bytes and segments
+
+TCP assigns sequence numbers to bytes within each direction of a connection. TCP groups bytes into segments and sends them in IP packets. A receiver uses sequence numbers to put data in order and cumulative acknowledgments to report which contiguous bytes have arrived. A segment can carry data and acknowledge data traveling in the other direction at the same time.
+
+Application writes have no guaranteed relationship to segments or to the peer's reads. A four-byte length prefix, delimiter or application protocol framing is needed when message boundaries matter.
+
+## What reliability means for applications
+
+A TCP acknowledgment indicates that the peer's TCP stack has accepted bytes. An application requiring confirmation that an order was stored needs an application-level response. A connection can still fail, leaving the sender uncertain about the application outcome.

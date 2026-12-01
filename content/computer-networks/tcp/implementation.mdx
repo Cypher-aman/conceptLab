@@ -1,0 +1,21 @@
+## Read a framed message in Java
+
+```java
+static byte[] readFrame(java.io.DataInputStream input) throws java.io.IOException {
+    int size = input.readInt();
+    if (size < 0 || size > 65_536) {
+        throw new java.io.IOException("Invalid frame size");
+    }
+    byte[] message = new byte[size];
+    input.readFully(message);
+    return message;
+}
+```
+
+Wrap a connected socket's input stream in a `DataInputStream`. The sender writes a four-byte big-endian length followed by the payload. `readFully` waits for all bytes or throws on early EOF. Set a socket read timeout separately when the application has a deadline. The size limit caps allocation from untrusted lengths.
+
+## Practical applications and trade-offs
+
+Database clients and HTTP/1.1 commonly use TCP. If an earlier byte is missing, the application must wait even when later bytes are already buffered. With independent streams over one TCP connection, that delay can be shared across streams, as in HTTP/2. QUIC uses UDP datagrams and adds its own reliability and stream ordering, which can keep a gap in one stream from blocking delivery in another.
+
+A slowly reading peer can shrink its advertised receive window and eventually cause writes to block. Design the application to handle deadlines and partial work. After an ambiguous disconnect, a retry can repeat a side effect. Use an application request identifier when the receiver must deduplicate retries.

@@ -1,0 +1,9 @@
+IP gives the network a way to deliver packets across multiple links. A destination IP address identifies where a packet should go. At each hop, the outgoing link has its own rules for delivering the packet to the next router or host.
+
+## Best effort
+
+A packet can be delayed, dropped, duplicated or reordered. IP offers no delivery acknowledgment to the sender. A transport such as TCP can add recovery, while a time-sensitive application may choose to tolerate some loss.
+
+## Who reads what?
+
+A router normally forwards based on the destination IP and its routing table. A receiving host uses the IPv4 Protocol field, or the IPv6 Next Header chain, to identify the payload protocol, such as TCP.

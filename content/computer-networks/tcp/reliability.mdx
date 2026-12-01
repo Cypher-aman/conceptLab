@@ -1,0 +1,13 @@
+import TcpLab from '../../../src/TcpLab'
+
+With cumulative acknowledgments, ACK 1101 means bytes through 1100 arrived contiguously and 1101 is next. If bytes 1101–1200 are missing but bytes 1201–1300 arrive, the cumulative ACK stays at 1101. A receiver that negotiated SACK can also report its received out-of-order block. Once the gap is filled, the cumulative ACK jumps to 1301.
+
+<TcpLab />
+
+## Detecting loss
+
+Try dropping the first transmission of the middle segment. The third segment arrives out of order and triggers a duplicate cumulative ACK in this model. One duplicate ACK is insufficient for classic fast retransmit, so the example uses timeout recovery. Real stacks can infer loss using strategies such as three duplicate ACKs or time-based detection where supported. If an ACK itself disappears, a later cumulative ACK can cover the same bytes. Retransmitted duplicate bytes are identified by sequence number and need no second delivery to the application.
+
+## Two distinct limits
+
+The receiver advertises a window based on available buffer space. The sender also tracks a congestion window based on path conditions. Together they constrain how much data can be outstanding. Increasing the receiver buffer does not by itself remove a congestion limit.

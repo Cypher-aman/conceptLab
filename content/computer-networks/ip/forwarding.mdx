@@ -1,0 +1,5 @@
+A router selects the matching route with the longest destination prefix. If it has both a default route and a route for `192.0.2.0/24`, traffic to `192.0.2.38` matches the latter more specifically. The selected route identifies the outgoing interface and, where applicable, the next hop.
+
+Forwarding decrements the IPv4 TTL or IPv6 Hop Limit. A router discards a packet whose counter expires and ordinarily sends an ICMP Time Exceeded message. This bounds routing loops and lets traceroute use progressively increasing limits to learn about the forward path. Some hops filter or rate-limit responses.
+
+**Check your understanding.** What happens when a router drops a packet carrying TCP data? IP leaves recovery to the endpoints. See [TCP reliable delivery](#/lesson/computer-networks/tcp/reliability).
