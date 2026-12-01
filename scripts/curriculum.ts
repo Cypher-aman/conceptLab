@@ -50,6 +50,9 @@ export function loadCurriculum() {
     for (const id of concept.visualizations) {
       if (!components.some(component => component.id === id)) throw new Error(`Unknown component ${id}`)
     }
+    if (concept.teaching && !concept.sections.some(section => section.id === concept.teaching?.labSection)) {
+      throw new Error(`Unknown experiment section in ${concept.id}`)
+    }
     const directory = `content/${concept.subjectId}/${concept.slug}/`
     if (concept.contentPath !== directory) throw new Error(`Invalid content path for ${concept.id}`)
     return concept.sections.map(section => {

@@ -1,78 +1,211 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
-import { scaleLinear } from 'd3'
-import { deliveryFrames } from './tcpModel'
+import { useState } from 'react'
+import {
+  experiments,
+  parts,
+  receiverAfter,
+  type Experiment,
+  type Event,
+} from './tcpModel'
+
+const scenarios: Record<Experiment, string> = {
+  loss: 'Lose the middle segment',
+  reorder: 'Deliver the last segment first',
+  normal: 'Deliver everything in order',
+  duplicate: 'Deliver a duplicate',
+}
+function eventText(event: Event) {
+  const word = parts[event.part]
+  if (event.action === 'drop') return `Drop “${word}” on the way`
+  if (event.action === 'retry') return `Retransmit “${word}” after timeout`
+  return `Deliver “${word}” to the receiver`
+}
 
 export default function TcpLab() {
-  const [drop, setDrop] = useState(true)
+  const [scenario, setScenario] = useState<Experiment>('loss')
   const [step, setStep] = useState(0)
-  const [playing, setPlaying] = useState(false)
-  const [speed, setSpeed] = useState(1)
-  const dialog = useRef<HTMLDialogElement>(null)
-  const reduceMotion = useReducedMotion()
-  const frames = useMemo(() => deliveryFrames(drop), [drop])
-  const last = frames.length - 1
-  const frame = frames[step]
-  useEffect(() => {
-    if (!playing || step === last) return
-    const timer = window.setTimeout(() => setStep(step + 1), 1100 / speed)
-    return () => window.clearTimeout(timer)
-  }, [last, playing, speed, step])
-
-  const position = scaleLinear().domain([0, 1]).range([90, 510])
-  const active = ['send', 'retry', 'ack', 'lost'].includes(frame.kind)
-  const isAck = frame.kind === 'ack'
-  const diagram = <svg className="packet-diagram" viewBox="0 0 600 150" role="img"
-    aria-label={frame.message}>
-    <path d="M90 78H510" stroke="currentColor" strokeOpacity=".25" strokeDasharray="6 7" />
-    <rect x="28" y="48" width="122" height="60" rx="12" className="host" />
-    <rect x="450" y="48" width="122" height="60" rx="12" className="host" />
-    <text x="89" y="84" textAnchor="middle">Sender</text>
-    <text x="511" y="84" textAnchor="middle">Receiver</text>
-    {active && <motion.g key={step} initial={{ x: position(isAck ? 0.85 : 0.15) }}
-      animate={{ x: position(frame.kind === 'lost' ? 0.5 : isAck ? 0.15 : 0.85) }}
-      transition={{ duration: reduceMotion ? 0 : Math.min(0.56, 0.75 / speed) }}>
-      <rect x="-43" y="14" width="86" height="30" rx="8" className={frame.kind === 'lost' ? 'lost' : 'packet'} />
-      <text x="0" y="34" textAnchor="middle" className="packet-label">
-        {isAck ? `ACK ${frame.ack}` : frame.kind === 'lost' ? 'Dropped' : `SEQ ${frame.sequence}`}
-      </text>
-    </motion.g>}
-  </svg>
-  function changeStep(next: number) {
-    setPlaying(false)
-    setStep(next)
+  const [guess, setGuess] = useState<number | null>(null)
+  const [previousGuess, setPreviousGuess] = useState<number | null>(null)
+  const [inspect, setInspect] = useState(1)
+  const events = experiments[scenario]
+  const state = receiverAfter(events.slice(0, step))
+  const last = events[step - 1]
+  const next = events[step]
+  const prior = receiverAfter(events.slice(0, Math.max(0, step - 1)))
+  let explanation =
+    'The application wrote CACTUS. Each letter is one ASCII byte. The receiver expects byte 101 first.'
+  if (last) {
+    if (last.action === 'drop')
+      explanation =
+        'Nothing reached the receiver. It generates no ACK for this lost segment. The sender will need other evidence of loss.'
+    else if (prior.received.has(last.part))
+      explanation =
+        'These sequence numbers were already received. The receiver acknowledges its current position and discards the duplicate payload.'
+    else if (state.ack === prior.ack)
+      explanation = `The receiver buffers “${parts[last.part]}”. It still needs byte ${state.ack}, so the cumulative ACK stays there.`
+    else
+      explanation = `Bytes 101–${state.ack - 1} are now contiguous. The application can read “${state.readable}” in order. The receiver acknowledges ${state.ack}.`
   }
-  function toggle() {
-    if (step === last) setStep(0)
-    setPlaying(step === last || !playing)
+  function reset(value: Experiment) {
+    setScenario(value)
+    setStep(0)
+    setGuess(null)
+    setPreviousGuess(null)
   }
-  const lab = (expanded: boolean) => <>
-    <div className="lab-heading"><div><span className="eyebrow">TRANSPORT LAYER</span><h3>TCP delivery lab</h3></div>
-      <button onClick={() => expanded ? dialog.current?.close() : dialog.current?.showModal()}>
-        {expanded ? 'Close' : 'Expand'}
-      </button>
+  return (
+    <div className="experiment">
+      <label className="parameter">
+        Delivery scenario
+        <select
+          value={scenario}
+          onChange={(e) => reset(e.target.value as Experiment)}
+        >
+          {Object.entries(scenarios).map(([id, title]) => (
+            <option key={id} value={id}>
+              {title}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="instrument">
+        <div className="instrument-title">
+          <span>Receiver’s byte stream</span>
+          <code>TCP / ASCII</code>
+        </div>
+        <div className="byte-strip">
+          {parts.map((part, i) => {
+            const status =
+              i < state.prefix
+                ? 'Readable'
+                : state.received.has(i)
+                  ? 'Buffered'
+                  : 'Missing'
+            return (
+              <button
+                key={part}
+                data-status={status}
+                aria-pressed={inspect === i}
+                onClick={() => setInspect(i)}
+              >
+                <small>
+                  SEQ {101 + i * 2}–{102 + i * 2}
+                </small>
+                <b>{part}</b>
+                <span>{status}</span>
+              </button>
+            )
+          })}
+        </div>
+        <div className="readouts">
+          <div>
+            <small>Application can read</small>
+            <strong>{state.readable || '∅'}</strong>
+          </div>
+          <div>
+            <small>Next byte expected</small>
+            <strong>{state.ack}</strong>
+          </div>
+        </div>
+        <details className="inspector" open>
+          <summary>Inspect “{parts[inspect]}”</summary>
+          <code>
+            SEQ {101 + inspect * 2} · LEN 2 · HEX{' '}
+            {parts[inspect]
+              .split('')
+              .map((c) => c.charCodeAt(0).toString(16).toUpperCase())
+              .join(' ')}
+          </code>
+        </details>
+      </div>
+      <div className="observation" aria-live="polite">
+        <b>{step ? `Observed · event ${step}` : 'Starting state'}</b>
+        <p>
+          {previousGuess !== null &&
+            (previousGuess === state.ack
+              ? 'Your prediction matched. '
+              : `You predicted ${previousGuess}. `)}
+          {explanation}
+        </p>
+      </div>
+      {next && (
+        <fieldset>
+          <legend>
+            {eventText(next)}. Which byte will the receiver expect next?
+          </legend>
+          <div className="choices">
+            {[101, 103, 105, 107].map((number) => (
+              <button
+                key={number}
+                aria-pressed={guess === number}
+                onClick={() => setGuess(number)}
+              >
+                {number}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
+      <div className="controls">
+        {next && (
+          <button
+            className="primary"
+            onClick={() => {
+              setStep(step + 1)
+              setPreviousGuess(guess)
+              setGuess(null)
+              setInspect(next.part)
+            }}
+          >
+            {guess === null ? 'Observe this event' : 'Test my prediction'} →
+          </button>
+        )}
+        {step > 0 && (
+          <button
+            onClick={() => {
+              setStep(step - 1)
+              setGuess(null)
+              setPreviousGuess(null)
+            }}
+          >
+            Undo event
+          </button>
+        )}
+        <button onClick={() => reset(scenario)}>Start over</button>
+      </div>
+      {step > 0 && (
+        <details className="event-log">
+          <summary>Compare events ({step})</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Event</th>
+                <th>Readable</th>
+                <th>ACK sent</th>
+              </tr>
+            </thead>
+            <tbody>
+              {events.slice(0, step).map((event, index) => {
+                const after = receiverAfter(events.slice(0, index + 1))
+                return (
+                  <tr key={index}>
+                    <td>{eventText(event)}</td>
+                    <td>{after.readable || '∅'}</td>
+                    <td>{event.action === 'drop' ? 'None' : after.ack}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </details>
+      )}
+      <details>
+        <summary>Model assumptions</summary>
+        <p>
+          A connection is established. ACKs return immediately and the receiver
+          buffers out-of-order bytes. Each event includes any resulting ACK. In
+          the loss case one duplicate ACK arrives, and a timer triggers
+          recovery. Real hosts can delay ACKs, use SACK, and vary segment size.
+        </p>
+      </details>
     </div>
-    {diagram}
-    <p className="lab-status" role="status">{frame.message}</p>
-    <dl className="inspect"><div><dt>Next expected byte</dt><dd>{frame.ack}</dd></div>
-      <div><dt>Out-of-order buffer</dt><dd>{frame.buffered.join(', ') || 'Empty'}</dd></div></dl>
-    <div className="lab-controls">
-      <button onClick={() => changeStep(0)}>Reset</button>
-      <button disabled={step === 0} onClick={() => changeStep(step - 1)}>Previous</button>
-      <button className="primary" onClick={toggle}>{step === last ? 'Replay' : playing ? 'Pause' : 'Play'}</button>
-      <button disabled={step === last} onClick={() => changeStep(step + 1)}>Next</button>
-      <label>Speed <select value={speed} onChange={event => setSpeed(Number(event.target.value))}>
-        {[0.5, 1, 2].map(value => <option key={value} value={value}>{value}×</option>)}
-      </select></label>
-      <label><input type="checkbox" checked={drop} onChange={event => {
-        setDrop(event.target.checked)
-        changeStep(0)
-      }} /> Drop middle segment</label>
-    </div>
-    <progress aria-label="Simulation step" max={last} value={step} />
-    <small>Step {step + 1} of {frames.length} · Simplified delivery model</small>
-  </>
-  return <div className="panel lab">{lab(false)}
-    <dialog ref={dialog} className="panel" aria-label="Expanded TCP delivery lab">{lab(true)}</dialog>
-  </div>
+  )
 }

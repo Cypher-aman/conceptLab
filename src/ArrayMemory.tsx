@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 
 const base = 0x1000
-const address = (value: number) => '0x' + value.toString(16).toUpperCase().padStart(4, '0')
+const address = (value: number) =>
+  '0x' + value.toString(16).toUpperCase().padStart(4, '0')
 
 export default function ArrayMemory() {
   const reduceMotion = useReducedMotion()
@@ -14,62 +15,214 @@ export default function ArrayMemory() {
   const [selected, setSelected] = useState(0)
   const [hover, setHover] = useState<number | null>(null)
   const [error, setError] = useState('')
+  const [order, setOrder] = useState('little')
+  const [guess, setGuess] = useState('')
+  const [feedback, setFeedback] = useState('')
   const index = hover ?? selected
   const start = base + index * size
   const bytes = (value: number) => {
     const view = new DataView(new ArrayBuffer(4))
     view.setInt32(0, value, true)
-    return Array.from({ length: size }, (_, i) => view.getUint8(i).toString(16).toUpperCase().padStart(2, '0'))
+    const octets = Array.from({ length: size }, (_, i) =>
+      view.getUint8(i).toString(16).toUpperCase().padStart(2, '0'),
+    )
+    return order === 'little' ? octets : octets.reverse()
   }
 
-  return <div className="scene">
-    <form className="scene-controls" onSubmit={event => {
-      event.preventDefault()
-      const entries = input.split(',').map(item => item.trim())
-      const next = entries.map(Number)
-      const limit = 2 ** (draftSize * 8 - 1)
-      if (next.length > 8 || entries.some(item => !/^-?\d+$/.test(item)) ||
-        next.some(value => value < -limit || value >= limit)) {
-        setError('Enter one to eight integers between ' + -limit + ' and ' + (limit - 1) + '.')
-        return
-      }
-      setSize(draftSize)
-      setValues(next)
-      setWrite(previous => previous + 1)
-      setSelected(0)
-      setHover(null)
-      setError('')
-    }}>
-      <label>Array values<input value={input} onChange={event => setInput(event.target.value)} /></label>
-      <label>Signed integer size<select value={draftSize} onChange={event => setDraftSize(Number(event.target.value))}><option value={1}>1 byte</option><option value={2}>2 bytes</option><option value={4}>4 bytes</option></select></label>
-      <button className="primary" type="submit">Write to memory</button>
-    </form>
-    {error && <p role="alert">{error}</p>}
-    <div className="scene-inspector"><strong>How does an index become a memory address?</strong>
-      <p>Pick an array element to trace its path to RAM. Every element takes {size} {size === 1 ? 'byte' : 'bytes'}.</p>
-      <div className="lab-controls" aria-label="Array elements">{values.map((value, i) =>
-        <button type="button" key={i} aria-pressed={selected === i} onClick={() => { setHover(null); setSelected(i) }}>
-          [{i}] = {value}
-        </button>)}</div>
-      <motion.p key={index + ':' + size} initial={reduceMotion ? false : { opacity: 0.35, x: -8 }}
-        animate={{ opacity: 1, x: 0 }} role="status">
-        Index {index} × {size} bytes = {index * size} bytes from {address(base)} → {address(start)}
-      </motion.p>
-      {write > 0 && <p>Wrote {values.length} elements into {values.length * size} consecutive bytes.</p>}
+  return (
+    <div className="experiment scene">
+      <form
+        className="scene-controls"
+        onSubmit={(event) => {
+          event.preventDefault()
+          const entries = input.split(',').map((item) => item.trim())
+          const next = entries.map(Number)
+          const limit = 2 ** (draftSize * 8 - 1)
+          if (
+            next.length > 8 ||
+            entries.some((item) => !/^-?\d+$/.test(item)) ||
+            next.some((value) => value < -limit || value >= limit)
+          ) {
+            setError(
+              'Enter one to eight integers between ' +
+                -limit +
+                ' and ' +
+                (limit - 1) +
+                '.',
+            )
+            return
+          }
+          setFeedback('')
+          setGuess('')
+          setSize(draftSize)
+          setValues(next)
+          setWrite((previous) => previous + 1)
+          setSelected(0)
+          setHover(null)
+          setError('')
+        }}
+      >
+        <label>
+          Array values
+          <input
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+          />
+        </label>
+        <label>
+          Signed integer size
+          <select
+            value={draftSize}
+            onChange={(event) => setDraftSize(Number(event.target.value))}
+          >
+            <option value={1}>1 byte</option>
+            <option value={2}>2 bytes</option>
+            <option value={4}>4 bytes</option>
+          </select>
+        </label>
+        <button className="primary" type="submit">
+          Write to memory
+        </button>
+      </form>
+      <label className="parameter">
+        Byte order
+        <select
+          value={order}
+          onChange={(event) => setOrder(event.target.value)}
+        >
+          <option value="little">Little-endian</option>
+          <option value="big">Big-endian</option>
+        </select>
+      </label>
+      {error && <p role="alert">{error}</p>}
+      <div className="scene-inspector">
+        <strong>How does an index become a memory address?</strong>
+        <p>
+          Pick an array element to trace its path to RAM. Every element takes{' '}
+          {size} {size === 1 ? 'byte' : 'bytes'}.
+        </p>
+        <div className="lab-controls" aria-label="Array elements">
+          {values.map((value, i) => (
+            <button
+              type="button"
+              key={i}
+              aria-pressed={selected === i}
+              onClick={() => {
+                setHover(null)
+                setSelected(i)
+              }}
+            >
+              [{i}] = {value}
+            </button>
+          ))}
+        </div>
+        <motion.p
+          key={index + ':' + size}
+          initial={reduceMotion ? false : { opacity: 0.35, x: -8 }}
+          animate={{ opacity: 1, x: 0 }}
+          role="status"
+        >
+          Index {index} × {size} bytes = {index * size} bytes from{' '}
+          {address(base)} → {address(start)}
+        </motion.p>
+        {write > 0 && (
+          <p>
+            Wrote {values.length} elements into {values.length * size}{' '}
+            consecutive bytes.
+          </p>
+        )}
+      </div>
+      <div className="memory" aria-label="Simulated memory map">
+        {values.map((value, i) => (
+          <button
+            key={i}
+            type="button"
+            className="memory-cell"
+            data-active={index === i}
+            aria-pressed={selected === i}
+            onPointerEnter={(event) => {
+              if (event.pointerType === 'mouse') setHover(i)
+            }}
+            onPointerLeave={() => setHover(null)}
+            onClick={() => setSelected(i)}
+          >
+            <span>
+              array[{i}] · {value}
+            </span>
+            <span className="memory-bytes">
+              {bytes(value).map((byte, offset) => (
+                <motion.span
+                  key={write + ':' + offset}
+                  initial={
+                    reduceMotion || !write ? false : { opacity: 0, y: -9 }
+                  }
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    delay: reduceMotion ? 0 : (i * size + offset) * 0.025,
+                  }}
+                >
+                  <small>{address(base + i * size + offset)}</small>
+                  <strong>{byte}</strong>
+                </motion.span>
+              ))}
+            </span>
+          </button>
+        ))}
+      </div>
+      <div className="scene-inspector">
+        <strong>
+          array[{index}] = {values[index]}
+        </strong>
+        <code>
+          {address(base)} + {index} × {size} = {address(start)}
+        </code>
+        <p>
+          Bytes {address(start)}–{address(start + size - 1)}.{' '}
+          {order === 'little'
+            ? 'The least significant byte occupies the lowest address.'
+            : 'The most significant byte occupies the lowest address.'}
+        </p>
+      </div>
+      <form
+        className="address-test"
+        onSubmit={(event) => {
+          event.preventDefault()
+          const offset = (values.length - 1) * size
+          const predicted = /^0x[0-9a-f]+$/i.test(guess.trim())
+            ? Number(guess.trim())
+            : NaN
+          setFeedback(
+            predicted === base + offset
+              ? 'Correct. ' +
+                  address(base + offset) +
+                  ' starts the last element.'
+              : 'Start at ' +
+                  address(base) +
+                  ' and skip ' +
+                  (values.length - 1) +
+                  ' elements of ' +
+                  size +
+                  ' bytes. The answer is ' +
+                  address(base + offset) +
+                  '.',
+          )
+        }}
+      >
+        <label>
+          Predict the starting address of the final element
+          <input
+            required
+            placeholder="0x…"
+            value={guess}
+            onChange={(event) => {
+              setGuess(event.target.value)
+              setFeedback('')
+            }}
+          />
+        </label>
+        <button>Check address</button>
+        <p role="status">{feedback}</p>
+      </form>
     </div>
-    <div className="memory" aria-label="Simulated memory map">
-      {values.map((value, i) => <button key={i} type="button" className="memory-cell" data-active={index === i}
-        aria-pressed={selected === i} onPointerEnter={event => { if (event.pointerType === 'mouse') setHover(i) }}
-        onPointerLeave={() => setHover(null)} onClick={() => setSelected(i)}>
-        <span>array[{i}] · {value}</span>
-        <span className="memory-bytes">{bytes(value).map((byte, offset) =>
-          <motion.span key={write + ':' + offset} initial={reduceMotion || !write ? false : { opacity: 0, y: -9 }}
-            animate={{ opacity: 1, y: 0 }} transition={{ delay: reduceMotion ? 0 : (i * size + offset) * 0.025 }}><small>{address(base + i * size + offset)}</small><strong>{byte}</strong></motion.span>)}</span>
-      </button>)}
-    </div>
-    <div className="scene-inspector"><strong>array[{index}] = {values[index]}</strong>
-      <code>{address(base)} + {index} × {size} = {address(start)}</code>
-      <p>Bytes {address(start)}–{address(start + size - 1)}. Little-endian order puts the least significant byte first.</p>
-    </div>
-  </div>
+  )
 }

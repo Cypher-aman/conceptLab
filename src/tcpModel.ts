@@ -1,32 +1,30 @@
-const segments = [1001, 1101, 1201]
-const size = 100
-
-export function deliveryFrames(drop: boolean) {
-  const received = new Set<number>()
-  const frames = [{ kind: 'ready', sequence: 1001, ack: 1001, message: 'Three segments are ready to send.', buffered: [] as number[] }]
-  let next = 1001
-
-  function record(kind: string, sequence: number, message: string) {
-    frames.push({ kind, sequence, ack: next, message, buffered: [...received].filter(byte => byte >= next) })
+export type Experiment = 'loss' | 'reorder' | 'normal' | 'duplicate'
+export type Event = { part: number; action: 'arrive' | 'drop' | 'retry' }
+export const parts = ['CA', 'CT', 'US']
+const arrive = (part: number): Event => ({ part, action: 'arrive' })
+export const experiments: Record<Experiment, Event[]> = {
+  loss: [
+    arrive(0),
+    { part: 1, action: 'drop' },
+    arrive(2),
+    { part: 1, action: 'retry' },
+  ],
+  reorder: [arrive(2), arrive(0), arrive(1)],
+  normal: [arrive(0), arrive(1), arrive(2)],
+  duplicate: [arrive(0), arrive(0), arrive(1), arrive(2)],
+}
+export function receiverAfter(events: Event[]) {
+  const received = new Set(
+    events
+      .filter((event) => event.action !== 'drop')
+      .map((event) => event.part),
+  )
+  let prefix = 0
+  while (received.has(prefix)) prefix++
+  return {
+    received,
+    prefix,
+    ack: 101 + 2 * prefix,
+    readable: parts.slice(0, prefix).join(''),
   }
-
-  function transmit(sequence: number, lost = false, retry = false) {
-    record(retry ? 'retry' : 'send', sequence, `Sender ${retry ? 'retransmits' : 'sends'} bytes ${sequence}–${sequence + size - 1}.`)
-    if (lost) {
-      record('lost', sequence, 'The middle segment is dropped. The receiver sees nothing.')
-      return
-    }
-    received.add(sequence)
-    const previous = next
-    while (received.has(next)) next += size
-    const action = next === previous ? 'Out-of-order bytes are buffered.' : 'Contiguous bytes can be delivered.'
-    record('ack', sequence, `${action} Receiver sends ACK ${next}.`)
-  }
-
-  segments.forEach(sequence => transmit(sequence, drop && sequence === 1101))
-  if (drop) {
-    record('timeout', 1101, 'The oldest unacknowledged segment times out in this example.')
-    transmit(1101, false, true)
-  }
-  return frames
 }

@@ -20,6 +20,10 @@ export const conceptSchema = z.object({
   sections: z.array(z.object({
     id: slug, title: z.string(), summary: z.string(), path, estimatedTokens: z.number().int().positive(),
   })).min(1),
+  teaching: z.object({
+    question: z.string().min(1), outcome: z.string().min(1),
+    challenge: z.string().min(1), answer: z.string().min(1), labSection: slug,
+  }).optional(),
   visualizations: z.array(slug), version: z.number().int().positive(),
 })
 export const relationshipsSchema = z.array(z.object({

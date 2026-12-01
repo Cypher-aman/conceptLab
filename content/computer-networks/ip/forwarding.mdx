@@ -3,3 +3,11 @@ A router selects the matching route with the longest destination prefix. If it h
 Forwarding decrements the IPv4 TTL or IPv6 Hop Limit. A router discards a packet whose counter expires and ordinarily sends an ICMP Time Exceeded message. This bounds routing loops and lets traceroute use progressively increasing limits to learn about the forward path. Some hops filter or rate-limit responses.
 
 **Check your understanding.** What happens when a router drops a packet carrying TCP data? IP leaves recovery to the endpoints. See [TCP reliable delivery](#/lesson/computer-networks/tcp/reliability).
+
+### Reconstruct the failure
+
+Set the initial TTL to 1 and process the packet at the router. The payload still contains H, and the destination address is valid. The router discards the packet when its lifetime expires. Changing the port cannot fix this failure. With TTL 4, inspect the new frame and check which addressing fields survived.
+
+### Where to look in a real application
+
+A successful socket write can mean that the local operating system accepted bytes for sending. To establish delivery at different levels, distinguish a packet observed on the server interface, a TCP acknowledgment and a reply from the server application. Each supports a different conclusion.

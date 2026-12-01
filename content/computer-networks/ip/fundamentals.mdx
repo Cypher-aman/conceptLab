@@ -7,3 +7,7 @@ A packet can be delayed, dropped, duplicated or reordered. IP offers no delivery
 ## Who reads what?
 
 A router normally forwards based on the destination IP and its routing table. A receiving host uses the IPv4 Protocol field, or the IPv6 Next Header chain, to identify the payload protocol, such as TCP.
+
+### A concrete payload
+
+Trace one ASCII letter, H. Its byte value is 0x48. In our example a client sends it to a server on port 8080 across one IPv4 router. The TCP header lets the server recover the right byte stream, the IP header lets routers choose a path, and each Ethernet frame gets the packet across one local link.

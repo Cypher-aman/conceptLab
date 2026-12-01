@@ -21,18 +21,25 @@
       "title": "Fundamentals",
       "summary": "Fundamentals for Internet Protocol.",
       "path": "content/computer-networks/ip/fundamentals.mdx",
-      "estimatedTokens": 500
+      "estimatedTokens": 292
     },
     {
       "id": "forwarding",
       "title": "Forwarding and failure",
       "summary": "Forwarding and failure for Internet Protocol.",
       "path": "content/computer-networks/ip/forwarding.mdx",
-      "estimatedTokens": 500
+      "estimatedTokens": 423
     }
   ],
   "visualizations": [
     "ip-route"
   ],
-  "version": 1
+  "version": 2,
+  "teaching": {
+    "question": "How does one byte cross a network?",
+    "outcome": "Trace the letter H from a client socket to a server. Identify which address changes at the router and which one survives the whole trip.",
+    "challenge": "Two captures on opposite sides of a router show different destination MACs. Can both carry the same IP packet?",
+    "answer": "Yes. The destination IP identifies the server end to end in this example. Each link needs a frame addressed to its own next hop. The router also decrements TTL and updates the IPv4 header checksum.",
+    "labSection": "forwarding"
+  }
 }

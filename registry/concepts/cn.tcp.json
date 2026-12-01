@@ -22,39 +22,46 @@
       "title": "Fundamentals",
       "summary": "Fundamentals for Transmission Control Protocol.",
       "path": "content/computer-networks/tcp/fundamentals.mdx",
-      "estimatedTokens": 500
+      "estimatedTokens": 327
     },
     {
       "id": "handshake",
       "title": "Connection establishment",
       "summary": "Connection establishment for Transmission Control Protocol.",
       "path": "content/computer-networks/tcp/handshake.mdx",
-      "estimatedTokens": 500
+      "estimatedTokens": 251
     },
     {
       "id": "reliability",
       "title": "Reliable delivery",
       "summary": "Reliable delivery for Transmission Control Protocol.",
       "path": "content/computer-networks/tcp/reliability.mdx",
-      "estimatedTokens": 500
+      "estimatedTokens": 346
     },
     {
       "id": "implementation",
       "title": "Implementation and trade-offs",
       "summary": "Implementation and trade-offs for Transmission Control Protocol.",
       "path": "content/computer-networks/tcp/implementation.mdx",
-      "estimatedTokens": 500
+      "estimatedTokens": 408
     },
     {
       "id": "revision",
       "title": "Revision and interview questions",
       "summary": "Revision and interview questions for Transmission Control Protocol.",
       "path": "content/computer-networks/tcp/revision.mdx",
-      "estimatedTokens": 500
+      "estimatedTokens": 239
     }
   ],
   "visualizations": [
     "tcp-delivery"
   ],
-  "version": 1
+  "version": 2,
+  "teaching": {
+    "question": "Why can the last bytes arrive and still be unreadable?",
+    "outcome": "Reassemble the word CACTUS. Predict the next expected byte and explain why a receiver can hold data that the application cannot read yet.",
+    "challenge": "Byte 201 is missing. The receiver already holds 202–205. What happens to its cumulative ACK when byte 201 arrives?",
+    "answer": "Assuming all earlier bytes are present, the gap closes and the ACK jumps to 206. Bytes 201–205 now form a contiguous extension of the stream.",
+    "labSection": "reliability"
+  }
 }

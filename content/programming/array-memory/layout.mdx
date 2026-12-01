@@ -1,3 +1,24 @@
 A fixed-width, contiguous array stores each element immediately after the previous one. The address of index `i` is `base + i × element size`.
 
 This simulation uses signed integers, little-endian byte order and illustrative addresses. Real programs usually work with virtual addresses. Arrays in higher-level languages can use different representations.
+
+### Why multiplication works
+
+At address `0x1000`, a two-byte element occupies `0x1000` and `0x1001`. The next element starts at `0x1002`. The width is fixed, so the machine can calculate any element's location directly. Changing the value changes the stored bytes. Changing the width changes the distance between neighboring elements.
+
+### Inspect the representation in JavaScript
+
+```js
+const bytes = new ArrayBuffer(4)
+const view = new DataView(bytes)
+view.setInt16(0, 42, true)
+view.setInt16(2, -7, true)
+console.log([...new Uint8Array(bytes)]) // [42, 0, 249, 255]
+console.log(view.getInt16(2, true))     // -7
+```
+
+The final argument requests little-endian order. The bits for signed 16-bit −7 form 0xFFF9 in two’s complement. Reading those same bytes with the opposite byte order gives a different value. Try 256 in the lab to see the byte with value 1 change position.
+
+### Where the model breaks down
+
+JavaScript's ordinary Array can contain values of different types. A typed array or DataView gives you an explicit element representation. An array of object references can keep its reference slots contiguous while the objects themselves live elsewhere. A buffer of four bytes cannot hold a two-byte read starting at offset three. DataView throws RangeError for that read.

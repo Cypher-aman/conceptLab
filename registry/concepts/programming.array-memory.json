@@ -23,11 +23,18 @@
       "title": "Contiguous layout",
       "summary": "See how fixed-size elements occupy consecutive addresses.",
       "path": "content/programming/array-memory/layout.mdx",
-      "estimatedTokens": 140
+      "estimatedTokens": 469
     }
   ],
   "visualizations": [
     "array-memory"
   ],
-  "version": 1
+  "version": 2,
+  "teaching": {
+    "question": "Where does array[2] actually live?",
+    "outcome": "Turn an index into a byte address, inspect a signed integer in memory, and predict how changing element width changes the layout.",
+    "challenge": "An array begins at 0x1000. If each element occupies four bytes, where does index 3 start?",
+    "answer": "Three elements precede it, so skip 3 × 4 = 12 bytes. Twelve is C in hexadecimal. The element starts at 0x100C and spans through 0x100F.",
+    "labSection": "layout"
+  }
 }
