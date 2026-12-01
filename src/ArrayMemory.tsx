@@ -8,6 +8,7 @@ export default function ArrayMemory() {
   const reduceMotion = useReducedMotion()
   const [write, setWrite] = useState(0)
   const [input, setInput] = useState('42, -7, 256, 19')
+  const [draftSize, setDraftSize] = useState(2)
   const [size, setSize] = useState(2)
   const [values, setValues] = useState([42, -7, 256, 19])
   const [selected, setSelected] = useState(0)
@@ -26,12 +27,13 @@ export default function ArrayMemory() {
       event.preventDefault()
       const entries = input.split(',').map(item => item.trim())
       const next = entries.map(Number)
-      const limit = 2 ** (size * 8 - 1)
+      const limit = 2 ** (draftSize * 8 - 1)
       if (next.length > 8 || entries.some(item => !/^-?\d+$/.test(item)) ||
         next.some(value => value < -limit || value >= limit)) {
         setError('Enter one to eight integers between ' + -limit + ' and ' + (limit - 1) + '.')
         return
       }
+      setSize(draftSize)
       setValues(next)
       setWrite(previous => previous + 1)
       setSelected(0)
@@ -39,17 +41,22 @@ export default function ArrayMemory() {
       setError('')
     }}>
       <label>Array values<input value={input} onChange={event => setInput(event.target.value)} /></label>
-      <label>Signed integer size<select value={size} onChange={event => {
-        const width = Number(event.target.value)
-        setSize(width)
-        setValues(previous => previous.map(value => width === 1 ? (value << 24) >> 24 :
-          width === 2 ? (value << 16) >> 16 : value))
-        setError('')
-      }}><option value={1}>1 byte</option><option value={2}>2 bytes</option><option value={4}>4 bytes</option></select></label>
+      <label>Signed integer size<select value={draftSize} onChange={event => setDraftSize(Number(event.target.value))}><option value={1}>1 byte</option><option value={2}>2 bytes</option><option value={4}>4 bytes</option></select></label>
       <button className="primary" type="submit">Write to memory</button>
     </form>
     {error && <p role="alert">{error}</p>}
-    <div className="scene-inspector"><strong>Try it</strong><p>Write new values, then select a cell to find its starting address.</p></div>
+    <div className="scene-inspector"><strong>How does an index become a memory address?</strong>
+      <p>Pick an array element to trace its path to RAM. Every element takes {size} {size === 1 ? 'byte' : 'bytes'}.</p>
+      <div className="lab-controls" aria-label="Array elements">{values.map((value, i) =>
+        <button type="button" key={i} aria-pressed={selected === i} onClick={() => { setHover(null); setSelected(i) }}>
+          [{i}] = {value}
+        </button>)}</div>
+      <motion.p key={index + ':' + size} initial={reduceMotion ? false : { opacity: 0.35, x: -8 }}
+        animate={{ opacity: 1, x: 0 }} role="status">
+        Index {index} × {size} bytes = {index * size} bytes from {address(base)} → {address(start)}
+      </motion.p>
+      {write > 0 && <p>Wrote {values.length} elements into {values.length * size} consecutive bytes.</p>}
+    </div>
     <div className="memory" aria-label="Simulated memory map">
       {values.map((value, i) => <button key={i} type="button" className="memory-cell" data-active={index === i}
         aria-pressed={selected === i} onPointerEnter={event => { if (event.pointerType === 'mouse') setHover(i) }}
