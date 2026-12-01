@@ -31,6 +31,8 @@
       "estimatedTokens": 500
     }
   ],
-  "visualizations": [],
+  "visualizations": [
+    "ip-route"
+  ],
   "version": 1
 }

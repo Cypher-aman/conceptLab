@@ -1,0 +1,15 @@
+[
+  {
+    "id": "programming.array-memory",
+    "title": "Arrays in memory",
+    "keywords": [
+      "array",
+      "memory",
+      "RAM",
+      "bytes",
+      "address",
+      "endianness"
+    ],
+    "path": "registry/concepts/programming.array-memory.json"
+  }
+]

@@ -1,0 +1,33 @@
+{
+  "id": "programming.array-memory",
+  "title": "Arrays in memory",
+  "subjectId": "programming",
+  "moduleId": "data-layout",
+  "slug": "array-memory",
+  "summary": "Write an array and inspect its byte layout and element addresses.",
+  "keywords": [
+    "array",
+    "memory",
+    "RAM",
+    "bytes",
+    "address",
+    "endianness"
+  ],
+  "order": 0,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/programming/array-memory/",
+  "sections": [
+    {
+      "id": "layout",
+      "title": "Contiguous layout",
+      "summary": "See how fixed-size elements occupy consecutive addresses.",
+      "path": "content/programming/array-memory/layout.mdx",
+      "estimatedTokens": 140
+    }
+  ],
+  "visualizations": [
+    "array-memory"
+  ],
+  "version": 1
+}

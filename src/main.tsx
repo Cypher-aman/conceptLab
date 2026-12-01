@@ -26,7 +26,7 @@ function useStored<T,>(key: string, initial: T) {
 function LessonCard({ concept }: { concept: Concept }) {
   return <a className="panel card" href={lessonLink(concept)}>
     <span className="eyebrow">{concept.difficulty}</span>
-    <h3>{concept.title}</h3><p>{concept.summary}</p><span className="action">Open lesson →</span>
+    <h3>{concept.title}</h3><span className="action">Explore →</span>
   </a>
 }
 
@@ -43,6 +43,7 @@ function App() {
   const scrollToSection = useCallback((node: HTMLElement | null) => {
     if (node) requestAnimationFrame(() => node.scrollIntoView())
   }, [route])
+  const activeLabs = active?.visualizations ?? []
   const activeSubject = subjects.find(item => item.id === subject)
   const currentIndex = active ? orderedConcepts.indexOf(active) : -1
 
@@ -137,6 +138,12 @@ function App() {
                 {completed.includes(active.id) ? 'Completed' : 'Mark complete'}
               </button>
             </div>
+            {!!activeLabs.length && <div className="lesson-scenes">
+              {activeLabs.map(id => {
+                const Scene = labViews[id]
+                return <Scene key={id} />
+              })}
+            </div>}
             <label className="reading">Reading progress <progress max="100" value={reading[active.id] ?? 0} /></label>
             {active.sections.map(section => {
               const View = sectionViews[section.path]
@@ -146,7 +153,10 @@ function App() {
                   <button aria-label={`Bookmark ${section.title}`} aria-pressed={bookmarks.includes(key)}
                     onClick={() => setBookmarks(toggle(bookmarks, key))}>{bookmarks.includes(key) ? '★' : '☆'}</button>
                 </div>
-                <View />
+                <details open={anchor === section.id || !activeLabs.length}>
+                  <summary>Read explanation</summary>
+                  <View />
+                </details>
               </section>
             })}
             <footer className="lesson-footer">
@@ -197,18 +207,11 @@ function App() {
           </section>)}</div></>
         : page ? <><h1>Page unavailable</h1><a href="#/">Back to overview</a></>
         : <>
-          <div className="hero panel"><div className="hero-copy">
-            <span className="eyebrow">YOUR COMPUTER SCIENCE CURRICULUM</span>
-            <h1>See how it works.</h1>
-            <p>Explore computer science through connected lessons, practical examples and simulations you can control.</p>
-            {resume && <a className="primary" href={lessonLink(resume)}>{reading[resume.id] ? 'Continue learning' : 'Start learning'} →</a>}
-            <a className="hero-link" href="#/subjects">Browse subjects</a>
-          </div><div className="hero-art" aria-hidden="true"><i /><i /><i /><div className="hero-core">⌘</div></div></div>
-          <div className="metrics panel">
-            <div><strong>{subjects.length}</strong><span>Subjects</span></div>
-            <div><strong>{concepts.length}</strong><span>Lessons</span></div>
-            <div><strong>{components.length}</strong><span>Interactive labs</span></div>
-            <div><strong>{concepts.filter(concept => completed.includes(concept.id)).length}/{concepts.length}</strong><span>Lessons completed</span></div>
+          <div className="studio-intro"><h1>Explore a concept</h1>
+            {resume && <a className="primary" href={lessonLink(resume)}>{reading[resume.id] ? 'Continue learning' : 'Start exploring'}</a>}
+          </div>
+          <div className="scene home-scene"><div className="scene-title"><h2>Arrays in memory</h2><a href="#/lesson/programming/array-memory">Open lesson →</a></div>
+            {(() => { const Scene = labViews['array-memory']; return <Scene /> })()}
           </div>
           <div className="list-heading"><h2>Explore lessons</h2><a href="#/subjects">View curriculum →</a></div>
           <div className="cards">{orderedConcepts.map(concept => <LessonCard key={concept.id} concept={concept} />)}</div>

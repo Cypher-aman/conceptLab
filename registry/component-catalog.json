@@ -3,5 +3,15 @@
     "id": "tcp-delivery",
     "title": "TCP Delivery Lab",
     "path": "src/TcpLab.tsx"
+  },
+  {
+    "id": "array-memory",
+    "title": "Arrays in memory",
+    "path": "src/ArrayMemory.tsx"
+  },
+  {
+    "id": "ip-route",
+    "title": "IP forwarding",
+    "path": "src/IpRoute.tsx"
   }
 ]

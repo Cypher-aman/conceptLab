@@ -1,8 +1,4 @@
-import TcpLab from '../../../src/TcpLab'
-
 With cumulative acknowledgments, ACK 1101 means bytes through 1100 arrived contiguously and 1101 is next. If bytes 1101–1200 are missing but bytes 1201–1300 arrive, the cumulative ACK stays at 1101. A receiver that negotiated SACK can also report its received out-of-order block. Once the gap is filled, the cumulative ACK jumps to 1301.
-
-<TcpLab />
 
 ## Detecting loss
 

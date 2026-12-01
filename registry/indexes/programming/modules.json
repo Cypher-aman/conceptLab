@@ -1,1 +1,9 @@
-[]
+[
+  {
+    "id": "data-layout",
+    "subjectId": "programming",
+    "title": "Data layout",
+    "order": 0,
+    "conceptIndex": "registry/indexes/programming/data-layout.json"
+  }
+]
