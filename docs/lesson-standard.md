@@ -7,3 +7,11 @@ Start with prerequisites and intuition. Explain the problem, fundamentals and st
 Give the lesson one question a learner can answer with evidence. Use a concrete input that persists across diagrams, document sections and experiments. Show the current state, invite a prediction, let the learner change one condition, and explain the observed difference. Label every field needed to interpret the result. Use stable diagrams and meaningful transitions, descriptive action buttons, keyboard access, and text equivalents. Follow the demonstration with a transfer problem using different values or a new failure. Identify model assumptions. A player can supplement the experiment where timing matters.
 
 Use the concept registry for links, section navigation, lab discovery and prerequisites. For a tailored opening question and revision prompt, add the optional teaching object to the concept record. Lessons without an entry use their registered title and summary.
+
+## A first visit by a complete beginner
+
+Start with a visible, familiar example and one question someone can answer without knowing the vocabulary. Let the learner change one thing and see the consequence. Introduce each technical name beside its visible referent. Use the same objects, positions and values while moving from the everyday view to the computer's notation. Show a location label separately from the contents at that location.
+
+Give each small scene a before-state, a learner action and an explained after-state. Offer a combined replay with pause and manual advancement. End with a fresh input that tests the same principle. Keep advanced controls available separately. Add small manipulable figures to relevant document sections when code or terminology introduces another mechanism.
+
+These choices draw on the Institute of Education Sciences practice guide [Organizing Instruction and Study to Improve Student Learning](https://ies.ed.gov/ncee/wwc/PracticeGuide/1) and Mayer and Fiorella's [Principles for Managing Essential Processing in Multimedia Learning](https://www.cambridge.org/core/books/abs/cambridge-handbook-of-multimedia-learning/principles-for-managing-essential-processing-in-multimedia-learning/A9E77D0172F905AC957689D1771E2888).

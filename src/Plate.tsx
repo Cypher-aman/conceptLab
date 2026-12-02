@@ -15,8 +15,8 @@ export default function Plate({
       : ['#faf7d4', '#dae2b7', '#ffbd77', '#f18750']
   const names =
     kind === 'tcp'
-      ? ['READABLE', 'GAP', 'BUFFERED']
-      : ['PAYLOAD', 'TCP', 'IPv4', 'ETHERNET']
+      ? ['CAN READ', 'MISSING', 'WAITING']
+      : ['LETTER', 'PROGRAM', 'COMPUTER', 'NEXT STOP']
   return (
     <svg
       className={'plate ' + (compact ? 'compact' : '')}
@@ -24,7 +24,7 @@ export default function Plate({
       role="img"
       aria-label={
         kind === 'array-memory'
-          ? 'Four consecutive two-byte memory words starting at address 0x1000'
+          ? 'Four scorecards. The third card shows three points.'
           : kind === 'tcp'
             ? 'Three byte ranges with a gap between readable and buffered data'
             : 'Exploded view of four nested network protocol layers'
@@ -38,34 +38,43 @@ export default function Plate({
       <rect width="480" height="304" fill="#202e29" />
       <rect width="480" height="304" fill={`url(#${id})`} />
       {kind === 'array-memory' ? (
-        <g transform="translate(58 80)">
-          {[0, 1, 2, 3].map((n) => (
-            <g key={n} transform={`translate(${n * 75} ${n * 12})`}>
-              <path
-                d="M0 34 38 10 106 31 69 56Z"
-                fill={palette[n]}
-                stroke="#29392c"
-                strokeWidth="2"
+        <g>
+          <path d="M54 200H418" stroke="#a3b5a0" strokeDasharray="4 7" />
+          {[2, 5, 3, 4].map((score, i) => (
+            <g
+              key={score}
+              transform={`translate(${34 + i * 105} ${86 + (i % 2) * 4})`}
+            >
+              <rect x="2" y="6" width="91" height="102" rx="9" fill="#121e18" />
+              <rect
+                width="91"
+                height="102"
+                rx="9"
+                fill={i === 2 ? '#ffbd83' : '#e4e9cd'}
+                stroke={i === 2 ? '#ff9b63' : '#aec1a8'}
+                strokeWidth="3"
               />
-              <path
-                d="M0 34 69 56 69 99 0 77Z"
-                fill="#d8d9a9"
-                stroke="#263728"
-                strokeWidth="2"
-              />
-              <path
-                d="M69 56 106 31 106 73 69 99Z"
-                fill="#a2b392"
-                stroke="#263728"
-                strokeWidth="2"
-              />
-              <text x="16" y="61" transform="rotate(17 16 61)" fill="#1e3429">
-                [{n}]
-              </text>
+              {(score === 2
+                ? [0, 4]
+                : score === 3
+                  ? [0, 2, 4]
+                  : score === 4
+                    ? [0, 1, 3, 4]
+                    : [0, 1, 2, 3, 4]
+              ).map((n) => (
+                <circle
+                  key={n}
+                  cx={[29, 62, 45, 29, 62][n]}
+                  cy={[33, 33, 51, 69, 69][n]}
+                  r="6.7"
+                  fill={i === 2 ? '#a34126' : '#334c40'}
+                />
+              ))}
             </g>
           ))}
-          <text x="0" y="165" fill="#f2edd5">
-            0x1000 + index × 2
+          <path d="M256 211v11h62v-11" stroke="#ffc599" fill="none" />
+          <text x="287" y="248" fill="#ffe1bc" textAnchor="middle">
+            third score
           </text>
         </g>
       ) : kind === 'tcp' ? (
@@ -138,7 +147,7 @@ export default function Plate({
             fill="#1e3429"
             fontSize="24"
           >
-            0x48
+            H
           </text>
         </g>
       )}

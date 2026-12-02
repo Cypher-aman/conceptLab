@@ -29,7 +29,7 @@
       "title": "Connection establishment",
       "summary": "Connection establishment for Transmission Control Protocol.",
       "path": "content/computer-networks/tcp/handshake.mdx",
-      "estimatedTokens": 251
+      "estimatedTokens": 309
     },
     {
       "id": "reliability",
@@ -43,7 +43,7 @@
       "title": "Implementation and trade-offs",
       "summary": "Implementation and trade-offs for Transmission Control Protocol.",
       "path": "content/computer-networks/tcp/implementation.mdx",
-      "estimatedTokens": 408
+      "estimatedTokens": 430
     },
     {
       "id": "revision",
@@ -56,12 +56,12 @@
   "visualizations": [
     "tcp-delivery"
   ],
-  "version": 2,
+  "version": 3,
   "teaching": {
-    "question": "Why can the last bytes arrive and still be unreadable?",
-    "outcome": "Reassemble the word CACTUS. Predict the next expected byte and explain why a receiver can hold data that the application cannot read yet.",
-    "challenge": "Byte 201 is missing. The receiver already holds 202–205. What happens to its cumulative ACK when byte 201 arrives?",
-    "answer": "Assuming all earlier bytes are present, the gap closes and the ACK jumps to 206. Bytes 201–205 now form a contiguous extension of the stream.",
+    "question": "How do scattered letters become a word again?",
+    "outcome": "Send CACTUS in three pieces. Discover why the receiver sometimes has to wait, even when the last letters are already there.",
+    "challenge": "The word FROG travels as FR and OG. OG reaches the receiver first. When can the program read the word?",
+    "answer": "When FR arrives, both pieces make one unbroken sequence. Until then OG can wait in a buffer.",
     "labSection": "reliability"
   }
 }

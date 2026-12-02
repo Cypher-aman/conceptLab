@@ -1,3 +1,9 @@
+import { Handshake } from '../../../src/stories/CloseUps'
+
+Before sending the word, the two computers agree where to start counting in each direction. Follow one opening message at a time.
+
+<Handshake/>
+
 A client chooses an initial sequence number, say 100, and sends SYN. A listening server chooses its own initial sequence number, say 500, and replies SYN + ACK with acknowledgment 101. The client acknowledges 501. SYN consumes one sequence number, so the first client data byte starts at 101.
 
 | Step | Sender | Flags | Sequence | Acknowledgment |

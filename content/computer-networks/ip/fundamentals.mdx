@@ -1,3 +1,5 @@
+import { ByteSwitches } from '../../../src/stories/CloseUps'
+
 IP gives the network a way to deliver packets across multiple links. A destination IP address identifies where a packet should go. At each hop, the outgoing link has its own rules for delivering the packet to the next router or host.
 
 ## Best effort
@@ -11,3 +13,5 @@ A router normally forwards based on the destination IP and its routing table. A 
 ### A concrete payload
 
 Trace one ASCII letter, H. Its byte value is 0x48. In our example a client sends it to a server on port 8080 across one IPv4 router. The TCP header lets the server recover the right byte stream, the IP header lets routers choose a path, and each Ethernet frame gets the packet across one local link.
+
+<ByteSwitches initial={72}/>

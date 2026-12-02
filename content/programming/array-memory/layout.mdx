@@ -1,10 +1,22 @@
+import { ByteSwitches } from '../../../src/stories/CloseUps'
+
 A fixed-width, contiguous array stores each element immediately after the previous one. The address of index `i` is `base + i × element size`.
 
 This simulation uses signed integers, little-endian byte order and illustrative addresses. Real programs usually work with virtual addresses. Arrays in higher-level languages can use different representations.
 
 ### Why multiplication works
 
-At address `0x1000`, a two-byte element occupies `0x1000` and `0x1001`. The next element starts at `0x1002`. The width is fixed, so the machine can calculate any element's location directly. Changing the value changes the stored bytes. Changing the width changes the distance between neighboring elements.
+At location 100, a two-byte score occupies 100 and 101. The next score starts at 102. The width is fixed, so the machine can calculate any element's location directly. Changing the value changes the stored bytes. Changing the width changes the distance between neighboring elements.
+
+### How can one byte hold a number?
+
+A bit has two possible states. Eight bits make a byte. The score 3 uses the switches worth 2 and 1. Turn off the 1 to predict the new score.
+
+<ByteSwitches initial={3}/>
+
+### Why does a tool write 00?
+
+Hexadecimal groups values in sixteens. Two hex digits show one byte. For the score 3 in two bytes, a little-endian tool shows `03 00`: three in the low byte, zero in the high byte. The label `0x68` on the first space means 6 × 16 + 8 = location 104. The label tells you **where**; the digits inside tell you **what is stored**.
 
 ### Inspect the representation in JavaScript
 

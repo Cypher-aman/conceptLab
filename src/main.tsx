@@ -1,3 +1,5 @@
+import VisualLesson from './stories/VisualLesson'
+import { isTopic } from './stories/lessons'
 import { createPortal } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import {
@@ -153,6 +155,9 @@ function LessonRow({
 function homeFeature(last: string, completed: string[]) {
   return (
     orderedConcepts.find((c) => c.id === last && !completed.includes(c.id)) ??
+    orderedConcepts.find(
+      (c) => c.slug === 'array-memory' && !completed.includes(c.id),
+    ) ??
     orderedConcepts.find((c) => !completed.includes(c.id)) ??
     orderedConcepts[0]
   )
@@ -349,6 +354,9 @@ function Lesson({
             >
               The question
             </a>
+            {isTopic(c.slug) && (
+              <a href={lessonLink(c, 'visual-guide')}>Visual walkthrough</a>
+            )}
             {c.sections.map((s) => (
               <a
                 key={s.id}
@@ -399,11 +407,23 @@ function Lesson({
             <p className="lead">{info?.outcome ?? c.summary}</p>
             <div className="intro-tools">
               {saveButton(c.id, 'Save lesson')}
-              <a href={lessonLink(c, info?.labSection ?? c.sections[0].id)}>
-                Jump to experiment ↓
+              <a
+                href={lessonLink(
+                  c,
+                  isTopic(c.slug)
+                    ? 'visual-guide'
+                    : (info?.labSection ?? c.sections[0].id),
+                )}
+              >
+                Start the walkthrough ↓
               </a>
             </div>
           </section>
+          {isTopic(c.slug) && (
+            <div id="visual-guide">
+              <VisualLesson key={c.id} topic={c.slug} />
+            </div>
+          )}
           {connected
             .filter(
               (r) =>
@@ -430,7 +450,12 @@ function Lesson({
                   {saveButton(c.id + '/' + s.id, 'Save ' + s.title)}
                 </div>
                 {s.id === (info?.labSection ?? c.sections[0].id) &&
-                  c.visualizations.map((id) => <Lab key={id} id={id} />)}
+                  c.visualizations.map((id) => (
+                    <details className="tech-detail" key={id}>
+                      <summary>Open the technical experiment</summary>
+                      <Lab id={id} />
+                    </details>
+                  ))}
                 <div className="prose">
                   <View />
                 </div>
@@ -554,7 +579,17 @@ function Playground({ id }: { id?: string }) {
                 </p>
               </>
             )}
-            <Lab key={selected.id} id={selected.id} />
+            {lesson && isTopic(lesson.slug) ? (
+              <>
+                <VisualLesson key={lesson.id} topic={lesson.slug} />
+                <details key={selected.id} className="tech-detail">
+                  <summary>Explore the technical controls</summary>
+                  <Lab id={selected.id} />
+                </details>
+              </>
+            ) : (
+              <Lab key={selected.id} id={selected.id} />
+            )}
           </div>
         )}
       </div>

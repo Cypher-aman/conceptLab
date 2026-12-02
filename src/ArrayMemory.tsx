@@ -1,17 +1,18 @@
 import { useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 
-const base = 0x1000
-const address = (value: number) =>
-  '0x' + value.toString(16).toUpperCase().padStart(4, '0')
+const base = 100
 
 export default function ArrayMemory() {
+  const [hex, setHex] = useState(false)
+  const address = (v: number) =>
+    hex ? '0x' + v.toString(16).toUpperCase() : String(v)
   const reduceMotion = useReducedMotion()
   const [write, setWrite] = useState(0)
-  const [input, setInput] = useState('42, -7, 256, 19')
+  const [input, setInput] = useState('2, 5, 3, 4')
   const [draftSize, setDraftSize] = useState(2)
   const [size, setSize] = useState(2)
-  const [values, setValues] = useState([42, -7, 256, 19])
+  const [values, setValues] = useState([2, 5, 3, 4])
   const [selected, setSelected] = useState(0)
   const [hover, setHover] = useState<number | null>(null)
   const [error, setError] = useState('')
@@ -24,7 +25,9 @@ export default function ArrayMemory() {
     const view = new DataView(new ArrayBuffer(4))
     view.setInt32(0, value, true)
     const octets = Array.from({ length: size }, (_, i) =>
-      view.getUint8(i).toString(16).toUpperCase().padStart(2, '0'),
+      hex
+        ? view.getUint8(i).toString(16).toUpperCase().padStart(2, '0')
+        : String(view.getUint8(i)),
     )
     return order === 'little' ? octets : octets.reverse()
   }
@@ -85,6 +88,19 @@ export default function ArrayMemory() {
         </button>
       </form>
       <label className="parameter">
+        Number labels{' '}
+        <select
+          value={hex ? 'hex' : 'decimal'}
+          onChange={(e) => {
+            setHex(e.target.value === 'hex')
+            setFeedback('')
+          }}
+        >
+          <option value="decimal">Everyday numbers</option>
+          <option value="hex">Hexadecimal (base 16)</option>
+        </select>
+      </label>
+      <label className="parameter">
         Byte order
         <select
           value={order}
@@ -132,6 +148,10 @@ export default function ArrayMemory() {
           </p>
         )}
       </div>
+      <p>
+        Small labels give each space’s location. The larger number is stored
+        inside.
+      </p>
       <div className="memory" aria-label="Simulated memory map">
         {values.map((value, i) => (
           <button
@@ -188,7 +208,7 @@ export default function ArrayMemory() {
         onSubmit={(event) => {
           event.preventDefault()
           const offset = (values.length - 1) * size
-          const predicted = /^0x[0-9a-f]+$/i.test(guess.trim())
+          const predicted = /^(?:0x[0-9a-f]+|[0-9]+)$/i.test(guess.trim())
             ? Number(guess.trim())
             : NaN
           setFeedback(
@@ -212,7 +232,7 @@ export default function ArrayMemory() {
           Predict the starting address of the final element
           <input
             required
-            placeholder="0x…"
+            placeholder={hex ? '0x…' : 'Location number'}
             value={guess}
             onChange={(event) => {
               setGuess(event.target.value)
