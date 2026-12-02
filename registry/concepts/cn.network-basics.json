@@ -1,0 +1,44 @@
+{
+  "id": "cn.network-basics",
+  "title": "Devices and local networks",
+  "subjectId": "computer-networks",
+  "moduleId": "network-basics",
+  "slug": "network-basics",
+  "summary": "Distinguish local communication from a trip through a router.",
+  "keywords": [
+    "what",
+    "a",
+    "network",
+    "does",
+    "networks"
+  ],
+  "order": 0,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/computer-networks/network-basics/",
+  "sections": [
+    {
+      "id": "explore",
+      "title": "Try it",
+      "summary": "Distinguish local communication from a trip through a router.",
+      "path": "content/computer-networks/network-basics/explore.mdx",
+      "estimatedTokens": 78
+    },
+    {
+      "id": "mechanism",
+      "title": "Explain what happened",
+      "summary": "If the ISP link fails, what can two hosts on the same working LAN still do?",
+      "path": "content/computer-networks/network-basics/mechanism.mdx",
+      "estimatedTokens": 108
+    }
+  ],
+  "teaching": {
+    "question": "Why can a laptop print when the internet is down?",
+    "outcome": "Distinguish local communication from a trip through a router.",
+    "challenge": "If the ISP link fails, what can two hosts on the same working LAN still do?",
+    "answer": "Exchange local data. The router’s internet uplink is unnecessary for same-link delivery.",
+    "labSection": "explore"
+  },
+  "visualizations": [],
+  "version": 1
+}

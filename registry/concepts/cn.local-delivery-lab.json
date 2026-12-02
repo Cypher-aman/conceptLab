@@ -1,0 +1,43 @@
+{
+  "id": "cn.local-delivery-lab",
+  "title": "Lab: reach a neighbor",
+  "subjectId": "computer-networks",
+  "moduleId": "join-network",
+  "slug": "local-delivery-lab",
+  "summary": "Bring a new laptop onto Wi-Fi and deliver an IPv4 frame to a local printer.",
+  "keywords": [
+    "joining",
+    "a",
+    "network",
+    "lab"
+  ],
+  "order": 7,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/computer-networks/local-delivery-lab/",
+  "sections": [
+    {
+      "id": "explore",
+      "title": "Try it",
+      "summary": "Bring a new laptop onto Wi-Fi and deliver an IPv4 frame to a local printer.",
+      "path": "content/computer-networks/local-delivery-lab/explore.mdx",
+      "estimatedTokens": 90
+    },
+    {
+      "id": "mechanism",
+      "title": "Explain what happened",
+      "summary": "Which milestones can succeed while the ISP is unreachable?",
+      "path": "content/computer-networks/local-delivery-lab/mechanism.mdx",
+      "estimatedTokens": 100
+    }
+  ],
+  "teaching": {
+    "question": "Can you print with the internet disconnected?",
+    "outcome": "Bring a new laptop onto Wi-Fi and deliver an IPv4 frame to a local printer.",
+    "challenge": "Which milestones can succeed while the ISP is unreachable?",
+    "answer": "All four in this lab. Association, local DHCP, ARP and delivery to the printer are local operations.",
+    "labSection": "explore"
+  },
+  "visualizations": [],
+  "version": 1
+}

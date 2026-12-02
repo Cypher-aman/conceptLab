@@ -1,0 +1,43 @@
+{
+  "id": "cn.link-performance",
+  "title": "Speed, distance and delay",
+  "subjectId": "computer-networks",
+  "moduleId": "link-performance",
+  "slug": "link-performance",
+  "summary": "Change file size, link rate and distance independently.",
+  "keywords": [
+    "how",
+    "data",
+    "travels",
+    "delay"
+  ],
+  "order": 1,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/computer-networks/link-performance/",
+  "sections": [
+    {
+      "id": "explore",
+      "title": "Try it",
+      "summary": "Change file size, link rate and distance independently.",
+      "path": "content/computer-networks/link-performance/explore.mdx",
+      "estimatedTokens": 82
+    },
+    {
+      "id": "mechanism",
+      "title": "Explain what happened",
+      "summary": "Which delay remains if the link rate increases but distance stays fixed?",
+      "path": "content/computer-networks/link-performance/mechanism.mdx",
+      "estimatedTokens": 120
+    }
+  ],
+  "teaching": {
+    "question": "Why can a faster link still feel slow?",
+    "outcome": "Change file size, link rate and distance independently.",
+    "challenge": "Which delay remains if the link rate increases but distance stays fixed?",
+    "answer": "Propagation delay. The signal still travels the same distance.",
+    "labSection": "explore"
+  },
+  "visualizations": [],
+  "version": 1
+}

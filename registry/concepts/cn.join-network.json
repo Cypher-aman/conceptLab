@@ -1,0 +1,43 @@
+{
+  "id": "cn.join-network",
+  "title": "From association to a usable address",
+  "subjectId": "computer-networks",
+  "moduleId": "join-network",
+  "slug": "join-network",
+  "summary": "Separate link access, address configuration and neighbor discovery.",
+  "keywords": [
+    "joining",
+    "a",
+    "network",
+    "join"
+  ],
+  "order": 6,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/computer-networks/join-network/",
+  "sections": [
+    {
+      "id": "explore",
+      "title": "Try it",
+      "summary": "Separate link access, address configuration and neighbor discovery.",
+      "path": "content/computer-networks/join-network/explore.mdx",
+      "estimatedTokens": 104
+    },
+    {
+      "id": "mechanism",
+      "title": "Explain what happened",
+      "summary": "Does a laptop need DNS to send to a printer whose IP address it already knows?",
+      "path": "content/computer-networks/join-network/mechanism.mdx",
+      "estimatedTokens": 114
+    }
+  ],
+  "teaching": {
+    "question": "What does a laptop need after it joins Wi-Fi?",
+    "outcome": "Separate link access, address configuration and neighbor discovery.",
+    "challenge": "Does a laptop need DNS to send to a printer whose IP address it already knows?",
+    "answer": "No. It still needs a route and, on the local link, an appropriate link-layer destination.",
+    "labSection": "explore"
+  },
+  "visualizations": [],
+  "version": 1
+}

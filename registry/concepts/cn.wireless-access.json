@@ -1,0 +1,44 @@
+{
+  "id": "cn.wireless-access",
+  "title": "Sharing a radio channel",
+  "subjectId": "computer-networks",
+  "moduleId": "wireless-access",
+  "slug": "wireless-access",
+  "summary": "Distinguish shared radio airtime from the ISP link speed.",
+  "keywords": [
+    "wi-fi",
+    "and",
+    "wireless",
+    "access",
+    "wifi"
+  ],
+  "order": 4,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/computer-networks/wireless-access/",
+  "sections": [
+    {
+      "id": "explore",
+      "title": "Try it",
+      "summary": "Distinguish shared radio airtime from the ISP link speed.",
+      "path": "content/computer-networks/wireless-access/explore.mdx",
+      "estimatedTokens": 96
+    },
+    {
+      "id": "mechanism",
+      "title": "Explain what happened",
+      "summary": "Can Wi-Fi contention delay a transfer to a printer on the same LAN?",
+      "path": "content/computer-networks/wireless-access/mechanism.mdx",
+      "estimatedTokens": 96
+    }
+  ],
+  "teaching": {
+    "question": "Why does another device slow down my local transfer?",
+    "outcome": "Distinguish shared radio airtime from the ISP link speed.",
+    "challenge": "Can Wi-Fi contention delay a transfer to a printer on the same LAN?",
+    "answer": "Yes. The transfer needs radio airtime even when it never uses the ISP.",
+    "labSection": "explore"
+  },
+  "visualizations": [],
+  "version": 1
+}

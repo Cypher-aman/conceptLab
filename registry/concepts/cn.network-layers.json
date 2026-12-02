@@ -1,0 +1,43 @@
+{
+  "id": "cn.network-layers",
+  "title": "Messages and wrappers",
+  "subjectId": "computer-networks",
+  "moduleId": "network-layers",
+  "slug": "network-layers",
+  "summary": "Follow one request from application data into a local frame.",
+  "keywords": [
+    "layers",
+    "and",
+    "names",
+    "layers"
+  ],
+  "order": 2,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/computer-networks/network-layers/",
+  "sections": [
+    {
+      "id": "explore",
+      "title": "Try it",
+      "summary": "Follow one request from application data into a local frame.",
+      "path": "content/computer-networks/network-layers/explore.mdx",
+      "estimatedTokens": 92
+    },
+    {
+      "id": "mechanism",
+      "title": "Explain what happened",
+      "summary": "For a remote web server, must the first frame name the server’s MAC?",
+      "path": "content/computer-networks/network-layers/mechanism.mdx",
+      "estimatedTokens": 114
+    }
+  ],
+  "teaching": {
+    "question": "Which label tells which device what to do?",
+    "outcome": "Follow one request from application data into a local frame.",
+    "challenge": "For a remote web server, must the first frame name the server’s MAC?",
+    "answer": "No. On Ethernet it normally names the local gateway, while the IP packet names the server.",
+    "labSection": "explore"
+  },
+  "visualizations": [],
+  "version": 1
+}

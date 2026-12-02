@@ -1,0 +1,44 @@
+{
+  "id": "cn.local-ethernet",
+  "title": "How a switch learns",
+  "subjectId": "computer-networks",
+  "moduleId": "local-ethernet",
+  "slug": "local-ethernet",
+  "summary": "Build a switch forwarding table by watching who sends a frame.",
+  "keywords": [
+    "ethernet",
+    "and",
+    "local",
+    "delivery",
+    "ethernet"
+  ],
+  "order": 3,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/computer-networks/local-ethernet/",
+  "sections": [
+    {
+      "id": "explore",
+      "title": "Try it",
+      "summary": "Build a switch forwarding table by watching who sends a frame.",
+      "path": "content/computer-networks/local-ethernet/explore.mdx",
+      "estimatedTokens": 106
+    },
+    {
+      "id": "mechanism",
+      "title": "Explain what happened",
+      "summary": "When B replies, which address teaches the switch where B is?",
+      "path": "content/computer-networks/local-ethernet/mechanism.mdx",
+      "estimatedTokens": 92
+    }
+  ],
+  "teaching": {
+    "question": "Why does the second frame take a narrower path?",
+    "outcome": "Build a switch forwarding table by watching who sends a frame.",
+    "challenge": "When B replies, which address teaches the switch where B is?",
+    "answer": "B’s source MAC on the incoming frame, together with the ingress port and VLAN.",
+    "labSection": "explore"
+  },
+  "visualizations": [],
+  "version": 1
+}

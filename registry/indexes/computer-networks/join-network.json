@@ -1,0 +1,24 @@
+[
+  {
+    "id": "cn.join-network",
+    "title": "From association to a usable address",
+    "keywords": [
+      "joining",
+      "a",
+      "network",
+      "join"
+    ],
+    "path": "registry/concepts/cn.join-network.json"
+  },
+  {
+    "id": "cn.local-delivery-lab",
+    "title": "Lab: reach a neighbor",
+    "keywords": [
+      "joining",
+      "a",
+      "network",
+      "lab"
+    ],
+    "path": "registry/concepts/cn.local-delivery-lab.json"
+  }
+]

@@ -1,0 +1,44 @@
+{
+  "id": "cn.ip-subnets",
+  "title": "Choosing a local destination",
+  "subjectId": "computer-networks",
+  "moduleId": "ip-subnets",
+  "slug": "ip-subnets",
+  "summary": "Use a prefix to choose the next hop.",
+  "keywords": [
+    "ip",
+    "addressing",
+    "and",
+    "subnets",
+    "subnet"
+  ],
+  "order": 5,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/computer-networks/ip-subnets/",
+  "sections": [
+    {
+      "id": "explore",
+      "title": "Try it",
+      "summary": "Use a prefix to choose the next hop.",
+      "path": "content/computer-networks/ip-subnets/explore.mdx",
+      "estimatedTokens": 114
+    },
+    {
+      "id": "mechanism",
+      "title": "Explain what happened",
+      "summary": "With a /25, would 192.168.1.20 send directly to 192.168.1.140 under this routing model?",
+      "path": "content/computer-networks/ip-subnets/mechanism.mdx",
+      "estimatedTokens": 110
+    }
+  ],
+  "teaching": {
+    "question": "When do I send directly, and when do I need a gateway?",
+    "outcome": "Use a prefix to choose the next hop.",
+    "challenge": "With a /25, would 192.168.1.20 send directly to 192.168.1.140 under this routing model?",
+    "answer": "No. The first subnet ends at .127. A route through a gateway is needed.",
+    "labSection": "explore"
+  },
+  "visualizations": [],
+  "version": 1
+}

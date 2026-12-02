@@ -1,0 +1,62 @@
+[
+  {
+    "source": "cn.link-performance",
+    "target": "cn.network-basics",
+    "type": "builds_on",
+    "description": "A link between devices introduces transmission and propagation delay."
+  },
+  {
+    "source": "cn.network-layers",
+    "target": "cn.network-basics",
+    "type": "builds_on",
+    "description": "Layers divide the work of carrying a message between endpoints."
+  },
+  {
+    "source": "cn.local-ethernet",
+    "target": "cn.network-layers",
+    "type": "builds_on",
+    "description": "The Ethernet switch reads the frame’s local addressing information."
+  },
+  {
+    "source": "cn.wireless-access",
+    "target": "cn.link-performance",
+    "type": "builds_on",
+    "description": "Wireless contention adds waiting time to the link delay."
+  },
+  {
+    "source": "cn.ip-subnets",
+    "target": "cn.network-layers",
+    "type": "builds_on",
+    "description": "The IP prefix helps decide whether the next local frame should reach a peer or a gateway."
+  },
+  {
+    "source": "cn.join-network",
+    "target": "cn.ip-subnets",
+    "type": "builds_on",
+    "description": "The leased prefix is used to decide which next-hop address to resolve."
+  },
+  {
+    "source": "cn.local-delivery-lab",
+    "target": "cn.join-network",
+    "type": "builds_on",
+    "description": "The lab uses DHCP configuration and ARP resolution to deliver a job."
+  },
+  {
+    "source": "cn.local-delivery-lab",
+    "target": "cn.wireless-access",
+    "type": "builds_on",
+    "description": "Association gives the laptop access to the wireless link."
+  },
+  {
+    "source": "cn.local-delivery-lab",
+    "target": "cn.local-ethernet",
+    "type": "builds_on",
+    "description": "The access point bridges traffic into the local network."
+  },
+  {
+    "source": "cn.ip",
+    "target": "cn.ip-subnets",
+    "type": "builds_on",
+    "description": "The packet forwarding lesson uses prefixes to select a route."
+  }
+]

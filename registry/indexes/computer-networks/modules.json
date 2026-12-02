@@ -1,16 +1,65 @@
 [
   {
+    "id": "network-basics",
+    "subjectId": "computer-networks",
+    "title": "What a network does",
+    "order": 0,
+    "conceptIndex": "registry/indexes/computer-networks/network-basics.json"
+  },
+  {
+    "id": "link-performance",
+    "subjectId": "computer-networks",
+    "title": "How data travels",
+    "order": 1,
+    "conceptIndex": "registry/indexes/computer-networks/link-performance.json"
+  },
+  {
+    "id": "network-layers",
+    "subjectId": "computer-networks",
+    "title": "Layers and names",
+    "order": 2,
+    "conceptIndex": "registry/indexes/computer-networks/network-layers.json"
+  },
+  {
+    "id": "local-ethernet",
+    "subjectId": "computer-networks",
+    "title": "Ethernet and local delivery",
+    "order": 3,
+    "conceptIndex": "registry/indexes/computer-networks/local-ethernet.json"
+  },
+  {
+    "id": "wireless-access",
+    "subjectId": "computer-networks",
+    "title": "Wi-Fi and wireless access",
+    "order": 4,
+    "conceptIndex": "registry/indexes/computer-networks/wireless-access.json"
+  },
+  {
+    "id": "ip-subnets",
+    "subjectId": "computer-networks",
+    "title": "IP addressing and subnets",
+    "order": 5,
+    "conceptIndex": "registry/indexes/computer-networks/ip-subnets.json"
+  },
+  {
+    "id": "join-network",
+    "subjectId": "computer-networks",
+    "title": "Joining a network",
+    "order": 6,
+    "conceptIndex": "registry/indexes/computer-networks/join-network.json"
+  },
+  {
     "id": "network-layer",
     "subjectId": "computer-networks",
     "title": "Network Layer",
-    "order": 0,
+    "order": 7,
     "conceptIndex": "registry/indexes/computer-networks/network-layer.json"
   },
   {
     "id": "transport-layer",
     "subjectId": "computer-networks",
     "title": "Transport Layer",
-    "order": 1,
+    "order": 8,
     "conceptIndex": "registry/indexes/computer-networks/transport-layer.json"
   }
 ]
