@@ -19,3 +19,13 @@
 .road-result,.lesson-road p{margin:12px 0}.road-detail{border-top:1px solid var(--line);padding:10px 0}.road-detail a,.road-next>a:not(.primary){color:var(--accent);text-decoration:underline}
 .road-next{max-width:760px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:18px 0}
 @media(max-width:650px){.road-track{grid-template-columns:repeat(2,minmax(0,1fr))}.road-track a{display:flex;align-items:center;gap:8px;min-height:44px}.road-track a:last-child{grid-column:1/-1}.road-check button,.road-next a{min-height:44px}.road-activity summary{padding-block:12px}}
+.path-page{max-width:810px;margin:auto}.path-page>small,.path-list small{color:var(--accent)}
+.path-page h1{font-size:clamp(2rem,5vw,3.8rem);margin:8px 0 22px;max-width:22ch}
+.path-trip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:16px 0;background:var(--tint);border-radius:8px}
+.path-trip>div{position:relative;display:grid;justify-items:center;color:var(--muted)}
+.path-trip>div[aria-current]{color:var(--accent)}.path-trip>div:not(:last-child):after{content:'→';position:absolute;left:96%;top:27%;font-size:1.3rem}
+.path-device{width:min(80px,70%);height:54px}.path-location{display:flex;justify-content:space-between;padding:15px 0}.path-location a,.path-library a{color:var(--accent);text-decoration:underline}
+.path-list{list-style:none;padding:0;margin:24px 0}.path-list li{display:grid;grid-template-columns:34px 1fr;gap:12px;position:relative;padding-bottom:20px}.path-list li>span{border:1px solid var(--accent);border-radius:50%;height:32px;display:grid;place-items:center;color:var(--accent)}.path-list li:not(:last-child):before{content:'';position:absolute;top:32px;bottom:0;left:16px;border-left:1px solid var(--line)}
+.path-list a{font:600 1.4rem var(--serif);color:var(--ink);text-decoration:underline;text-underline-offset:.15em}.path-list p{max-width:62ch;margin-top:4px}
+.pick-letters{display:flex;gap:8px}.pick-letters button{flex:1;font:600 2rem var(--mono);color:#273a2d;background:#fffdf2;min-height:64px}.pick-letters button[aria-pressed=true]{background:#ffd2a5;color:#423222}
+.road-extra,.path-library{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}.path-library a{display:block;padding:8px 0}.path-page .road-activity{max-width:none}.road-result:empty{display:none}

@@ -268,6 +268,7 @@ export default function KnowledgeMap({
     flow.steps.length - 1,
     Math.max(0, (Number.parseInt(stop ?? '1', 10) || 1) - 1),
   )
+  if (tab === 'road') return <Roadmap id={item}/>
   return (
     <>
       <div className="page-kicker">Visual learning</div>
@@ -275,7 +276,7 @@ export default function KnowledgeMap({
         Learning roadmap<span>.</span>
       </h1>
       <nav className="atlas-tabs" aria-label="Map views">
-        <a href="#/map" aria-current={tab === 'road' ? 'page' : undefined}>Learning path</a>
+        <a href="#/map" >Learning path</a>
         <a
           href={topicHref('cn.tcp')}
           aria-current={tab === 'topic' ? 'page' : undefined}
@@ -295,7 +296,7 @@ export default function KnowledgeMap({
           Across subjects
         </a>
       </nav>
-      {tab === 'road' ? <Roadmap id={item}/> : tab === 'topic' ? (
+      {tab === 'topic' ? (
         topic ? (
           <TopicMap topic={topic} />
         ) : (

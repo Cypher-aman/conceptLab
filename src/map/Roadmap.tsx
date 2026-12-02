@@ -22,24 +22,45 @@ function Scene({id,changed}:{id:string;changed:boolean}) {
     const missing=!changed && (reading?i===2:!storage&&i===1)
     return <div key={v} data-active={changed&&(storage?i===2:true)}><small>{storage?'Slot '+i:'Byte '+(i+1)}</small><b>{missing?'·':v}</b><small>{storage?'Address '+(100+i):missing?'Missing':!reading&&!changed&&i===2?'Waiting':'Available'}</small></div>})}</div></div>
 }
+const locations = ['Laptop', 'Laptop', 'Router', 'Server', 'Server']
+const connections = [
+  'An array holds C, A and T in order. The sending program gives those bytes to TCP.',
+  'TCP marks where C belongs. IP adds the server’s address. Ethernet addresses the next device.',
+  'The router replaces the local wrapper so the same letter can travel on the next link.',
+  'TCP holds early letters until it can pass them to the program in the right order.',
+  'The message reader counts the bytes. When all three arrive, it hands CAT to the program.',
+]
+function Device({place}:{place:string}) {
+  return <svg aria-hidden="true" viewBox="0 0 80 54" className="path-device" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+    {place==='Laptop'?<><rect x="13" y="6" width="54" height="35" rx="3"/><path d="M13 41 5 48h70l-8-7"/><text x="40" y="29" textAnchor="middle" stroke="none" fill="currentColor" fontSize="15">CAT</text></>:place==='Router'?<><path d="M19 31 15 9m46 22 4-22"/><rect x="7" y="31" width="66" height="16" rx="5"/><path d="M18 39h2m7 0h2m19 0h14M28 17q12-9 24 0m-18 6q6-5 12 0"/></>:<>{[5,21,37].map(y=><g key={y}><rect x="14" y={y} width="52" height="13" rx="3"/><path d={`M21 ${y+6}h2m6 0h2m14 0h13`}/></g>)}</>}
+  </svg>
+}
 function Activity({index}:{index:number}) {
  const s=stages[index]
- const [changed,setChanged]=useState(false), [answer,setAnswer]=useState<number|null>(null)
- return <section className="road-activity"><small>Stop {index+1} of {stages.length}</small><h2>{s.question}</h2><p>{s.before}</p>
- <div className="road-board"><Scene id={s.id} changed={changed}/></div>
- <button className="primary" onClick={()=>setChanged(!changed)}>{changed?'See the starting state':s.action}</button>
- {changed&&<p className="road-result" role="status">{s.after}</p>}
- <fieldset className="road-check"><legend>{s.test}</legend>{s.choices.map((c,i)=><button key={c} aria-pressed={answer===i} onClick={()=>setAnswer(i)}>{c}</button>)}
- {answer!==null&&<p role="status"><strong>{answer===s.correct?'Exactly. ':'Look again. '}</strong>{s.feedback}</p>}</fieldset>
- <p className="road-bridge"><b>{index===stages.length-1?'How the subjects connect':'Why the next step follows'}</b>{s.bridge}</p>
- <details><summary>Explore the concepts in this step</summary>{s.topics.map(id=>{const t=byId.get(id)!;return <div className="road-detail" key={id}><a href={topicHref(id)}>{t.title} ↗</a><p>{t.definition}</p><a href={readingHref(t)}>Open worked example →</a></div>})}</details>
- </section>
+ const [step,setStep]=useState(0), [slot,setSlot]=useState<number|null>(null), [answer,setAnswer]=useState<number|null>(null)
+ const wrapping=s.id==='wrap', storing=s.id==='store'
+ const done=storing?slot!==null:step===(wrapping?3:1)
+ const layerNotes=['Start with C, the first letter.','TCP has made a segment. Its header tells the receiver where C belongs.','IP has made a packet. Its header names the final computer: the server.','Ethernet has made a frame for the router. Open the next stop to see why this outer wrapper changes.']
+ let layer=<b className="road-byte">C</b>
+ if(step>=1)layer=<div className="road-segment">TCP segment · first byte<div>{layer}</div></div>
+ if(step>=2)layer=<div className="road-packet">IP packet · final stop: server{layer}</div>
+ if(step>=3)layer=<div className="road-frame">Ethernet frame · next stop: router{layer}</div>
+ return <section className="road-activity"><small>{locations[index]} · Stop {index+1} of {stages.length}</small><h2>{s.question}</h2><p>{storing?'Each letter takes one byte in this example. Tap a letter to find its place in memory.':s.before}</p>
+ <div className="road-board">{storing?<div className="pick-letters">{['C','A','T'].map((v,i)=><button key={v} aria-pressed={slot===i} onClick={()=>setSlot(i)}>{v}</button>)}</div>:wrapping?layer:<Scene id={s.id} changed={done}/>}</div>
+ {!storing&&<button className={done?'':'primary'} onClick={()=>setStep(done?0:step+1)}>{done?'Reset example':wrapping?['Add the TCP label','Add the final address','Address the first hop'][step]:s.action}</button>}
+ <p className="road-result" role="status">{storing&&slot!==null?`Slot ${slot} holds ${'CAT'[slot]}. Counting starts at zero, so its address is ${100+slot} when C starts at 100.`:wrapping?layerNotes[step]:done?s.after:''}</p>
+ <p className="road-bridge"><b>{index===4?'How the pieces fit':'What this makes possible'}</b>{s.bridge}</p>
+ <a className="primary" href={index<4?roadHref(stages[index+1].id):'#/map/flow/one-message/1'}>{index<4?'Next: '+stages[index+1].name:'Try a different message'} →</a>
+ <details className="road-extra"><summary>Check your understanding</summary><fieldset className="road-check"><legend>{s.test}</legend>{s.choices.map((c,i)=><button key={c} aria-pressed={answer===i} onClick={()=>setAnswer(i)}>{c}</button>)}{answer!==null&&<p role="status">{answer===s.correct?'Exactly. ':'Look again. '}{s.feedback}</p>}</fieldset></details>
+ <details><summary>Definitions and worked examples</summary>{s.topics.map(id=>{const t=byId.get(id)!;return <div className="road-detail" key={id}><a href={topicHref(id)}>{t.title} ↗</a><p>{t.definition}</p><a href={readingHref(t)}>Open worked example →</a></div>})}</details></section>
 }
 export default function Roadmap({id}:{id?:string}) {
- const index=Math.max(0,stages.findIndex(s=>s.id===id))
- return <><h2>How does a word get from one program to another?</h2><p className="lead">Follow CAT from a laptop’s memory to a server. At each stop, change one thing and see which part of the system does the work.</p>
- <nav className="road-track" aria-label="Learning path">{stages.map((s,i)=><a key={s.id} aria-current={i===index?'step':undefined} href={roadHref(s.id)}><b>{i+1}</b>{s.name}</a>)}</nav>
- <Activity key={index} index={index}/><nav className="road-next" aria-label="Continue learning">{index>0&&<a href={roadHref(stages[index-1].id)}>← {stages[index-1].name}</a>}{index<stages.length-1?<a className="primary" href={roadHref(stages[index+1].id)}>Next · {stages[index+1].name} →</a>:<a className="primary" href="#/map/flow/one-message/1">Apply it to a Java message reader →</a>}</nav></>
+ const index=stages.findIndex(s=>s.id===id)
+ return <div className="path-page"><small>Learning roadmap</small><h1>How does CAT reach another computer?</h1>
+ <div className="path-trip" aria-label="Data travels from laptop through router to server">{['Laptop','Router','Server'].map(place=><div key={place} aria-current={locations[index]===place?'location':undefined}><Device place={place}/><b>{place}</b></div>)}</div>
+ {index<0?<><p className="lead">One word, three devices, five jobs. Follow the letters from the sending program to the program that reads them.</p><a className="primary" href={roadHref('store')}>Start on the laptop →</a>
+ <ol className="path-list">{stages.map((s,i)=><li key={s.id}><span>{i+1}</span><div><small>{locations[i]}</small><a href={roadHref(s.id)}>{s.name} →</a><p>{connections[i]}</p></div></li>)}</ol></>:<><nav className="path-location"><a href="#/map">← Whole journey</a>{index>0&&<a href={roadHref(stages[index-1].id)}>Previous stop</a>}</nav><Activity key={index} index={index}/></>}
+ <details className="path-library"><summary>Browse other maps and topics</summary><a href={topicHref('cn.tcp')}>Topic directory</a><a href="#/map/flow/one-letter/1">Packet walkthrough</a><a href="#/map/subjects">Connections across subjects</a></details></div>
 }
 export function LessonRoad({id}:{id:string}) {
  const index=stages.findIndex(s=>s.id===lessonStage[id])
