@@ -12,7 +12,8 @@ export interface MapTopic {
   title: string
   subject: string
   definition: string
-  lesson: string
+  system?: string
+  lesson?: string
   section?: string
 }
 export const topics: MapTopic[] = [
@@ -42,6 +43,7 @@ export const edges = [
   ...relationships.map((r) => ({
     source: r.source,
     target: r.target,
+    role: r.type === 'builds_on' || r.type === 'requires' ? 'uses' : 'related',
     verb: predicates[r.type][0],
     reverse: predicates[r.type][1],
     why: r.description,
@@ -56,6 +58,7 @@ export function neighbors(id: string) {
       const outgoing = e.source === id
       return {
         other: byId.get(outgoing ? e.target : e.source)!,
+        role: outgoing || e.role === 'related' ? e.role : e.role === 'uses' ? 'serves' : 'uses',
         label: outgoing ? e.verb : e.reverse,
         why: e.why,
       }
@@ -65,7 +68,7 @@ export const topicHref = (id: string) => '#/map/topic/' + id
 export const journeyHref = (id: string, index = 0) =>
   '#/map/flow/' + id + '/' + (index + 1)
 export const readingHref = (t: MapTopic) =>
-  lessonLink(findConcept(t.lesson)!, t.section)
+  t.lesson ? lessonLink(findConcept(t.lesson)!, t.section) : undefined
 export const crossEdges = edges.filter(
   (e) => byId.get(e.source)?.subject !== byId.get(e.target)?.subject,
 )

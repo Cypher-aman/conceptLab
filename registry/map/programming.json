@@ -21,6 +21,30 @@
       "definition": "The order of the bytes of a multi-byte value in storage. The same two bytes can mean different numbers if read in the wrong order.",
       "lesson": "programming.array-memory",
       "section": "layout"
+    },
+    {
+      "id": "ds.linked-list",
+      "title": "Linked list",
+      "definition": "An ordered collection made of nodes. Starting at the head, follow each next reference to reach the following value.",
+      "system": "Data structures · Sequential collections"
+    },
+    {
+      "id": "ds.node",
+      "title": "List node",
+      "definition": "One entry in a linked list. It contains a value and a reference to the next node.",
+      "system": "Data structures · Building blocks"
+    },
+    {
+      "id": "ds.reference",
+      "title": "Reference",
+      "definition": "A value that lets a program reach another object, such as the next node in a list.",
+      "system": "Programming language fundamentals"
+    },
+    {
+      "id": "ds.queue",
+      "title": "Queue",
+      "definition": "A collection that removes items in arrival order. A linked list with head and tail references is one way to implement it.",
+      "system": "Data structures · Abstract collections"
     }
   ],
   "edges": [
@@ -29,28 +53,64 @@
       "target": "prog.byte",
       "verb": "can store a row of",
       "reverse": "can occupy one slot in",
-      "why": "A byte array stores one byte per element. A two-byte integer array uses two byte locations per element."
+      "why": "A byte array stores one byte per element. A two-byte integer array uses two byte locations per element.",
+      "role": "uses"
     },
     {
       "source": "programming.array-memory",
       "target": "prog.address",
       "verb": "locates each element by",
       "reverse": "identifies an element’s location in",
-      "why": "For fixed-width elements, add index × width to the base address. Starting at 100, index 2 of two-byte scores begins at 104."
+      "why": "For fixed-width elements, add index × width to the base address. Starting at 100, index 2 of two-byte scores begins at 104.",
+      "role": "uses"
     },
     {
       "source": "prog.byte-order",
       "target": "prog.byte",
       "verb": "sets the position of each",
       "reverse": "has its position in a multi-byte value set by",
-      "why": "For the two-byte score 3, little-endian storage is 03 00. Reversing the interpretation changes the decoded number."
+      "why": "For the two-byte score 3, little-endian storage is 03 00. Reversing the interpretation changes the decoded number.",
+      "role": "uses"
     },
     {
       "source": "cn.stream",
       "target": "prog.byte",
       "verb": "is made of",
       "reverse": "is one unit of",
-      "why": "The array lesson shows how a byte stores a value. The network example sends those same units in an ordered stream."
+      "why": "The array lesson shows how a byte stores a value. The network example sends those same units in an ordered stream.",
+      "role": "uses"
+    },
+    {
+      "source": "ds.linked-list",
+      "target": "ds.node",
+      "verb": "is built from",
+      "reverse": "is one entry in",
+      "why": "Each node carries one value. The list keeps a reference to the first node, called the head.",
+      "role": "uses"
+    },
+    {
+      "source": "ds.node",
+      "target": "ds.reference",
+      "verb": "points to its successor using a",
+      "reverse": "can connect one node to the next in a",
+      "why": "The last node has no successor. Following next from that node ends the traversal.",
+      "role": "uses"
+    },
+    {
+      "source": "ds.queue",
+      "target": "ds.linked-list",
+      "verb": "can be implemented with a",
+      "reverse": "can implement a",
+      "why": "A linked queue appends at the tail and removes from the head. With both references available, neither operation needs a traversal.",
+      "role": "uses"
+    },
+    {
+      "source": "ds.linked-list",
+      "target": "programming.array-memory",
+      "verb": "organizes a sequence differently from",
+      "reverse": "organizes a sequence differently from",
+      "why": "A fixed-width array computes an address from an index. A singly linked list starts at the head and follows links to that position.",
+      "role": "related"
     }
   ]
 }

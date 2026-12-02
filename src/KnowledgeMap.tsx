@@ -1,3 +1,4 @@
+import { Directory, Compass } from './map/TopicCompass'
 import Roadmap from './map/Roadmap'
 import { useState } from 'react'
 import { subjects } from './curriculum'
@@ -18,118 +19,6 @@ import SubjectDiagram from './map/SubjectDiagram'
 import JourneyPicture from './map/JourneyPicture'
 import './map/map.css'
 
-function ReadingLink({ topic }: { topic: MapTopic }) {
-  return (
-    <a className="atlas-link" href={readingHref(topic)}>
-      {topic.section ? 'See the worked example' : 'Read the lesson'} ↗
-    </a>
-  )
-}
-function TopicMap({ topic }: { topic: MapTopic }) {
-  const [query, setQuery] = useState('')
-  const [scope, setScope] = useState('')
-  const [cross, setCross] = useState(true)
-  const found = topics.filter(
-    (t) =>
-      (!scope || t.subject === scope) &&
-      (t.title + ' ' + t.id + ' ' + t.definition)
-        .toLowerCase()
-        .includes(query.toLowerCase().trim()),
-  )
-  const all = neighbors(topic.id)
-  const visible = all.filter((r) => cross || r.other.subject === topic.subject)
-  return (
-    <div className="atlas-grid">
-      <aside className="atlas-index">
-        <h2>Find a topic</h2>
-        <label>
-          Search the map
-          <input
-            type="search"
-            placeholder="Try packet or byte…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
-        <label>
-          Subject
-          <select value={scope} onChange={(e) => setScope(e.target.value)}>
-            <option value="">Every subject</option>
-            {subjects
-              .filter((s) => topics.some((t) => t.subject === s.id))
-              .map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.title}
-                </option>
-              ))}
-          </select>
-        </label>
-        <label className="mobile-picker">Choose a topic
-          <select value={found.some(t => t.id === topic.id) ? topic.id : ''} onChange={e => { location.hash = topicHref(e.target.value) }} disabled={!found.length}>
-            <option value="" disabled>{found.length ? 'Select a topic' : 'No matching topics'}</option>
-            {found.map(t => <option key={t.id} value={t.id}>{t.title}</option>)}
-          </select>
-        </label>
-        <nav aria-label="Map topics">
-          {found.map((t) => (
-            <a
-              href={topicHref(t.id)}
-              key={t.id}
-              aria-current={t.id === topic.id ? 'page' : undefined}
-            >
-              {t.title}
-            </a>
-          ))}
-          {!found.length && (
-            <p>No matching topics. Try “TCP” or choose another subject.</p>
-          )}
-        </nav>
-      </aside>
-      <section className="atlas-focus" aria-label="Selected topic">
-        <small>{subjectName(topic.subject)}</small>
-        <h2>{topic.title}</h2>
-        <p>{topic.definition}</p>
-        <ReadingLink topic={topic} />
-        {['cn.tcp','cn.ip','cn.segment','cn.packet','cn.frame'].includes(topic.id) && <section className="nesting-example"><h3>What’s inside what?</h3><div className="nest-frame"><a href={topicHref('cn.frame')}>Ethernet frame · one local link ↗</a><div className="nest-packet"><a href={topicHref('cn.packet')}>IP packet · final computer ↗</a><div className="nest-segment"><a href={topicHref('cn.segment')}>TCP segment · connection and byte position ↗</a><span>H · application data</span></div></div></div><a className="atlas-link" href={journeyHref('one-letter')}>Follow this letter through a router →</a></section>}
-        <div className="atlas-branch-header">
-          <h3>Connected topics</h3>
-          <label>
-            <input
-              type="checkbox"
-              checked={cross}
-              onChange={(e) => setCross(e.target.checked)}
-            />{' '}
-            Include other subjects
-          </label>
-        </div>
-        <div className="root-node">{topic.title}</div>
-        <ul className="branch-list">
-          {visible.map((r) => (
-            <li key={r.other.id}>
-              <div className="branch-label">
-                {r.label} <span aria-hidden="true">→</span>
-              </div>
-              <article>
-                <a href={topicHref(r.other.id)}>{r.other.title} ↗</a>
-                {r.other.subject !== topic.subject && (
-                  <small>{subjectName(r.other.subject)}</small>
-                )}
-                <p>{r.why}</p>
-              </article>
-            </li>
-          ))}
-        </ul>
-        {!visible.length && (
-          <p>
-            {all.length
-              ? 'Enable other subjects to see this topic’s connections.'
-              : 'This topic has no authored connections yet.'}
-          </p>
-        )}
-      </section>
-    </div>
-  )
-}
 function GuidedFlow({ journey, index }: { journey: Journey; index: number }) {
   const step = journey.steps[index]
   const active = byId.get(step.topic)!
@@ -268,6 +157,8 @@ export default function KnowledgeMap({
     flow.steps.length - 1,
     Math.max(0, (Number.parseInt(stop ?? '1', 10) || 1) - 1),
   )
+  if (!mode) return <Directory/>
+  if (tab === 'topic' && topic) return <Compass key={topic.id} topic={topic}/>
   if (tab === 'road') return <Roadmap id={item}/>
   return (
     <>
@@ -276,12 +167,12 @@ export default function KnowledgeMap({
         Learning roadmap<span>.</span>
       </h1>
       <nav className="atlas-tabs" aria-label="Map views">
-        <a href="#/map" >Learning path</a>
+        <a href="#/map/road">Example journey</a>
         <a
-          href={topicHref('cn.tcp')}
+          href="#/map"
           aria-current={tab === 'topic' ? 'page' : undefined}
         >
-          Explore a topic
+          Find a topic
         </a>
         <a
           href={journeyHref(journeys[0].id)}
@@ -297,16 +188,12 @@ export default function KnowledgeMap({
         </a>
       </nav>
       {tab === 'topic' ? (
-        topic ? (
-          <TopicMap topic={topic} />
-        ) : (
           <p>
             Unknown topic.{' '}
             <a className="atlas-link" href="#/map">
-              Return to TCP →
+              Return to topic directory →
             </a>
           </p>
-        )
       ) : tab === 'flow' ? (
         <GuidedFlow journey={flow} index={index} />
       ) : (

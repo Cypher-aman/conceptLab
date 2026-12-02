@@ -188,7 +188,7 @@ function Home({ last, completed }: { last: string; completed: string[] }) {
             <a className="primary" href={lessonLink(feature)}>
               {last === feature.id ? 'Continue lesson' : 'Open lesson'} →
             </a>
-            <p><a className="atlas-link" href="#/map">Follow a word from memory to the server →</a></p>
+            <p><a className="atlas-link" href="#/map">Find your topic on the roadmap →</a></p>
           </div>
           <a
             className="feature-plate"

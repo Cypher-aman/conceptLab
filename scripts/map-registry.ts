@@ -11,12 +11,14 @@ const topic = z.object({
   id,
   title: word,
   definition: word,
-  lesson: id,
-  section: id,
+  lesson: id.optional(),
+  section: id.optional(),
+  system: word.optional(),
 })
 const edge = z.object({
   source: id,
   target: id,
+  role: z.enum(['uses', 'serves', 'related']).default('related'),
   verb: word,
   reverse: word,
   why: word,
@@ -56,7 +58,8 @@ export function loadMap(
       throw Error('Unknown map partition ' + path)
     for (const item of data.topics) {
       if (ids.has(item.id)) throw Error('Duplicate map topic ' + item.id)
-      if (
+      if (Boolean(item.lesson) !== Boolean(item.section)) throw Error('Incomplete reading link ' + item.id)
+      if (item.lesson &&
         !lessons
           .find((c) => c.id === item.lesson)
           ?.sections.some((s) => s.id === item.section)

@@ -59,7 +59,7 @@ export default function Roadmap({id}:{id?:string}) {
  return <div className="path-page"><small>Learning roadmap</small><h1>How does CAT reach another computer?</h1>
  <div className="path-trip" aria-label="Data travels from laptop through router to server">{['Laptop','Router','Server'].map(place=><div key={place} aria-current={locations[index]===place?'location':undefined}><Device place={place}/><b>{place}</b></div>)}</div>
  {index<0?<><p className="lead">One word, three devices, five jobs. Follow the letters from the sending program to the program that reads them.</p><a className="primary" href={roadHref('store')}>Start on the laptop →</a>
- <ol className="path-list">{stages.map((s,i)=><li key={s.id}><span>{i+1}</span><div><small>{locations[i]}</small><a href={roadHref(s.id)}>{s.name} →</a><p>{connections[i]}</p></div></li>)}</ol></>:<><nav className="path-location"><a href="#/map">← Whole journey</a>{index>0&&<a href={roadHref(stages[index-1].id)}>Previous stop</a>}</nav><Activity key={index} index={index}/></>}
+ <ol className="path-list">{stages.map((s,i)=><li key={s.id}><span>{i+1}</span><div><small>{locations[i]}</small><a href={roadHref(s.id)}>{s.name} →</a><p>{connections[i]}</p></div></li>)}</ol></>:<><nav className="path-location"><a href="#/map/road">← Whole journey</a>{index>0&&<a href={roadHref(stages[index-1].id)}>Previous stop</a>}</nav><Activity key={index} index={index}/></>}
  <details className="path-library"><summary>Browse other maps and topics</summary><a href={topicHref('cn.tcp')}>Topic directory</a><a href="#/map/flow/one-letter/1">Packet walkthrough</a><a href="#/map/subjects">Connections across subjects</a></details></div>
 }
 export function LessonRoad({id}:{id:string}) {

@@ -1,4 +1,3 @@
-import { LessonRoad } from './Roadmap'
 import {
   byId,
   neighbors,
@@ -20,9 +19,9 @@ export default function LessonConnections({ id }: { id: string }) {
     <section className="lesson-connections" id="connections">
       <div className="connection-heading">
         <h2>How this connects</h2>
-        <a href={topicHref(id)}>Open topic map ↗</a>
+        <a href={topicHref(id)}>Where {topic.title} fits ↗</a>
       </div>
-      <LessonRoad id={id}/>
+
       {related.length > 0 ? (
         <>
           <b>{topic.title}</b>

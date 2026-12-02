@@ -78,112 +78,128 @@
       "target": "cn.stream",
       "verb": "provides",
       "reverse": "is provided by",
-      "why": "A program writes CACTUS once. The receiving program sees the six bytes in order even if the network delivers pieces out of order."
+      "why": "A program writes CACTUS once. The receiving program sees the six bytes in order even if the network delivers pieces out of order.",
+      "role": "serves"
     },
     {
       "source": "cn.tcp",
       "target": "cn.segment",
       "verb": "sends data in",
       "reverse": "is sent by",
-      "why": "In the lesson the sender places CA, CT and US in separate segments. Each has a TCP header."
+      "why": "In the lesson the sender places CA, CT and US in separate segments. Each has a TCP header.",
+      "role": "uses"
     },
     {
       "source": "cn.stream",
       "target": "cn.segment",
       "verb": "can be split across",
       "reverse": "can carry part of",
-      "why": "One write can span several segments. TCP also allows data from multiple writes in one segment."
+      "why": "One write can span several segments. TCP also allows data from multiple writes in one segment.",
+      "role": "uses"
     },
     {
       "source": "cn.packet",
       "target": "cn.segment",
       "verb": "can carry",
       "reverse": "can travel inside",
-      "why": "In our example the IP payload is the complete TCP segment, including its TCP header. IP can also carry other protocols."
+      "why": "In our example the IP payload is the complete TCP segment, including its TCP header. IP can also carry other protocols.",
+      "role": "serves"
     },
     {
       "source": "cn.ip",
       "target": "cn.packet",
       "verb": "defines the format of",
       "reverse": "follows the rules of",
-      "why": "IP defines the address and forwarding fields in the packet header. Here the packet is IPv4."
+      "why": "IP defines the address and forwarding fields in the packet header. Here the packet is IPv4.",
+      "role": "related"
     },
     {
       "source": "cn.frame",
       "target": "cn.packet",
       "verb": "can carry",
       "reverse": "can travel inside",
-      "why": "On this Ethernet link the frame payload is the IP packet. A router replaces the link-layer wrapper for the next Ethernet link."
+      "why": "On this Ethernet link the frame payload is the IP packet. A router replaces the link-layer wrapper for the next Ethernet link.",
+      "role": "serves"
     },
     {
       "source": "cn.router",
       "target": "cn.packet",
       "verb": "forwards",
       "reverse": "is forwarded by",
-      "why": "The router reads the destination IP and its routing table to choose the outgoing link."
+      "why": "The router reads the destination IP and its routing table to choose the outgoing link.",
+      "role": "serves"
     },
     {
       "source": "cn.router",
       "target": "cn.frame",
       "verb": "rebuilds the local",
       "reverse": "is rebuilt at",
-      "why": "At this routed Ethernet hop the incoming frame ends. The router creates a new frame with new link addresses."
+      "why": "At this routed Ethernet hop the incoming frame ends. The router creates a new frame with new link addresses.",
+      "role": "related"
     },
     {
       "source": "cn.packet",
       "target": "cn.ttl",
       "verb": "has a lifetime limit called",
       "reverse": "is a field of",
-      "why": "The IPv4 header carries TTL. An Ethernet wrapper can change while the destination IP stays the same."
+      "why": "The IPv4 header carries TTL. An Ethernet wrapper can change while the destination IP stays the same.",
+      "role": "uses"
     },
     {
       "source": "cn.router",
       "target": "cn.ttl",
       "verb": "decrements",
       "reverse": "is decremented by",
-      "why": "A start value of 1 expires at the first forwarding router. A start value of 4 leaves as 3 in the example."
+      "why": "A start value of 1 expires at the first forwarding router. A start value of 4 leaves as 3 in the example.",
+      "role": "related"
     },
     {
       "source": "cn.tcp",
       "target": "cn.ack",
       "verb": "tracks progress with",
       "reverse": "reports progress to",
-      "why": "ACK 103 confirms that bytes through 102 arrived contiguously. It does not confirm that the receiving application processed them."
+      "why": "ACK 103 confirms that bytes through 102 arrived contiguously. It does not confirm that the receiving application processed them.",
+      "role": "uses"
     },
     {
       "source": "cn.tcp",
       "target": "cn.receive-buffer",
       "verb": "keeps arriving bytes in a",
       "reverse": "holds bytes for",
-      "why": "The receiver can hold US while CT is missing. Only CA is readable at that moment."
+      "why": "The receiver can hold US while CT is missing. Only CA is readable at that moment.",
+      "role": "uses"
     },
     {
       "source": "cn.receive-buffer",
       "target": "cn.stream",
       "verb": "supplies in-order bytes to the",
       "reverse": "receives in-order bytes from the",
-      "why": "When CT fills the gap, the waiting US can follow it into the readable stream."
+      "why": "When CT fills the gap, the waiting US can follow it into the readable stream.",
+      "role": "serves"
     },
     {
       "source": "cn.retry",
       "target": "cn.segment",
       "verb": "resends bytes from a",
       "reverse": "may have its bytes resent by",
-      "why": "The missing bytes keep their sequence positions on retransmission. Segment boundaries need not match the first transmission."
+      "why": "The missing bytes keep their sequence positions on retransmission. Segment boundaries need not match the first transmission.",
+      "role": "related"
     },
     {
       "source": "cn.tcp",
       "target": "cn.retry",
       "verb": "recovers missing bytes by",
       "reverse": "recovers missing bytes for",
-      "why": "In the loss scenario a timer expires, prompting the sender to transmit CT again."
+      "why": "In the loss scenario a timer expires, prompting the sender to transmit CT again.",
+      "role": "uses"
     },
     {
       "source": "cn.tcp",
       "target": "cn.handshake",
       "verb": "opens a connection with a",
       "reverse": "establishes a connection for",
-      "why": "Both directions establish a starting point for counting data bytes before the example exchange."
+      "why": "Both directions establish a starting point for counting data bytes before the example exchange.",
+      "role": "uses"
     }
   ]
 }
