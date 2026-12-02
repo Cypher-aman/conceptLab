@@ -1,0 +1,56 @@
+{
+  "subject": "low-level-design",
+  "topics": [
+    {
+      "id": "lld.message-reader",
+      "title": "Message reader",
+      "definition": "A software component with a contract: return a complete application message once enough bytes have arrived, or report an error.",
+      "lesson": "cn.tcp",
+      "section": "implementation"
+    },
+    {
+      "id": "lld.length",
+      "title": "Length prefix",
+      "definition": "A field placed before the message body. Its decoded value tells the reader how many body bytes to collect.",
+      "lesson": "cn.tcp",
+      "section": "implementation"
+    }
+  ],
+  "edges": [
+    {
+      "source": "lld.message-reader",
+      "target": "cn.stream",
+      "verb": "reads from",
+      "reverse": "is consumed by",
+      "why": "TCP promises byte order. The message reader supplies the application rule for finding a complete message, even when one read returns only part of it."
+    },
+    {
+      "source": "lld.message-reader",
+      "target": "lld.length",
+      "verb": "can find message boundaries with a",
+      "reverse": "can guide a",
+      "why": "This example uses four big-endian bytes before each body. Other designs use fixed widths or delimiters."
+    },
+    {
+      "source": "lld.message-reader",
+      "target": "programming.array-memory",
+      "verb": "can collect its payload in",
+      "reverse": "can hold the result of a",
+      "why": "The Java example allocates a byte array of the validated size, then fills it with readFully. Other implementations can stream the body."
+    },
+    {
+      "source": "lld.length",
+      "target": "prog.byte-order",
+      "verb": "must specify a",
+      "reverse": "affects how you decode a",
+      "why": "A multi-byte length needs an agreed byte order. The Java reader interprets its four-byte prefix as big-endian."
+    },
+    {
+      "source": "lld.message-reader",
+      "target": "cn.tcp",
+      "verb": "relies on ordered delivery from",
+      "reverse": "supplies ordered data to",
+      "why": "TCP handles ordering and retransmission. The reader handles message length, size limits and partial reads."
+    }
+  ]
+}

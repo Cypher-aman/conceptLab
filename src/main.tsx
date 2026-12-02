@@ -1,3 +1,5 @@
+import LessonConnections from './map/LessonConnections'
+import './map/map.css'
 import VisualLesson from './stories/VisualLesson'
 import { isTopic } from './stories/lessons'
 import { createPortal } from 'react-dom'
@@ -366,6 +368,7 @@ function Lesson({
                 {s.title}
               </a>
             ))}
+            <a href={lessonLink(c, 'connections')}>How this connects</a>
             <a href={lessonLink(c, 'recall')}>Test your understanding</a>
           </nav>
           <label className="reader-progress">
@@ -407,6 +410,7 @@ function Lesson({
             <p className="lead">{info?.outcome ?? c.summary}</p>
             <div className="intro-tools">
               {saveButton(c.id, 'Save lesson')}
+              <a href={lessonLink(c,'connections')}>How this connects ↓</a>
               <a
                 href={lessonLink(
                   c,
@@ -462,20 +466,10 @@ function Lesson({
               </section>
             )
           })}
+          <LessonConnections id={c.id} />
           <div id="recall">
             <Recall c={c} />
           </div>
-          {connected.map((r) => {
-            const other = findConcept(r.source === c.id ? r.target : r.source)
-            return (
-              other && (
-                <p className="prereq" key={other.id}>
-                  Related lesson · <a href={lessonLink(other)}>{other.title}</a>{' '}
-                  — {r.description}
-                </p>
-              )
-            )
-          })}
           <button
             className="primary"
             aria-pressed={state.completed.includes(c.id)}
@@ -650,21 +644,7 @@ function App() {
   else if (!page) view = <Home last={last} completed={completed} />
   else if (page === 'subjects') view = <Index subject={subject} />
   else if (page === 'playground') view = <Playground id={subject} />
-  else if (page === 'map')
-    view = (
-      <>
-        <div className="page-kicker">Concept relationships</div>
-        <h1>
-          Knowledge map<span>.</span>
-        </h1>
-        <MapView />
-        {relationships.map((r) => (
-          <p className="prereq" key={r.source + r.target}>
-            {r.description}
-          </p>
-        ))}
-      </>
-    )
+  else if (page === 'map') view=<MapView mode={subject} item={slug} stop={anchor}/>
   else if (page === 'revision') {
     const studied = orderedConcepts.filter(
       (c) => reading[c.id] || completed.includes(c.id),

@@ -1,0 +1,108 @@
+[
+  {
+    "id": "one-letter",
+    "title": "Follow one letter across a network",
+    "description": "Watch the wrappers build up, then see exactly what a router replaces.",
+    "kind": "packet",
+    "steps": [
+      {
+        "topic": "cn.stream",
+        "title": "The program writes H",
+        "text": "Start with an established connection. The program gives TCP one ASCII byte: the letter H.",
+        "mark": "letter"
+      },
+      {
+        "topic": "cn.segment",
+        "title": "TCP labels the byte",
+        "text": "A TCP header identifies the connection and byte position. The data-bearing segment contains H.",
+        "mark": "segment"
+      },
+      {
+        "topic": "cn.packet",
+        "title": "IP adds the final address",
+        "text": "The IP header names the server. Its payload is the TCP header and H together.",
+        "mark": "packet"
+      },
+      {
+        "topic": "cn.frame",
+        "title": "Ethernet addresses the next stop",
+        "text": "On the first local link the frame is addressed to the gateway. Inside, the IP packet still names the server.",
+        "mark": "first-frame"
+      },
+      {
+        "topic": "cn.router",
+        "title": "The router chooses a link",
+        "text": "The incoming frame ends at the router. The router reads the destination IP, chooses its outgoing interface and decrements TTL.",
+        "mark": "router"
+      },
+      {
+        "topic": "cn.frame",
+        "title": "A new frame carries the packet onward",
+        "text": "The new Ethernet destination is the server on the second link. H and its TCP sequence position survived the hop.",
+        "mark": "next-frame"
+      },
+      {
+        "topic": "cn.packet",
+        "title": "The server opens the local wrapper",
+        "text": "The server removes the Ethernet frame. Inside the IP packet, a protocol field tells the server to pass the contents to TCP.",
+        "mark": "unframe"
+      },
+      {
+        "topic": "cn.segment",
+        "title": "TCP finds the connection",
+        "text": "TCP uses the header to match the connection and locate H in its stream of bytes.",
+        "mark": "unpacket"
+      },
+      {
+        "topic": "cn.stream",
+        "title": "The receiving program reads H",
+        "text": "Once the preceding bytes are available in order, the receiving program can read H. The network headers have done their job.",
+        "mark": "read-letter"
+      }
+    ]
+  },
+  {
+    "id": "one-message",
+    "title": "From network bytes to a software component",
+    "description": "Follow a message from TCP into a reader you could design in Java.",
+    "kind": "reader",
+    "steps": [
+      {
+        "topic": "cn.tcp",
+        "title": "The network connection delivers ordered data",
+        "text": "The sender writes a four-byte length of 6 followed by CACTUS. TCP transports the bytes in order.",
+        "mark": "transport"
+      },
+      {
+        "topic": "cn.stream",
+        "title": "The program reads a continuous stream",
+        "text": "Suppose the length field has arrived and only CA is available from the body. One socket read can stop here.",
+        "mark": "partial"
+      },
+      {
+        "topic": "lld.message-reader",
+        "title": "The reader keeps track of missing bytes",
+        "text": "The component must remember that four body bytes are outstanding. Its caller wants one whole application message.",
+        "mark": "reader"
+      },
+      {
+        "topic": "lld.length",
+        "title": "The prefix tells the reader when to stop",
+        "text": "The agreed four-byte, big-endian length says 6. The reader checks the limit before allocating body storage.",
+        "mark": "prefix"
+      },
+      {
+        "topic": "lld.message-reader",
+        "title": "The remaining bytes arrive",
+        "text": "CTUS arrives later. Once all six bytes have been read, the component can satisfy its contract.",
+        "mark": "complete"
+      },
+      {
+        "topic": "programming.array-memory",
+        "title": "The caller receives the complete body",
+        "text": "In the Java example readFully has filled a six-element byte array. The reader returns it to the caller.",
+        "mark": "array"
+      }
+    ]
+  }
+]

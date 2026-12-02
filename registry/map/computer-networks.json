@@ -1,0 +1,189 @@
+{
+  "subject": "computer-networks",
+  "topics": [
+    {
+      "id": "cn.stream",
+      "title": "Byte stream",
+      "definition": "An ordered sequence of bytes. A program can read the bytes in chunks of different sizes.",
+      "lesson": "cn.tcp",
+      "section": "fundamentals"
+    },
+    {
+      "id": "cn.segment",
+      "title": "TCP segment",
+      "definition": "A TCP header plus any data carried in that transmission. The header identifies the connection and positions the bytes in its stream.",
+      "lesson": "cn.tcp",
+      "section": "reliability"
+    },
+    {
+      "id": "cn.packet",
+      "title": "IP packet",
+      "definition": "An IP header plus its payload. The header gives routers the destination address they need to forward the packet.",
+      "lesson": "cn.ip",
+      "section": "fundamentals"
+    },
+    {
+      "id": "cn.frame",
+      "title": "Ethernet frame",
+      "definition": "The local-link wrapper around a payload. Its addresses identify the sender and next recipient on one Ethernet link.",
+      "lesson": "cn.ip",
+      "section": "forwarding"
+    },
+    {
+      "id": "cn.router",
+      "title": "Router",
+      "definition": "A device that reads an IP destination, chooses a next hop, and forwards the packet on an outgoing link.",
+      "lesson": "cn.ip",
+      "section": "forwarding"
+    },
+    {
+      "id": "cn.ack",
+      "title": "Acknowledgment (ACK)",
+      "definition": "A cumulative TCP acknowledgment names the next byte position the receiver expects in order.",
+      "lesson": "cn.tcp",
+      "section": "reliability"
+    },
+    {
+      "id": "cn.receive-buffer",
+      "title": "Receive buffer",
+      "definition": "Temporary storage at the receiver. Later bytes can wait here while an earlier gap is filled.",
+      "lesson": "cn.tcp",
+      "section": "reliability"
+    },
+    {
+      "id": "cn.retry",
+      "title": "Retransmission",
+      "definition": "The sender sends previously transmitted bytes again when it infers loss. A timeout is one way to trigger recovery.",
+      "lesson": "cn.tcp",
+      "section": "reliability"
+    },
+    {
+      "id": "cn.handshake",
+      "title": "TCP handshake",
+      "definition": "An exchange of opening messages that synchronizes the two endpoints’ starting sequence numbers.",
+      "lesson": "cn.tcp",
+      "section": "handshake"
+    },
+    {
+      "id": "cn.ttl",
+      "title": "Time to live (TTL)",
+      "definition": "The IPv4 header field that limits forwarding. In this example each router subtracts one and drops a packet that reaches zero.",
+      "lesson": "cn.ip",
+      "section": "forwarding"
+    }
+  ],
+  "edges": [
+    {
+      "source": "cn.tcp",
+      "target": "cn.stream",
+      "verb": "provides",
+      "reverse": "is provided by",
+      "why": "A program writes CACTUS once. The receiving program sees the six bytes in order even if the network delivers pieces out of order."
+    },
+    {
+      "source": "cn.tcp",
+      "target": "cn.segment",
+      "verb": "sends data in",
+      "reverse": "is sent by",
+      "why": "In the lesson the sender places CA, CT and US in separate segments. Each has a TCP header."
+    },
+    {
+      "source": "cn.stream",
+      "target": "cn.segment",
+      "verb": "can be split across",
+      "reverse": "can carry part of",
+      "why": "One write can span several segments. TCP also allows data from multiple writes in one segment."
+    },
+    {
+      "source": "cn.packet",
+      "target": "cn.segment",
+      "verb": "can carry",
+      "reverse": "can travel inside",
+      "why": "In our example the IP payload is the complete TCP segment, including its TCP header. IP can also carry other protocols."
+    },
+    {
+      "source": "cn.ip",
+      "target": "cn.packet",
+      "verb": "defines the format of",
+      "reverse": "follows the rules of",
+      "why": "IP defines the address and forwarding fields in the packet header. Here the packet is IPv4."
+    },
+    {
+      "source": "cn.frame",
+      "target": "cn.packet",
+      "verb": "can carry",
+      "reverse": "can travel inside",
+      "why": "On this Ethernet link the frame payload is the IP packet. A router replaces the link-layer wrapper for the next Ethernet link."
+    },
+    {
+      "source": "cn.router",
+      "target": "cn.packet",
+      "verb": "forwards",
+      "reverse": "is forwarded by",
+      "why": "The router reads the destination IP and its routing table to choose the outgoing link."
+    },
+    {
+      "source": "cn.router",
+      "target": "cn.frame",
+      "verb": "rebuilds the local",
+      "reverse": "is rebuilt at",
+      "why": "At this routed Ethernet hop the incoming frame ends. The router creates a new frame with new link addresses."
+    },
+    {
+      "source": "cn.packet",
+      "target": "cn.ttl",
+      "verb": "has a lifetime limit called",
+      "reverse": "is a field of",
+      "why": "The IPv4 header carries TTL. An Ethernet wrapper can change while the destination IP stays the same."
+    },
+    {
+      "source": "cn.router",
+      "target": "cn.ttl",
+      "verb": "decrements",
+      "reverse": "is decremented by",
+      "why": "A start value of 1 expires at the first forwarding router. A start value of 4 leaves as 3 in the example."
+    },
+    {
+      "source": "cn.tcp",
+      "target": "cn.ack",
+      "verb": "tracks progress with",
+      "reverse": "reports progress to",
+      "why": "ACK 103 confirms that bytes through 102 arrived contiguously. It does not confirm that the receiving application processed them."
+    },
+    {
+      "source": "cn.tcp",
+      "target": "cn.receive-buffer",
+      "verb": "keeps arriving bytes in a",
+      "reverse": "holds bytes for",
+      "why": "The receiver can hold US while CT is missing. Only CA is readable at that moment."
+    },
+    {
+      "source": "cn.receive-buffer",
+      "target": "cn.stream",
+      "verb": "supplies in-order bytes to the",
+      "reverse": "receives in-order bytes from the",
+      "why": "When CT fills the gap, the waiting US can follow it into the readable stream."
+    },
+    {
+      "source": "cn.retry",
+      "target": "cn.segment",
+      "verb": "resends bytes from a",
+      "reverse": "may have its bytes resent by",
+      "why": "The missing bytes keep their sequence positions on retransmission. Segment boundaries need not match the first transmission."
+    },
+    {
+      "source": "cn.tcp",
+      "target": "cn.retry",
+      "verb": "recovers missing bytes by",
+      "reverse": "recovers missing bytes for",
+      "why": "In the loss scenario a timer expires, prompting the sender to transmit CT again."
+    },
+    {
+      "source": "cn.tcp",
+      "target": "cn.handshake",
+      "verb": "opens a connection with a",
+      "reverse": "establishes a connection for",
+      "why": "Both directions establish a starting point for counting data bytes before the example exchange."
+    }
+  ]
+}

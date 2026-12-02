@@ -1,0 +1,56 @@
+{
+  "subject": "programming",
+  "topics": [
+    {
+      "id": "prog.byte",
+      "title": "Byte",
+      "definition": "Eight bits treated as one unit. The letter H takes one byte in ASCII. Other characters or encodings can take more.",
+      "lesson": "programming.array-memory",
+      "section": "layout"
+    },
+    {
+      "id": "prog.address",
+      "title": "Memory address",
+      "definition": "A location number. In the scorecard model, address 104 tells you where to look and the byte stored there tells you what you found.",
+      "lesson": "programming.array-memory",
+      "section": "layout"
+    },
+    {
+      "id": "prog.byte-order",
+      "title": "Byte order",
+      "definition": "The order of the bytes of a multi-byte value in storage. The same two bytes can mean different numbers if read in the wrong order.",
+      "lesson": "programming.array-memory",
+      "section": "layout"
+    }
+  ],
+  "edges": [
+    {
+      "source": "programming.array-memory",
+      "target": "prog.byte",
+      "verb": "can store a row of",
+      "reverse": "can occupy one slot in",
+      "why": "A byte array stores one byte per element. A two-byte integer array uses two byte locations per element."
+    },
+    {
+      "source": "programming.array-memory",
+      "target": "prog.address",
+      "verb": "locates each element by",
+      "reverse": "identifies an element’s location in",
+      "why": "For fixed-width elements, add index × width to the base address. Starting at 100, index 2 of two-byte scores begins at 104."
+    },
+    {
+      "source": "prog.byte-order",
+      "target": "prog.byte",
+      "verb": "sets the position of each",
+      "reverse": "has its position in a multi-byte value set by",
+      "why": "For the two-byte score 3, little-endian storage is 03 00. Reversing the interpretation changes the decoded number."
+    },
+    {
+      "source": "cn.stream",
+      "target": "prog.byte",
+      "verb": "is made of",
+      "reverse": "is one unit of",
+      "why": "The array lesson shows how a byte stores a value. The network example sends those same units in an ordered stream."
+    }
+  ]
+}

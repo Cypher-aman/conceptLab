@@ -1,3 +1,4 @@
+import { loadMap } from './map-registry.ts'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import {
@@ -91,6 +92,7 @@ export function loadCurriculum() {
   const publishedIds = new Set(published.map(concept => concept.id))
   return {
     subjects, modules, concepts: published, components,
+    map: loadMap(files('registry/map', '.json'), subjects, published),
     relationships: relationships.filter(edge => publishedIds.has(edge.source) && publishedIds.has(edge.target)),
   }
 }
