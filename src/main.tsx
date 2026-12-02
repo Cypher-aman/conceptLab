@@ -1,3 +1,4 @@
+import PhotoJourney from './stories/PhotoJourney'
 import LessonConnections from './map/LessonConnections'
 import './map/map.css'
 import VisualLesson from './stories/VisualLesson'
@@ -21,7 +22,6 @@ import {
   lessonLink,
   modules,
   orderedConcepts,
-  relationships,
   search,
   subjectLink,
   subjects,
@@ -302,11 +302,15 @@ function Lesson({
 }) {
   const info = design[c.id]
   const article = useRef<HTMLElement>(null)
-  const order = orderedConcepts.indexOf(c)
   const target = anchor || 'opening'
+  const photoJourney = c.slug === 'network-layers'
+  const hasGuide = photoJourney || isTopic(c.slug)
   useEffect(() => {
-    document.getElementById(target)?.scrollIntoView({ block: 'start' })
-  }, [target, c.id])
+    const section = document.getElementById(target)
+    const notes = section?.closest('details.lesson-notes')
+    if (notes instanceof HTMLDetailsElement) notes.open = true
+    if (anchor) section?.scrollIntoView({ block: 'start' })
+  }, [target, c.id, anchor])
   useEffect(() => {
     const update = () => {
       if (!article.current) return
@@ -335,131 +339,33 @@ function Lesson({
       {state.bookmarks.includes(key) ? '★ Saved' : '☆ Save'}
     </button>
   )
-  const connected = relationships.filter(
-    (r) => r.source === c.id || r.target === c.id,
+  const moduleLessons = orderedConcepts.filter(
+    (lesson) => lesson.subjectId === c.subjectId && lesson.moduleId === c.moduleId,
   )
+  const modulePosition = moduleLessons.indexOf(c)
   return (
-    <>
-      <div className="crumb">
-        <a href="#/subjects">Course index</a> /{' '}
-        <a href={subjectLink(c.subjectId)}>{subjectName(c)}</a> / {c.title}
-      </div>
-      <div className="reader">
-        <aside className="outline">
-          <a className="back" href="#/">
-            ← Studio
-          </a>
-          <label className="mobile-picker">Jump to a section
-            <select value={target} onChange={e => { location.hash = lessonLink(c, e.target.value) }}>
-              <option value="opening">The question</option>
-              {isTopic(c.slug) && <option value="visual-guide">Visual walkthrough</option>}
-              {c.sections.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}
-              <option value="connections">How this connects</option>
-              <option value="recall">Test your understanding</option>
-            </select>
-          </label>
-          <small>In this lesson</small>
-          <nav>
-            <a
-              href={lessonLink(c)}
-              aria-current={target === 'opening' ? 'location' : undefined}
-            >
-              The question
-            </a>
-            {isTopic(c.slug) && (
-              <a href={lessonLink(c, 'visual-guide')}>Visual walkthrough</a>
-            )}
-            {c.sections.map((s) => (
-              <a
-                key={s.id}
-                href={lessonLink(c, s.id)}
-                aria-current={target === s.id ? 'location' : undefined}
-              >
-                {s.title}
-              </a>
-            ))}
-            <a href={lessonLink(c, 'connections')}>How this connects</a>
-            <a href={lessonLink(c, 'recall')}>Test your understanding</a>
-          </nav>
-          <label className="reader-progress">
-            Reading progress{' '}
-            <progress value={state.reading[c.id] ?? 0} max={100} />
-          </label>
-          <details>
-            <summary>Course navigation</summary>
-            {subjects.map((sub) => (
-              <details key={sub.id}>
-                <summary>{sub.title}</summary>
-                {modules
-                  .filter((m) => m.subjectId === sub.id)
-                  .map((m) => (
-                    <details key={m.id}>
-                      <summary>{m.title}</summary>
-                      {orderedConcepts
-                        .filter(
-                          (item) =>
-                            item.subjectId === sub.id && item.moduleId === m.id,
-                        )
-                        .map((item) => (
-                          <a key={item.id} href={lessonLink(item)}>
-                            {item.title}
-                          </a>
-                        ))}
-                    </details>
-                  ))}
-              </details>
-            ))}
-          </details>
-        </aside>
-        <article ref={article}>
-          <section id="opening" className="lesson-intro">
-            <small>
-              {c.title} / {c.difficulty}
-            </small>
-            <h1>{question(c)}</h1>
-            <p className="lead">{info?.outcome ?? c.summary}</p>
-            <div className="intro-tools">
-              {saveButton(c.id, 'Save lesson')}
-              <a href={lessonLink(c,'connections')}>How this connects ↓</a>
-              <a
-                href={lessonLink(
-                  c,
-                  isTopic(c.slug)
-                    ? 'visual-guide'
-                    : (info?.labSection ?? c.sections[0].id),
-                )}
-              >
-                Start the walkthrough ↓
-              </a>
-            </div>
-          </section>
-          {isTopic(c.slug) && (
-            <div id="visual-guide">
-              <VisualLesson key={c.id} topic={c.slug} />
-            </div>
-          )}
-          {connected
-            .filter(
-              (r) =>
-                r.source === c.id && ['requires', 'builds_on'].includes(r.type),
-            )
-            .map((r) => {
-              const base = findConcept(r.target)
-              return (
-                base && (
-                  <p className="prereq" key={r.target}>
-                    Builds on <a href={lessonLink(base)}>{base.title}</a>.{' '}
-                    {r.description}
-                  </p>
-                )
-              )
-            })}
-          {c.sections.map((s, i) => {
+    <article ref={article} className="focus-reader">
+      <section id="opening" className="lesson-intro focus-intro">
+        <a href={subjectLink(c.subjectId)}>{subjectName(c)}</a>
+        <h1>{photoJourney ? 'What happens when you hit send?' : question(c)}</h1>
+        <p className="lead">{photoJourney
+          ? 'Follow one photo from your screen to Maya’s. See the seven jobs the OSI model describes, one action at a time.'
+          : info?.outcome ?? c.summary}</p>
+        {saveButton(c.id, 'Save lesson')}
+      </section>
+      {hasGuide && (
+        <div id="visual-guide">
+          {photoJourney ? <PhotoJourney key={c.id} /> : isTopic(c.slug) && <VisualLesson key={c.id} topic={c.slug} />}
+        </div>
+      )}
+      <LessonConnections id={c.id} />
+      <details key={c.id} className="lesson-notes" open={!hasGuide}>
+        <summary>Read the lesson notes</summary>
+          {c.sections.map((s) => {
             const View = sections[s.path]
             return (
               <section className="chapter" id={s.id} key={s.id}>
                 <div className="chapter-heading">
-                  <span>{String(i + 1).padStart(2, '0')}</span>
                   <h2>{s.title}</h2>
                   {saveButton(c.id + '/' + s.id, 'Save ' + s.title)}
                 </div>
@@ -476,7 +382,7 @@ function Lesson({
               </section>
             )
           })}
-          <LessonConnections id={c.id} />
+      </details>
           <div id="recall">
             <Recall c={c} />
           </div>
@@ -490,20 +396,18 @@ function Lesson({
               : 'Mark lesson complete'}
           </button>
           <footer className="adjacent">
-            {order > 0 && (
-              <a href={lessonLink(orderedConcepts[order - 1])}>
-                ← {orderedConcepts[order - 1].title}
+            {modulePosition > 0 && (
+              <a href={lessonLink(moduleLessons[modulePosition - 1])}>
+                ← {moduleLessons[modulePosition - 1].title}
               </a>
             )}
-            {order + 1 < orderedConcepts.length && (
-              <a href={lessonLink(orderedConcepts[order + 1])}>
-                {orderedConcepts[order + 1].title} →
+            {modulePosition + 1 < moduleLessons.length && (
+              <a href={lessonLink(moduleLessons[modulePosition + 1])}>
+                {moduleLessons[modulePosition + 1].title} →
               </a>
             )}
           </footer>
-        </article>
-      </div>
-    </>
+    </article>
   )
 }
 function Index({ subject }: { subject?: string }) {
@@ -733,6 +637,7 @@ function App() {
       >
         Skip to content
       </a>
+      <div className="app-header">
       <header className="mast">
         <a className="wordmark" href="#/">
           <span className="logo" aria-hidden="true">
@@ -764,6 +669,7 @@ function App() {
           </a>
         ))}
       </nav>
+      </div>
       <main id="main" tabIndex={-1}>
         <Suspense fallback={<p role="status">Opening notebook…</p>}>
           {view}

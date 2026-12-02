@@ -133,20 +133,6 @@ export default function VisualLesson({ topic }: { topic: Topic }) {
   }, [frame, playing, pace, last])
   return (
     <section className="visual-lesson" aria-label="Guided visual lesson">
-      <div className="lesson-modes">
-        <button
-          aria-pressed={mode === 'learn'}
-          onClick={() => switchMode('learn')}
-        >
-          Learn in small steps
-        </button>
-        <button
-          aria-pressed={mode === 'recap'}
-          onClick={() => switchMode('recap')}
-        >
-          Whole journey
-        </button>
-      </div>
       <div className="micro-copy">
         <small>
           {mode === 'learn' ? 'Visual lesson' : 'Combined replay'} · {step + 1}{' '}
@@ -182,7 +168,7 @@ export default function VisualLesson({ topic }: { topic: Topic }) {
         </p>
       )}
       <div className="micro-caption" aria-live={playing ? 'off' : 'polite'}>
-        <strong>{on ? 'What changed' : 'Look here'}</strong>
+        <strong>{on ? 'What changed' : 'Before you act'}</strong>
         <p>{on ? scene.after : scene.before}</p>
       </div>
       <div className="micro-actions">
@@ -201,9 +187,6 @@ export default function VisualLesson({ topic }: { topic: Topic }) {
                   : 'Next · ' + scenes[step + 1].title}{' '}
               →
             </button>
-            {on && (
-              <button onClick={() => jump(frame - 1)}>See that again</button>
-            )}
             {step > 0 && (
               <button onClick={() => jump((step - 1) * 2)}>
                 Back one idea
@@ -246,7 +229,10 @@ export default function VisualLesson({ topic }: { topic: Topic }) {
         )}
       </div>
       <details className="micro-index">
-        <summary>Choose a small lesson</summary>
+        <summary>See all steps and replay</summary>
+        <button onClick={() => switchMode(mode === 'learn' ? 'recap' : 'learn')}>
+          {mode === 'learn' ? 'Open whole journey replay' : 'Return to guided steps'}
+        </button>
         <nav aria-label="Visual lesson scenes">
           {scenes.map((s, i) => (
             <button

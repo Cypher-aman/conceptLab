@@ -1097,3 +1097,49 @@ select, input, img { max-inline-size: 100%; }
   .subject-diagram { touch-action: pan-y; }
   .stop-line { display: grid; grid-template-columns: repeat(auto-fit,minmax(44px,1fr)); }
 }
+
+/* Shared lesson and roadmap styling from the photo journey. */
+:root {
+  --paper: #f8f6ee;
+  --ink: #193832;
+  --accent: #285e50;
+  --line: #c7cdbd;
+  --tint: #eef1dc;
+  --serif: Georgia, serif;
+}
+:root[data-theme='dark'] {
+  --accent: #bce6ba;
+}
+.app-header { background: #153d3a; color: #fffdf7; }
+.app-header .mast, .app-header .top-nav, main {
+  width: min(1080px, calc(100% - clamp(28px, 7vw, 88px)));
+}
+.app-header .top-nav { border-color: #58746d; }
+.app-header a[aria-current], .app-header .wordmark:hover { color: #d5f676; border-color: #d5f676; }
+.app-header .logo { background: #d5f676; color: #153d3a; border-radius: 50%; }
+.app-header .search label span, .app-header .search input::placeholder { color: #dce9dd; }
+.app-header .results, .app-header .theme { color: var(--ink); }
+.focus-reader { max-width: 850px; margin-inline: auto; }
+.focus-reader .focus-intro { background: #153d3a; color: #fffdf7; border-radius: 16px; padding: clamp(18px, 4vw, 36px); }
+.focus-intro > a { color: #d5f676; font-weight: 650; }
+.focus-intro > button { margin-top: 16px; color: var(--ink); min-height: 44px; }
+.focus-intro .lead { max-width: 64ch; color: #dce9dd; }
+.focus-reader .visual-lesson { margin: 16px 0; border: 1px solid var(--line); border-radius: 16px; }
+.focus-reader .visual-stage { border-radius: 12px; background: #eef1dc; }
+.focus-reader .micro-actions button { min-height: 44px; border-radius: 8px; }
+.focus-reader .micro-actions .primary { background: #18483e; color: #fff; }
+.focus-reader .micro-copy small { font-family: var(--sans); }
+.focus-reader .micro-caption strong { font: 700 1rem var(--sans); }
+.lesson-notes { background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 13px clamp(14px, 3vw, 24px); margin-block: 12px; }
+.lesson-notes > summary { min-height: 30px; cursor: pointer; font-weight: 700; }
+.lesson-notes > p, .lesson-notes > .atlas-link { margin-top: 12px; }
+.lesson-notes p a, .roadmap-relationship > a { text-decoration: underline; text-underline-offset: 3px; }
+.lesson-notes .chapter-heading { display: flex; flex-wrap: wrap; gap: 10px; }
+.roadmap-relationship { margin-block: 12px; }
+.roadmap-relationship > a { font-weight: 700; }
+.roadmap-relationship p { margin-top: 4px; }
+.roadmap-open { margin: 18px 0; }
+.photo-art text { font-family: system-ui, sans-serif; fill: #193832; font-weight: 650; }
+.photo-art .photo-change { animation: photo-appear 380ms ease-out both; }
+@keyframes photo-appear { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .photo-art .photo-change { animation: none; } }

@@ -1,51 +1,25 @@
-import {
-  byId,
-  neighbors,
-  topicHref,
-  journeyHref,
-  journeys,
-  subjectName,
-} from './model'
+import { byId, neighbors, topicHref } from './model'
 
 export default function LessonConnections({ id }: { id: string }) {
   const topic = byId.get(id)
   if (!topic) return null
-  const next = neighbors(id)
-  const local = next.filter((r) => r.other.subject === topic.subject)
-  const bridge = next.find((r) => r.other.subject !== topic.subject)
-  const related = bridge ? [...local.slice(0, 2), bridge] : local.slice(0, 3)
-  const flow = journeys.find((j) => j.steps.some((s) => s.topic === id || byId.get(s.topic)?.lesson === id))
-  return (
-    <section className="lesson-connections" id="connections">
-      <div className="connection-heading">
-        <h2>How this connects</h2>
-        <a href={topicHref(id)}>Where {topic.title} fits ↗</a>
-      </div>
 
-      {related.length > 0 ? (
-        <>
-          <b>{topic.title}</b>
-          <ul>
-            {related.map((r) => (
-              <li key={r.other.id}>
-                <span>{topic.title} {r.label} </span>
-                <a href={topicHref(r.other.id)}>{r.other.title}</a>
-                {r.other.subject !== topic.subject && (
-                  <small>{subjectName(r.other.subject)}</small>
-                )}
-              <p>{r.why}</p>
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : (
-        <p>This lesson has no mapped connections yet.</p>
-      )}
-      {flow && (
-        <a className="flow-inline" href={journeyHref(flow.id)}>
-          Follow the flow · {flow.title} →
-        </a>
-      )}
-    </section>
+  const local = neighbors(id).filter((link) => link.other.subject === topic.subject)
+  const foundation = local.find((link) => link.role === 'uses')
+  const application = local.find((link) => link.role === 'serves')
+  const links = [foundation, application].filter((link) => link !== undefined)
+  if (!links.length && local.length) links.push(local[0])
+
+  return (
+    <details className="lesson-notes" id="connections">
+      <summary>Where {topic.title} fits</summary>
+      {links.map((link) => (
+        <p key={link.other.id}>
+          <strong>{topic.title} {link.label} <a href={topicHref(link.other.id)}>{link.other.title}</a></strong>
+          <br />{link.why}
+        </p>
+      ))}
+      <a className="atlas-link" href={topicHref(id)}>Open topic roadmap</a>
+    </details>
   )
 }
