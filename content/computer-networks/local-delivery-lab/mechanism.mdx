@@ -1,1 +1,24 @@
+## Before you start
+
+The wireless access point and the wired printer share one local network. The address service is running on the home box. You already have the printer’s IP from its setup card, so you can focus on local delivery without having to look up a name.
+
+## Use the evidence
+
+A joined radio link explains how the laptop can send an address request. A lease explains how it knows which destinations are local. A neighbor entry tells it which local interface should receive the frame. Only the final milestone means the print data actually arrived.
+
+## Try a different case
+
+Suppose the printer moves to another subnet but the old Wi-Fi and lease still work. Which choice changes?
+
+<details>
+<summary>Check your reasoning</summary>
+
+The next local recipient changes. The laptop resolves the gateway’s local address and sends the remote packet there. The gateway must know a route onward.
+
+</details>
+
+## The technical vocabulary
+
+Your laptop starts with no Wi-Fi association, lease or neighbor entry. The access point, DHCP service and printer are working. The ISP uplink is disconnected. The printer’s IP address is known. Choose the next decision and watch the four milestones light up.
+
 Compare two failures. With no lease and no other valid IPv4 configuration, association alone does not establish this delivery path. With a valid lease and an empty ARP cache, the laptop can ask the local link for the printer’s MAC. Moving the printer outside the subnet changes the next-hop decision.

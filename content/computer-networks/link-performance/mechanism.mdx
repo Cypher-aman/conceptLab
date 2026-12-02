@@ -1,1 +1,24 @@
+## Work through one delivery
+
+A 10 kB file contains 80,000 bits using decimal units. At 10 million bits per second, putting all those bits onto the link takes 8 milliseconds. Over 200 km at the model’s signal speed, each bit spends another 1 millisecond traveling. The last bit arrives at 9 milliseconds.
+
+## Try two controlled comparisons
+
+Keep the file and distance fixed. Increase the rate to 100 Mb/s: sending falls to 0.8 ms; travel stays at 1 ms. Now keep the rate fixed and increase distance to 2,000 km: travel rises to 10 ms. A real request also waits for replies, queues and processing.
+
+## Try a different case
+
+Why might a video call sound uneven even when its average delay looks acceptable?
+
+<details>
+<summary>Check your reasoning</summary>
+
+Jitter means successive packets take different amounts of time. A playback buffer can smooth arrival times at the cost of additional delay.
+
+</details>
+
+## The technical vocabulary
+
+A bit is one binary digit; eight bits form a byte. Copper carries electrical signals, fiber carries light, and radios carry electromagnetic waves through the air. Link rate measures bits per second. Throughput measures successful delivery over time.
+
 Serialization time is bits divided by link rate. Propagation time is distance divided by signal speed. A device also spends time processing headers and waiting behind earlier traffic. Jitter is variation in delay. A full queue or a damaged transmission can cause loss. In the model, compare a 1 kB message and a 1000 kB file before increasing link speed.

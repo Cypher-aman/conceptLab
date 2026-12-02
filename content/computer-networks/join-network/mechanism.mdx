@@ -1,1 +1,24 @@
+## What are the three devices doing?
+
+The laptop wants to send a page. The printer is the destination. The home box does three different jobs in this example: its radio accepts the laptop, its address service lends the laptop settings, and its bridge carries traffic between Wi-Fi and the printer’s cable. Those jobs can live in separate devices on a larger network.
+
+## What do those numbers buy us?
+
+The printer’s setup card says 192.168.1.45. The laptop receives 192.168.1.20 with a /24 prefix. Here the first three numbers identify the neighborhood. Both devices are in 192.168.1, so the laptop asks for the printer directly. If the destination were 192.168.2.45, the laptop would instead look for its gateway’s local label. The IP destination would still be the remote printer.
+
+## Try a different case
+
+Wi-Fi is joined, but no lease arrives. Could the print job in this example still proceed?
+
+<details>
+<summary>Check your reasoning</summary>
+
+The radio can carry the request for settings. The laptop in this example has no other usable IPv4 configuration, so it cannot yet use the illustrated IP delivery path. A manually configured address would change that answer.
+
+</details>
+
+## The technical vocabulary
+
+DHCPv4 discovery, offer, request and acknowledgment let a host obtain a time-limited address lease. Options can supply a subnet mask, default gateway and DNS resolver. The host renews the lease. An address identifies the host; a gateway provides a next hop for remote destinations; a resolver answers name queries.
+
 IPv4 ARP resolves a local next-hop IP to a MAC address. IPv6 uses Neighbor Discovery instead. Router advertisements can identify default routers and advertise prefixes. With a suitable advertised prefix, SLAAC lets the host form an address and perform duplicate-address detection. DHCPv6 can supply addresses or other configuration; hosts generally learn their default router from router advertisements.

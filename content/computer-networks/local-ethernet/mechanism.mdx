@@ -1,1 +1,24 @@
+## Read the switch’s memory
+
+A frame contains a sender label and a destination label called MAC addresses. The switch knows which socket the frame entered. When A sends on port 1, the switch can safely record A → 1. Seeing B written as the destination does not tell it where B is plugged in.
+
+## Repeat the experiment
+
+Select the first send and inspect the copies and memory table. B and C both receive a copy on their links. B accepts its addressed frame. Next select B’s reply: the switch now observes B on port 2. On the second A-to-B send, the destination is known and port 3 stays quiet.
+
+## Try a different case
+
+What if B is unplugged and later appears on a different port?
+
+<details>
+<summary>Check your reasoning</summary>
+
+A new frame sourced by B lets the switch update its entry. Learned entries can also expire, so the first delivery after a long idle period can flood again.
+
+</details>
+
+## The technical vocabulary
+
+A switch records the source MAC, receiving port and VLAN. It forwards known unicast traffic to the destination port. Unknown unicast and broadcast traffic are flooded to eligible ports in that VLAN except the incoming port. Multicast identifies a group; forwarding depends on whether the switch knows the group’s listeners.
+
 A VLAN creates a separate local broadcast domain. A trunk can carry several VLANs on one link, usually distinguished by tags. Parallel switch links can create a loop in which flooded frames circulate. Spanning tree keeps a loop-free active topology by blocking redundant paths until needed.

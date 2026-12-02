@@ -1,1 +1,24 @@
+## How to read the strip
+
+The strip represents final numbers 0 through 255. L and P mark the laptop and printer. The shaded area is the laptop’s local block. Changing the prefix moves a boundary; neither device moves or changes its address.
+
+## Compare two decisions
+
+At /24 the block spans .0 through .255, placing .140 inside. At /25 the first block ends at .127. The laptop still wants IP destination .140, but sends the first local frame toward its gateway. Success then depends on the gateway having a route and a working return path.
+
+## Try a different case
+
+A third device is at .100. Is it local to .20 at /25? What about /26?
+
+<details>
+<summary>Check your reasoning</summary>
+
+At /25 both are in .0–.127. At /26 the laptop is in .0–.63 and .100 is outside. The boundary determines the decision.
+
+</details>
+
+## The technical vocabulary
+
+IPv4 addresses have 32 bits. A /24 reserves the first 24 bits for the network prefix; its mask is 255.255.255.0. Splitting it into two /25 networks makes blocks of 128 addresses. Plan subnets by required host count, alignment and routing boundaries. The diagram shades the laptop’s address range including its network and broadcast addresses.
+
 Private IPv4 ranges include 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16. Public addresses can be globally routed. Loopback stays inside the host; link-local traffic stays on one link. IPv6 uses 128-bit addresses written in hex groups. IPv6 has unicast, multicast and anycast addressing, no broadcast, and commonly uses /64 for a LAN. ::1 is loopback; fe80::/10 is link-local.

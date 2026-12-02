@@ -1,3 +1,4 @@
+import {JoinStory, Room} from './Room'
 import {useState} from 'react'
 import './foundations.css'
 
@@ -20,27 +21,34 @@ const scenes: Record<string,Frame[]> = {
     ['Send to B again',['A · port 1','Switch','B · port 2','C · port 3'],[0,1,2],'The table now maps B to port 2. Port 3 gets no copy. Nothing about the destination IP had to change.'],
   ],
   wifi:[
-    ['One transmitter',['A sends','A sends','A sends','A sends'],[0,1,2,3],'In this simplified timeline only A needs airtime. Each cell is one successful transmission opportunity.'],
+    ['One transmitter',['A sends','A sends','A sends','A sends'],[0,1,2,3],'In this simplified timeline only A needs airtime. Each cell represents a transmission attempt.'],
     ['Add a busy neighbor',['A sends','B sends','B sends','A sends'],[0,3],'Both devices share the channel. A waits while B transmits. Real contention uses listening and random backoff, so the split varies.'],
-    ['Introduce interference',['A sends','Retry A','B sends','A sends'],[1],'A missing acknowledgment causes a retry. That slot consumes airtime without delivering new application data.'],
+    ['Introduce interference',['A lost','Retry A','B sends','A sends'],[1],'A missing acknowledgment causes a retry. That slot consumes airtime without delivering new application data.'],
   ],
-  join:[
-    ['Associate',['Laptop','Access point'],[0,1],'The laptop joins the Wi-Fi link. It still needs IP configuration.'],
-    ['Ask for configuration',['Discover','Offer','Request','ACK'],[0,1,2,3],'DHCPv4 grants a lease. Here it supplies 192.168.1.20/24, gateway 192.168.1.1 and a DNS resolver.'],
-    ['Find the printer',['ARP request','Printer reply','Neighbor cache'],[0,1,2],'The printer is on the same subnet. ARP asks which MAC address owns 192.168.1.45. The laptop saves the reply temporarily.'],
-    ['Deliver the frame',['Laptop','Access point','Printer'],[0,1,2],'The access point bridges the local frame. Its payload is an IP packet addressed to the printer. The internet gateway is outside this path.'],
-  ],
+
+}
+function SwitchTrace({phase}:{phase:number}){
+ const paths=phase===0?['M39 58H148L248 30','M39 58H148L248 88']:phase===1?['M248 30L148 58H39']:['M39 58H148L248 30']
+ return <svg viewBox="0 0 292 116" className="switch-trace" role="img" aria-label={['A sends; the switch copies to B and C','B replies; only A receives the reply','A sends again; only B receives a copy'][phase]}>
+ <path className="room-wire" d="M39 58H148L248 30M148 58L248 88"/>
+ {paths.map(path=><path key={path} d={path} className="room-route"/>)}
+ {[[39,58,'A'],[148,58,'Switch'],[248,30,'B'],[248,88,'C']].map(([x,y,label])=><g key={label} transform={`translate(${x} ${y})`}><rect x="-23" y="-15" width="46" height="30" rx="6"/><text textAnchor="middle" y="5">{label}</text></g>)}
+ {paths.map(path=><circle key={path} className="room-signal" r="4"><animateMotion dur="1.6s" repeatCount="2" fill="freeze" path={path}/></circle>)}</svg>
 }
 function Steps({frames,kind}:{frames:Frame[];kind:string}){
  const [index,setIndex]=useState(0)
- const [title,parts,active,description]=frames[index]
+ const [title,parts,,description]=frames[index]
  return <><div className="net-controls">{frames.map(([label],i)=><button key={label} aria-pressed={index===i} onClick={()=>setIndex(i)}>{label}</button>)}</div>
- <div className={'net-parts '+(kind==='layers'?'net-layers':'')} aria-label={title}>{parts.map((part,i)=><span key={i} data-active={active.includes(i)}>{part}</span>)}</div><p role="status">{description}</p></>
+ {kind==='networks'?<Room offline={index===2} path={index===0?['laptop','box','printer']:index===1?['laptop','box','web']:['laptop','box']} caption={['Local: laptop → home switch → printer','Remote: laptop → gateway → internet','Uplink disconnected: the remote path ends at the gateway'][index]}/>:
+ kind==='layers'?<div aria-label="Nested protocol wrappers">{parts.reduceRight<React.ReactNode>((inside,name)=><div className="net-stack" key={name}><b>{name}</b>{inside}</div>,null)}</div>:
+ kind==='ethernet'?<><SwitchTrace phase={index}/><p><b>Copies leave:</b> {['ports 2 and 3','port 1 only','port 2 only'][index]}</p><table className="net-table"><caption>Switch memory after this frame</caption><thead><tr><th>Device</th><th>Last seen on</th></tr></thead><tbody><tr><td>A</td><td>Port 1</td></tr>{index>0&&<tr><td>B</td><td>Port 2</td></tr>}</tbody></table></>:
+ <><small>Channel use over time →</small><div key={index} className="net-slot">{parts.map((part,i)=><span key={i} style={{animationDelay:i*0.28+'s'}} className={part.includes('Retry')?'retry':part.startsWith('B')?'peer':''}>{part}</span>)}</div><p><b>New A data delivered:</b> {index===0?'4 of 4 slots':index===1?'2 of 4 slots':'2 distinct pieces across 3 attempts by A'}</p></>}
+ <p role="status">{description}</p></>
 }
 function Delay(){
  const [rate,setRate]=useState(10),[distance,setDistance]=useState(200),[kb,setKb]=useState(10)
  const send=kb*8/rate,travel=distance/200
- return <><div className="net-controls">{[['File (kB)',kb,setKb,[1,10,1000]],['Link (Mb/s)',rate,setRate,[1,10,100]],['Distance (km)',distance,setDistance,[20,200,2000]]].map(([label,value,change,options])=><label key={String(label)}>{String(label)}<select value={Number(value)} onChange={e=>(change as (n:number)=>void)(Number(e.target.value))}>{(options as number[]).map(n=><option key={n}>{n}</option>)}</select></label>)}</div><div className="net-meter"><i style={{flexGrow:send}}/><b style={{flexGrow:travel}}/></div><p role="status">Put bits on the wire: <strong>{send.toFixed(2)} ms</strong>. Travel along the link: <strong>{travel.toFixed(2)} ms</strong>. Total: {(send+travel).toFixed(2)} ms.</p><small>One link, decimal units, propagation at 200,000 km/s. Processing and waiting are excluded.</small></>
+ return <><div className="net-controls">{[['File (kB)',kb,setKb,[1,10,1000]],['Link (Mb/s)',rate,setRate,[1,10,100]],['Distance (km)',distance,setDistance,[20,200,2000]]].map(([label,value,change,options])=><label key={String(label)}>{String(label)}<select value={Number(value)} onChange={e=>(change as (n:number)=>void)(Number(e.target.value))}>{(options as number[]).map(n=><option key={n}>{n}</option>)}</select></label>)}</div><small>Orange = putting bits on the link · blue = travel time</small><div className="net-meter" style={{width:Math.max(8, Math.log2(1+send+travel)/Math.log2(8011)*100)+'%'}}><i style={{flexGrow:send}}/><b style={{flexGrow:travel}}/></div><p role="status">Put bits on the wire: <strong>{send.toFixed(2)} ms</strong>. Travel along the link: <strong>{travel.toFixed(2)} ms</strong>. Total: {(send+travel).toFixed(2)} ms.</p><small>Bar length uses a logarithmic scale; the two colors show their shares. One link, decimal units, propagation at 200,000 km/s. Processing and waiting are excluded.</small></>
 }
 function Subnet(){
  const [prefix,setPrefix]=useState(24)
@@ -55,8 +63,8 @@ const tasks=[
 ]
 function LocalLab(){
  const [n,setN]=useState(0),[msg,setMsg]=useState('')
- return <><div className="net-parts">{['Joined Wi-Fi','Has address','Knows printer','Job delivered'].map((x,i)=><span key={x} data-active={i<n}>{x}</span>)}</div>{n<tasks.length?<><h3>{tasks[n].q}</h3><div className="net-controls">{tasks[n].a.map((a,i)=><button key={a} onClick={()=>{if(i===n%2){setMsg(tasks[n].why);setN(n+1)}else setMsg('Try again. '+tasks[n].why)}}>{a}</button>)}</div></>:<button onClick={()=>{setN(0);setMsg('')}}>Start a fresh laptop</button>}<p role="status">{msg}</p></>
+ return <><Room offline path={n===0?['laptop']:n===1?['laptop','box']:n===2?['box','laptop']:n===3?['printer','box','laptop']:['laptop','box','printer']} caption={['The laptop has just arrived.','The radio link is working.','The laptop now has its network settings.','The printer has identified its local address.','Print data reached the printer with the uplink disconnected.'][n]}/><div className="net-parts">{['Joined Wi-Fi','Has address','Knows printer','Job delivered'].map((x,i)=><span key={x} data-active={i<n}>{x}</span>)}</div>{n<tasks.length?<><h3>{tasks[n].q}</h3><div className="net-controls">{tasks[n].a.map((a,i)=><button key={a} onClick={()=>{if(i===n%2){setMsg(tasks[n].why);setN(n+1)}else setMsg('Try again. '+tasks[n].why)}}>{a}</button>)}</div></>:<button onClick={()=>{setN(0);setMsg('')}}>Start a fresh laptop</button>}<p role="status">{msg}</p></>
 }
 export default function Foundations({kind}:{kind:string}){
- return <section className="net-lab" aria-label="Interactive networking model">{kind==='delay'?<Delay/>:kind==='subnet'?<Subnet/>:kind==='lab'?<LocalLab/>:<Steps frames={scenes[kind]} kind={kind}/>}</section>
+ return <section className="net-lab" aria-label="Interactive networking model">{kind==='join'?<JoinStory/>:kind==='delay'?<Delay/>:kind==='subnet'?<Subnet/>:kind==='lab'?<LocalLab/>:<Steps frames={scenes[kind]} kind={kind}/>}</section>
 }
