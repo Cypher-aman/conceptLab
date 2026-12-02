@@ -63,6 +63,12 @@ function TopicMap({ topic }: { topic: MapTopic }) {
               ))}
           </select>
         </label>
+        <label className="mobile-picker">Choose a topic
+          <select value={found.some(t => t.id === topic.id) ? topic.id : ''} onChange={e => { location.hash = topicHref(e.target.value) }} disabled={!found.length}>
+            <option value="" disabled>{found.length ? 'Select a topic' : 'No matching topics'}</option>
+            {found.map(t => <option key={t.id} value={t.id}>{t.title}</option>)}
+          </select>
+        </label>
         <nav aria-label="Map topics">
           {found.map((t) => (
             <a

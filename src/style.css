@@ -1038,3 +1038,62 @@ dialog::backdrop {
   height: 5px;
   accent-color: var(--accent);
 }
+
+.mobile-picker, .atlas-index label.mobile-picker { display: none; }
+fieldset, .bench > *, .home-columns > *, .atlas-index, .lesson-row > *, .scene-controls label { min-inline-size: 0; }
+select, input, img { max-inline-size: 100%; }
+.prose, .saved-row, .scene-inspector, .lesson-connections, .bridge { overflow-wrap: anywhere; }
+@media (min-width: 761px) and (max-width: 1000px) {
+  .reader, .bench { grid-template-columns: minmax(145px, 19%) minmax(0, 1fr); gap: 20px; }
+}
+@media (max-width: 760px) {
+  .mobile-picker, .atlas-index label.mobile-picker { display: grid; gap: 4px; width: 100%; margin: 0; font-weight: 600; }
+  .mobile-picker select { width: 100%; }
+  .outline > small, .outline > nav, .atlas-index nav[aria-label="Map topics"] { display: none; }
+  .reader-progress { margin-block: 10px; }
+  .reader, .bench, .atlas-grid { grid-template-columns: minmax(0, 1fr); }
+  .outline summary, .micro-index summary, .tech-detail summary, .recall summary { padding-block: 11px; }
+  button, select, .primary, .atlas-tabs a, .stop-line a, .bench nav a { min-height: 44px; }
+  select, input, .search input { font-size: 16px; }
+  .scene-controls label { flex: 1 1 145px; }
+  .instrument-title, .readouts, .picture-tools, .section-bar { flex-wrap: wrap; }
+  .readouts { gap: 12px 20px; }
+  .prose pre { max-width: 100%; overflow-wrap: normal; }
+  .prose table { display: block; overflow-x: auto; }
+  .memory-cell { max-width: 100%; }
+  .memory-bytes { flex-wrap: wrap; justify-content: center; }
+  .stop-line { flex-wrap: wrap; }
+  .stop-line a { flex: 1 0 44px; }
+  dialog { max-width: 100%; width: min(100%, 660px); max-height: 100dvh; }
+  dialog .lab-caption { position: sticky; inset-block-start: 0; background: var(--sheet); z-index: 2; }
+}
+@media (max-width: 580px) {
+  .mast { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 10px 0; }
+  .theme { grid-area: 1 / 2; min-width: 44px; }
+  .search { grid-column: 1 / -1; grid-row: 2; margin: 0; max-width: none; }
+  .search input { min-height: 44px; }
+  .results { left: 0; right: 0; min-width: 0; max-height: 55dvh; overflow-y: auto; }
+  .top-nav { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0 4px; overflow: visible; }
+  .top-nav a { text-align: center; padding: 11px 1px; white-space: normal; }
+  h1, .lesson-intro h1 { font-size: clamp(2rem, 9vw, 3rem); overflow-wrap: anywhere; }
+  .lesson-row { gap: 10px; }
+  .thumbnail { width: 54px; }
+  .bench nav { display: grid; gap: 0; }
+  .chapter-heading { display: grid; grid-template-columns: auto minmax(0,1fr); }
+  .chapter-heading button { grid-column: 2; justify-self: start; margin: 0; }
+  .scene-controls { display: grid; grid-template-columns: minmax(0,1fr); }
+  .byte-strip { gap: 4px; }
+  .byte-strip button { overflow-wrap: anywhere; }
+  .envelope { flex-wrap: wrap; }
+  .envelope button { flex: 1 1 60px; }
+  .read-letters { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .read-letters b { padding-inline: 0; text-align: center; }
+  .bit-bank { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .atlas-index label:not(.mobile-picker) { display: grid; width: 100%; margin-right: 0; }
+  .atlas-focus .branch-list li { grid-template-columns: minmax(0,1fr); gap: 4px; }
+  .atlas-tabs a { flex: 1; text-align: center; }
+  .bridge-diagram { display: grid; gap: 3px; }
+  .bridge-filters { align-items: stretch; }
+  .subject-diagram { touch-action: pan-y; }
+  .stop-line { display: grid; grid-template-columns: repeat(auto-fit,minmax(44px,1fr)); }
+}

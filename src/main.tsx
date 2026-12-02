@@ -348,6 +348,15 @@ function Lesson({
           <a className="back" href="#/">
             ← Studio
           </a>
+          <label className="mobile-picker">Jump to a section
+            <select value={target} onChange={e => { location.hash = lessonLink(c, e.target.value) }}>
+              <option value="opening">The question</option>
+              {isTopic(c.slug) && <option value="visual-guide">Visual walkthrough</option>}
+              {c.sections.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}
+              <option value="connections">How this connects</option>
+              <option value="recall">Test your understanding</option>
+            </select>
+          </label>
           <small>In this lesson</small>
           <nav>
             <a
