@@ -1,0 +1,28 @@
+.network-journey .room { margin: 0; border: 0; background: transparent; }
+.network-journey .visual-stage { overflow: hidden; }
+.network-journey .room figcaption { font-size: .95rem; }
+.journey-figure { margin: 0; padding: clamp(12px, 3vw, 24px); color: #193832; }
+.journey-figure figcaption { font-weight: 700; }
+.journey-figure .switch-trace { display: block; background: none; }
+.airtime { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; gap: 5px; margin: 12px 0 0; padding: 0; }
+.airtime li { background: #d1e5c8; min-height: 75px; padding: 8px 5px; border-radius: 6px; text-align: center; font-weight: 650; font-size: .9rem; overflow-wrap: anywhere; }
+.airtime small { color: #3e6054; }
+.airtime .airtime-other { background: #f3cfab; }
+.timing-track, .address-track { display: flex; height: 24px; margin: 15px 0; background: #dbe2cf; border-radius: 5px; position: relative; }
+.timing-track span, .address-local { transform-origin: left; }
+.timing-send { background: #cc7948; }
+.timing-travel { background: #518589; }
+.address-local { background: #82b296; }
+.address-pin { height: 30px; width: 3px; background: #193832; position: absolute; top: -3px; }
+.timing-key { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 0; }
+.timing-key dt { font-size: .9rem; }
+.timing-key dd { margin: 0; font-weight: 750; }
+.network-journey .visual-stage { background: var(--tint); }
+.network-journey .journey-figure { color: var(--ink); }
+.network-journey .micro-actions button { max-width: 100%; white-space: normal; }
+@media (prefers-reduced-motion: no-preference) {
+  .airtime li { animation: journey-slot .35s ease-out both; }
+  .timing-track span, .address-local { animation: journey-bar .65s ease-out both; }
+  @keyframes journey-slot { from { opacity: .25; transform: translateY(5px); } }
+  @keyframes journey-bar { from { transform: scaleX(0); } }
+}

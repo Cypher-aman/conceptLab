@@ -177,13 +177,13 @@ export default function VisualLesson({ topic }: { topic: Topic }) {
             <button
               className="primary"
               onClick={() =>
-                frame === last ? switchMode('recap') : jump(frame + 1)
+                frame === last ? jump(0) : jump(frame + 1)
               }
             >
               {!on
                 ? scene.action
                 : on && frame === last
-                  ? 'Put it all together'
+                  ? 'Start again'
                   : 'Next · ' + scenes[step + 1].title}{' '}
               →
             </button>
@@ -245,7 +245,7 @@ export default function VisualLesson({ topic }: { topic: Topic }) {
           ))}
         </nav>
       </details>
-      {mode === 'recap' && <Transfer topic={topic} />}
+      {(mode === 'recap' || frame === last) && <Transfer topic={topic} />}
     </section>
   )
 }

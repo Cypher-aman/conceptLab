@@ -27,9 +27,9 @@ const scenes: Record<string,Frame[]> = {
   ],
 
 }
-function SwitchTrace({phase}:{phase:number}){
- const paths=phase===0?['M39 58H148L248 30','M39 58H148L248 88']:phase===1?['M248 30L148 58H39']:['M39 58H148L248 30']
- return <svg viewBox="0 0 292 116" className="switch-trace" role="img" aria-label={['A sends; the switch copies to B and C','B replies; only A receives the reply','A sends again; only B receives a copy'][phase]}>
+export function SwitchTrace({phase}:{phase:number}){
+ const paths: string[]=phase<0?[]:phase===0?['M39 58H148L248 30','M39 58H148L248 88']:phase===1?['M248 30L148 58H39']:['M39 58H148L248 30']
+ return <svg viewBox="0 0 292 116" className="switch-trace" role="img" aria-label={phase<0?'A, B and C are connected to the switch':['A sends; the switch copies to B and C','B replies; only A receives the reply','A sends again; only B receives a copy'][phase]}>
  <path className="room-wire" d="M39 58H148L248 30M148 58L248 88"/>
  {paths.map(path=><path key={path} d={path} className="room-route"/>)}
  {[[39,58,'A'],[148,58,'Switch'],[248,30,'B'],[248,88,'C']].map(([x,y,label])=><g key={label} transform={`translate(${x} ${y})`}><rect x="-23" y="-15" width="46" height="30" rx="6"/><text textAnchor="middle" y="5">{label}</text></g>)}

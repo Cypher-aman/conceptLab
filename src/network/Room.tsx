@@ -33,7 +33,22 @@ const exchanges:Exchange[]=[
  {title:'The printer identifies itself',action:'Send the print job',path:['printer','box','laptop'],line:'Printer → laptop: that IP is mine; use my MAC.',why:'The laptop saves the IP-to-MAC pairing in a temporary neighbor table. The next job can reuse it until the entry expires.'},
  {title:'The job reaches the printer',action:'Start again',path:['laptop','box','printer'],line:'Laptop → local bridge → printer: print data.',why:'The box bridges the wireless and wired parts of the same network. The job never crosses its internet uplink. This is the local path for the job’s data; the print protocol can exchange many packets.'}
 ]
-export function JoinStory(){
+export function JoinStory({ guided = false }: { guided?: boolean } = {}) {
  const [i,setI]=useState(0);const s=exchanges[i]
+ if (guided) return (
+   <section className="visual-lesson network-journey" aria-label="Join a network walkthrough">
+     <div className="micro-copy">
+       <small>Home printing · {i + 1} of {exchanges.length}</small>
+       <h2>{s.title}</h2>
+     </div>
+     <div className="visual-stage"><Room path={s.path} caption={s.line} /></div>
+     <div className="micro-caption" role="status"><p>{s.why}</p></div>
+     <div className="micro-actions">
+       <button className="primary" onClick={() => setI((i + 1) % exchanges.length)}>{s.action}</button>
+       {i > 0 && <button onClick={() => setI(i - 1)}>Previous step</button>}
+     </div>
+   </section>
+ )
+
  return <><small>Home printing · {i+1} of {exchanges.length}</small><h3>{s.title}</h3><Room path={s.path} caption={s.line}/><p aria-live="polite">{s.why}</p><dl className="net-record"><dt>Wi-Fi link</dt><dd>{i?'Joined':'Disconnected'}</dd><dt>Laptop’s address</dt><dd>{i>=5?'192.168.1.20 confirmed':i>=3?'Offered, pending':'Unknown'}</dd><dt>Printer’s local label</dt><dd>{i>=7?'Saved in neighbor table':'Unknown'}</dd></dl><div className="net-controls"><button disabled={!i} onClick={()=>setI(i-1)}>Back</button><button className="primary" onClick={()=>setI((i+1)%exchanges.length)}>{s.action} →</button></div></>
 }
