@@ -13,12 +13,12 @@ function Icon({device}:{device:Device}){
 }
 export function Room({path,caption,offline=true}:{path:Device[];caption:string;offline?:boolean}){
  const points=path.map(d=>positions[d].join(' '));const route='M'+points.join(' L')
- return <figure className="room"><svg viewBox="0 0 310 208" role="img" aria-label={caption}>
+ return <figure className="room"><svg viewBox="0 0 310 230" role="img" aria-label={caption}>
  <path className="room-wire" d="M54 104L155 62L257 104"/><path className="room-wire" strokeDasharray={offline?'4 5':undefined} d="M155 62V170"/>
  {path.length>1&&<path className="room-route" d={route}/>}
  {(Object.keys(positions) as Device[]).map(d=><g key={d} transform={'translate('+positions[d].join(' ')+')'} className={path.includes(d)?'room-device lit':'room-device'}><rect x="-32" y="-27" width="64" height="52" rx="10"/><g className="device-icon"><Icon device={d}/></g><text y="40" textAnchor="middle">{names[d]}</text></g>)}
  {path.length>1&&<circle key={caption} r="5" className="room-signal"><animateMotion dur="1.65s" repeatCount="2" fill="freeze" path={route}/></circle>}
- {offline&&<text x="175" y="154" className="wire-note">uplink off</text>}
+ {offline&&<text x="199" y="167" className="wire-note">uplink off</text>}
  </svg><figcaption>{caption}</figcaption></figure>
 }
 type Exchange={title:string;action:string;path:Device[];line:string;why:string}
