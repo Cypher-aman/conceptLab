@@ -1,3 +1,4 @@
+import Roadmap from './map/Roadmap'
 import { useState } from 'react'
 import { subjects } from './curriculum'
 import {
@@ -260,7 +261,7 @@ export default function KnowledgeMap({
   stop?: string
 }) {
   const tab =
-    mode === 'flow' ? 'flow' : mode === 'subjects' ? 'subjects' : 'topic'
+    !mode || mode === 'road' ? 'road' : mode === 'flow' ? 'flow' : mode === 'subjects' ? 'subjects' : 'topic'
   const topic = byId.get(item ?? 'cn.tcp')
   const flow = journeys.find((j) => j.id === item) ?? journeys[0]
   const index = Math.min(
@@ -269,11 +270,12 @@ export default function KnowledgeMap({
   )
   return (
     <>
-      <div className="page-kicker">Concept relationships</div>
+      <div className="page-kicker">Visual learning</div>
       <h1>
-        Knowledge map<span>.</span>
+        Learning roadmap<span>.</span>
       </h1>
       <nav className="atlas-tabs" aria-label="Map views">
+        <a href="#/map" aria-current={tab === 'road' ? 'page' : undefined}>Learning path</a>
         <a
           href={topicHref('cn.tcp')}
           aria-current={tab === 'topic' ? 'page' : undefined}
@@ -293,7 +295,7 @@ export default function KnowledgeMap({
           Across subjects
         </a>
       </nav>
-      {tab === 'topic' ? (
+      {tab === 'road' ? <Roadmap id={item}/> : tab === 'topic' ? (
         topic ? (
           <TopicMap topic={topic} />
         ) : (

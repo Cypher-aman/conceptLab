@@ -1,3 +1,4 @@
+import { LessonRoad } from './Roadmap'
 import {
   byId,
   neighbors,
@@ -21,17 +22,19 @@ export default function LessonConnections({ id }: { id: string }) {
         <h2>How this connects</h2>
         <a href={topicHref(id)}>Open topic map ↗</a>
       </div>
+      <LessonRoad id={id}/>
       {related.length > 0 ? (
         <>
           <b>{topic.title}</b>
           <ul>
             {related.map((r) => (
               <li key={r.other.id}>
-                <span>{r.label} → </span>
+                <span>{topic.title} {r.label} </span>
                 <a href={topicHref(r.other.id)}>{r.other.title}</a>
                 {r.other.subject !== topic.subject && (
                   <small>{subjectName(r.other.subject)}</small>
                 )}
+              <p>{r.why}</p>
               </li>
             ))}
           </ul>

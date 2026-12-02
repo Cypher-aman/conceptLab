@@ -188,6 +188,7 @@ function Home({ last, completed }: { last: string; completed: string[] }) {
             <a className="primary" href={lessonLink(feature)}>
               {last === feature.id ? 'Continue lesson' : 'Open lesson'} →
             </a>
+            <p><a className="atlas-link" href="#/map">Follow a word from memory to the server →</a></p>
           </div>
           <a
             className="feature-plate"
@@ -220,7 +221,7 @@ function Home({ last, completed }: { last: string; completed: string[] }) {
             </a>
           ))}
           <a className="map-link" href="#/map">
-            Explore the knowledge map →
+            Explore the learning roadmap →
           </a>
         </section>
       </div>
@@ -603,7 +604,7 @@ const nav = [
   ['Studio', ''],
   ['Course index', 'subjects'],
   ['Experiments', 'playground'],
-  ['Map', 'map'],
+  ['Roadmap', 'map'],
   ['Revision', 'revision'],
   ['Saved', 'bookmarks'],
 ]
