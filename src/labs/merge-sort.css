@@ -1,0 +1,31 @@
+.merge-lab { min-width:0; padding:clamp(10px,3vw,24px); color:var(--ink); background:var(--sheet); border:1px solid var(--line); border-radius:14px }
+.merge-lab h3,.merge-lab h4,.merge-lab p { margin:0 }
+.merge-setup label,.merge-playback label { display:block; font-weight:650 }
+.merge-setup>div,.merge-playback { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-block:8px }
+.merge-setup input { flex:1 1 10rem; min-width:0; padding:8px }
+.merge-lab button,.merge-lab input,.merge-lab select { min-height:44px }
+.merge-playback { padding-block:10px; border-block:1px solid var(--line) }
+.merge-playback label { min-width:0 }
+.merge-playback select { max-width:100% }
+.merge-status p { margin-block:6px 12px }
+.merge-work { display:grid; gap:10px; margin-block:12px }
+.merge-work section,.merge-inspect>section { padding:12px; border:1px solid var(--line); border-radius:9px; min-width:0 }
+.merge-halves,.merge-inspect { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+.merge-values { list-style:none; padding:0; margin:8px 0 0; display:flex; flex-wrap:wrap; gap:5px }
+.merge-values li { display:grid; text-align:center; min-width:45px; padding:3px; background:var(--tint); border:1px solid var(--line); border-radius:5px }
+.merge-values small { color:var(--muted); font-size:.7rem }
+.merge-values li[data-front=true],.merge-code li[aria-current=step],.merge-values li[data-moved=true] { background:#ffdb9b; color:#33220c; border-color:#925618 }
+.merge-values li[data-front=true] small,.merge-values li[data-moved=true] small { color:inherit }
+.merge-values li[data-moved=true] { animation:merge-item-in 210ms ease-out }
+.merge-empty { display:inline-block; margin-top:6px; color:var(--muted) }
+.merge-code { padding-left:2.3rem; margin:8px 0 0 }
+.merge-code li { padding:2px 3px }
+.merge-code code { white-space:pre-wrap; overflow-wrap:anywhere; font-size:.82rem }
+.merge-tree,.merge-tree ul { padding-left:12px; margin:8px 0; list-style:none }
+.merge-tree ul { border-left:1px solid var(--line) }
+.merge-tree button { text-align:left; overflow-wrap:anywhere; max-width:100% }
+.merge-tree button[aria-current=step] { outline:2px solid var(--accent) }
+.merge-tree small { display:block }
+@keyframes merge-item-in { from { transform:translateY(-6px); opacity:.55 } to { transform:translateY(0); opacity:1 } }
+@media(max-width:650px) { .merge-inspect { grid-template-columns:minmax(0,1fr) } }
+@media(prefers-reduced-motion:reduce) { .merge-values li[data-moved=true] { animation:none } }

@@ -1,0 +1,44 @@
+{
+  "id": "programming.merge-sort",
+  "title": "Merge Sort",
+  "subjectId": "programming",
+  "moduleId": "algorithms",
+  "slug": "merge-sort",
+  "summary": "Sort a custom array by splitting it, merging each pair of halves, and tracking which items are still waiting.",
+  "keywords": [
+    "sort",
+    "merge sort",
+    "recursion",
+    "divide and conquer",
+    "stability"
+  ],
+  "order": 0,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/programming/merge-sort/",
+  "sections": [
+    {
+      "id": "start",
+      "title": "Merge two sorted lists",
+      "summary": "Compare the next item in each sorted half and append the remainder.",
+      "path": "content/programming/merge-sort/start.mdx",
+      "estimatedTokens": 190
+    },
+    {
+      "id": "review",
+      "title": "Read the code and reason about its cost",
+      "summary": "Follow waiting calls, read the indexes, and test stable ordering.",
+      "path": "content/programming/merge-sort/review.mdx",
+      "estimatedTokens": 250
+    }
+  ],
+  "visualizations": [],
+  "version": 1,
+  "teaching": {
+    "question": "How can sorting small lists help you sort a big one?",
+    "outcome": "Split a list into smaller lists, then see how two sorted halves become one.",
+    "challenge": "The two fronts both have a score of 4. Which copy should be put into the output first to preserve the original order?",
+    "answer": "Take the copy from the left half. That half came from earlier positions in the original array.",
+    "labSection": "start"
+  }
+}

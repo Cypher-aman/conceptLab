@@ -107,7 +107,15 @@
   .protocol-desk {grid-template-columns:minmax(0,1fr);padding:5px;gap:5px}
   .protocol-diagram .trace-canvas,.protocol-diagram .trace-sequence {min-height:178px}
   .protocol-desk>.trace-detail {max-height:none}
-  .protocol-desk .trace-transport button {min-height:37px}
+  .protocol-desk button,.trace-header select,.trace-transport select {min-height:44px}
+  .trace-header label {min-width:0}
+  .trace-message {min-height:0}
+  .trace-track {position:relative;top:auto;left:auto;right:auto;width:calc(100% - 100% / var(--trace-divisor,6) * 2);margin:12px auto 0}
+  .trace-transit {position:static;width:auto;margin-top:8px}
+  .trace-sequence-head {overflow-wrap:anywhere}
+  .trace-sequence li button {line-height:1.35;white-space:normal;overflow-wrap:anywhere;padding-block:6px 10px}
+  .trace-records th button {white-space:normal;min-width:9rem}
+  .trace-records td {white-space:normal;overflow-wrap:anywhere;min-width:5.25rem}
 }
 
 .memory-trace-frame {

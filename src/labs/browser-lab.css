@@ -38,3 +38,11 @@
 .packet-log{margin:10px 0 0;padding:8px 12px 8px 32px;max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:6px}
 @keyframes packet-appear{from{transform:translateX(-6px);opacity:.1}}
 @media(prefers-reduced-motion:reduce){.packet-lane span{animation:none}}
+
+.browser-lab-scroll-hint{display:none}
+@media(max-width:680px){
+  .browser-lab-scroll-hint{display:block;margin:8px 0;color:var(--muted);font-size:.875rem}
+  .browser-lab button,.browser-lab select{min-height:44px}
+  .browser-lab label{min-width:0}
+  .browser-lab-address{overflow-wrap:anywhere}
+}

@@ -51,6 +51,7 @@ import './style.css'
 import './playground.css'
 import './editorial.css'
 
+const MergeSortLab = lazy(() => import('./labs/MergeSortLab'))
 const MapView = lazy(() => import('./KnowledgeMap'))
 const mdx = import.meta.glob<{ default: ComponentType }>('../content/**/*.mdx')
 const labModules = import.meta.glob<{ default: ComponentType }>([
@@ -362,7 +363,7 @@ function Lesson({
             {networkJourney && <NetworkJourney slug={c.slug} />}
             {isTopic(c.slug) && <VisualLesson topic={c.slug} />}
           </section>}
-          {second && chapter(second)}
+          {second && c.slug!=='merge-sort' && chapter(second)}
           <section id="play" className="reader-lab">
             <div className="reader-moment">
               <span>Try it</span><h2>Use the {bench.name.toLowerCase()}</h2>
@@ -373,6 +374,7 @@ function Lesson({
               <LessonInstrument lesson={c}/>
             </div>
           </section>
+          {second && c.slug==='merge-sort' && chapter(second)}
           {remaining.map(chapter)}
           {exercise && <section className="reader-review"><h2>Try a second case</h2><p>{followUps[c.slug]}</p></section>}
           {c.slug === 'link-performance' && <details className="bench-help"><summary>Experiment with packet queues</summary><PacketLab slug={c.slug}/></details>}
@@ -416,8 +418,9 @@ function ReaderContents({lesson,anchor,first,second,remaining,hasGuide}:{
   return <nav aria-label="Lesson sections">
     {first && item(first.id,first.title)}
     {hasGuide && item('visual-guide','Visual walkthrough')}
-    {second && item(second.id,second.title)}
+    {second && lesson.slug!=='merge-sort' && item(second.id,second.title)}
     {item('play','Hands-on lab')}
+    {second && lesson.slug==='merge-sort' && item(second.id,second.title)}
     {remaining.map(section=>item(section.id,section.title))}
     {item('recall','Review')}
   </nav>
@@ -452,6 +455,7 @@ function Index({subject}:{subject?:string}) {
 }
 function LessonInstrument({lesson:c,protocols,start}:{lesson:Concept;protocols?:ProtocolLink[];start?:TraceStart}) {
   const basePath=start ? labLink(c) : undefined
+  if (c.slug === 'merge-sort') return <Suspense fallback={<p role="status">Loading Merge Sort lab…</p>}><MergeSortLab/></Suspense>
   if (c.slug === 'tls') return <TlsLab protocols={protocols} start={start} basePath={basePath}/>
   const bench=instrument(c.slug)
   return <>

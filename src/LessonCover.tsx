@@ -26,11 +26,12 @@ const motifs: Record<string,[string,string,string]> = {
   'cloud-networking':['Browser','Balancer','Service'],
   troubleshooting:['Request','Waterfall','Response'],
   'array-memory':['Index','Byte offset','Value'],
+  'merge-sort':['Split','Compare','Merge'],
 }
 
 export default function LessonCover({slug='network-layers'}:{slug?:string}) {
   const labels = motifs[slug] ?? motifs['network-layers']
-  const kind = ['array-memory','tcp','tcp-close','queues-and-jitter','address-planning'].includes(slug)
+  const kind = ['array-memory','merge-sort','tcp','tcp-close','queues-and-jitter','address-planning'].includes(slug)
     ? 'cells' : ['http','tls','dns','troubleshooting','app-patterns'].includes(slug) ? 'trace' : 'route'
   return <div className={'lesson-cover cover-'+kind} role="img" aria-label={labels.join(' → ')}>
     <div className="cover-orbit" aria-hidden="true"/>

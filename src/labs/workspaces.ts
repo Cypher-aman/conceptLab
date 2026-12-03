@@ -15,6 +15,7 @@ export function instrument(slug: string) {
   if (slug === 'network-boundaries') return {name:'Gateway console',action:'Diagnose a connection timeout using packet captures, a NAT table, and a firewall log.'}
   if (slug === 'tls') return {name:'TLS protocol explorer',action:'Follow one secure connection from TCP setup to encrypted HTTP and shutdown.'}
   if (slug === 'dns') return {name:'Resolver clock',action:'Move time forward and compare a cached answer with a fresh lookup.'}
+  if (slug === 'merge-sort') return { name: 'Merge Sort lab', action: 'Step through every split, comparison, and merge. Watch the active JavaScript line and the items still waiting.' }
   if (slug === 'array-memory') return { name: 'Memory bench', action: 'Select an element to trace its index to the exact bytes it occupies.' }
   if (slug === 'network-layers') return { name: 'OSI stack', action: 'Follow one photo through both devices and the router between them.' }
   if (slug === 'http' || slug === 'troubleshooting') return { name: 'Network inspector', action: slug === 'http' ? 'Load the storefront twice and inspect which responses reuse a cached body.' : 'Reload the storefront and inspect the slow request in the waterfall.' }

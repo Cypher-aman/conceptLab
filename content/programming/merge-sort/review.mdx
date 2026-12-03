@@ -1,0 +1,13 @@
+### Where the pending work lives
+
+Each call to `sort` has its own input. A parent call pauses while its child finishes. When the left child returns, the parent stores that result in `left` and begins sorting the right half. Only when both children have returned can the parent start merging. The lab’s call tree shows which lists have been entered, and the code highlight identifies the current operation.
+
+### What the indexes do
+
+`i` and `j` point to the next unread item in each sorted half. When the code runs `out.push(left[i++])`, it copies the current left item into the output and advances only `i`. The front item on the right stays available for the next comparison. This is how the implementation remembers the items that remain.
+
+Try **Repeated scores**. On a tie, `<=` chooses the left copy first, preserving the input order of equal values. The lab shows original item numbers so you can see which copy comes out first. Keeping equal values in input order is called *stability*.
+
+### How the cost grows
+
+For eight items, all the merges together process eight items at each of three levels. Doubling the input adds about one more level. With ordinary arrays the total work is **O(n log n)**. This version allocates temporary arrays for slices and output. The recursive calls go at most **O(log n)** levels deep.

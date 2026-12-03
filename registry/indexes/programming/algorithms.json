@@ -1,0 +1,14 @@
+[
+  {
+    "id": "programming.merge-sort",
+    "title": "Merge Sort",
+    "keywords": [
+      "sort",
+      "merge sort",
+      "recursion",
+      "divide and conquer",
+      "stability"
+    ],
+    "path": "registry/concepts/programming.merge-sort.json"
+  }
+]

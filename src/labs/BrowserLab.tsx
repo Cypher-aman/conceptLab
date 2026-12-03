@@ -162,6 +162,7 @@ export default function BrowserLab({ initialProblem = 'server' }: { initialProbl
       <label>Sort <select value={sort} onChange={e=>setSort(e.target.value)}><option value="start">Start time</option><option value="duration">Slowest first</option><option value="size">Largest first</option></select></label>
       <label><input type="checkbox" checked={failures} onChange={e=>setFailures(e.target.checked)}/> Failed only</label>
     </div>
+    <p className="browser-lab-scroll-hint">Swipe the request table to see duration and waterfall. Tap a request to inspect it below.</p>
     <div className="browser-lab-table" tabIndex={0} aria-label="Captured requests, scroll to see all columns">
       <table><thead><tr><th>Resource</th><th>Status</th><th>Type</th><th>Initiator</th><th>Body</th><th>Duration</th><th>Waterfall</th></tr></thead>
         <tbody>{rows.map(entry=><tr key={entry.id} aria-selected={selected===entry.id}>

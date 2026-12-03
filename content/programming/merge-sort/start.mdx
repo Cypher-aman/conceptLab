@@ -1,0 +1,15 @@
+Imagine two scoreboards that already show their scores from lowest to highest. To build one combined scoreboard, compare only the first unpicked score on each board. The smaller one must be the next score overall. Move it to the output and compare the new front scores.
+
+Try a single merge by hand. The two sorted halves are **[2, 7]** and **[3, 5]**.
+
+| Left waiting | Right waiting | Output |
+| --- | --- | --- |
+| 2, 7 | 3, 5 | empty |
+| 7 | 3, 5 | 2 |
+| 7 | 5 | 2, 3 |
+| 7 | empty | 2, 3, 5 |
+| empty | empty | 2, 3, 5, 7 |
+
+Once a half is empty, append the rest of the other half in order. There is nobody left to compare it against.
+
+What if neither half is sorted? Merge sort keeps splitting the input until each list contains one item. A one-item list is already sorted. Each call then merges the two sorted lists returned by the calls below it.

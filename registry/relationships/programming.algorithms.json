@@ -1,0 +1,8 @@
+[
+  {
+    "source": "programming.merge-sort",
+    "target": "programming.array-memory",
+    "type": "builds_on",
+    "description": "The merge reads array elements by index and tracks the next unread element in each half."
+  }
+]

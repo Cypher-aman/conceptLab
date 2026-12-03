@@ -5,5 +5,12 @@
     "title": "Data layout",
     "order": 0,
     "conceptIndex": "registry/indexes/programming/data-layout.json"
+  },
+  {
+    "id": "algorithms",
+    "subjectId": "programming",
+    "title": "Algorithms",
+    "order": 1,
+    "conceptIndex": "registry/indexes/programming/algorithms.json"
   }
 ]
