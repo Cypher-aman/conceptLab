@@ -1,0 +1,43 @@
+{
+  "id": "cn.tls",
+  "title": "TLS and secure connections",
+  "subjectId": "computer-networks",
+  "moduleId": "tls",
+  "slug": "tls",
+  "summary": "Inspect how a browser decides whether it reached the right server.",
+  "keywords": [
+    "tls",
+    "and",
+    "secure",
+    "connections"
+  ],
+  "order": 1,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/computer-networks/tls/",
+  "sections": [
+    {
+      "id": "mechanism",
+      "title": "How it works",
+      "summary": "Inspect how a browser decides whether it reached the right server.",
+      "path": "content/computer-networks/tls/mechanism.mdx",
+      "estimatedTokens": 129
+    },
+    {
+      "id": "practice",
+      "title": "Apply it to another case",
+      "summary": "A certificate has the correct hostname but comes from an untrusted issuer. Does the browser accept it?",
+      "path": "content/computer-networks/tls/practice.mdx",
+      "estimatedTokens": 143
+    }
+  ],
+  "teaching": {
+    "question": "TLS and secure connections",
+    "outcome": "Inspect how a browser decides whether it reached the right server.",
+    "challenge": "A certificate has the correct hostname but comes from an untrusted issuer. Does the browser accept it?",
+    "answer": "Normal verification fails because it cannot build a valid chain to a trusted root.",
+    "labSection": "mechanism"
+  },
+  "visualizations": [],
+  "version": 1
+}

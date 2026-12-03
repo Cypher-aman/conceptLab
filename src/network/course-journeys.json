@@ -1,0 +1,793 @@
+{
+  "queues-and-jitter": [
+    {
+      "title": "Fill the link",
+      "setup": "One packet per service slot is enough to keep it busy.",
+      "action": "Send a short burst",
+      "labels": [
+        "Sender",
+        "Waiting line",
+        "Receiver"
+      ],
+      "before": [
+        "4 packets",
+        "Empty",
+        "0 delivered"
+      ],
+      "after": [
+        "Burst sent",
+        "Brief wait",
+        "4 delivered"
+      ],
+      "result": "The buffer absorbs the burst. The last packet arrives later than the first because it waited its turn."
+    },
+    {
+      "title": "Overload the link",
+      "setup": "More packets arrive than the link can serve.",
+      "action": "Keep sending",
+      "labels": [
+        "Sender",
+        "Waiting line",
+        "Receiver"
+      ],
+      "before": [
+        "6 packets/s",
+        "Space left",
+        "4 packets/s"
+      ],
+      "after": [
+        "6 packets/s",
+        "Full",
+        "Drops begin"
+      ],
+      "result": "The output rate stays bounded by the link. A full queue drops arrivals under this model."
+    }
+  ],
+  "vlans-and-loops": [
+    {
+      "title": "Split a broadcast domain",
+      "setup": "A staff laptop asks all local devices who has an address.",
+      "action": "Move guests to VLAN 20",
+      "labels": [
+        "Staff laptop",
+        "Switch",
+        "Guest laptop"
+      ],
+      "before": [
+        "VLAN 10",
+        "One shared group",
+        "Gets broadcast"
+      ],
+      "after": [
+        "VLAN 10",
+        "VLAN 10 only",
+        "No copy"
+      ],
+      "result": "The switch floods only within VLAN 10. Communication between VLANs needs a router or a Layer 3 switch."
+    },
+    {
+      "title": "Carry both VLANs",
+      "setup": "Two switches need to connect staff and guest devices across a single cable.",
+      "action": "Enable a trunk",
+      "labels": [
+        "Switch A",
+        "Shared cable",
+        "Switch B"
+      ],
+      "before": [
+        "Two groups",
+        "One access VLAN",
+        "One group extends"
+      ],
+      "after": [
+        "Two groups",
+        "Tagged VLANs 10 and 20",
+        "Both groups extend"
+      ],
+      "result": "Tags identify the VLAN across the trunk so the two broadcast domains stay distinct."
+    },
+    {
+      "title": "Keep a backup cable",
+      "setup": "A redundant Layer 2 link can send broadcasts around a loop.",
+      "action": "Let spanning tree choose",
+      "labels": [
+        "Primary link",
+        "Backup link",
+        "Broadcast"
+      ],
+      "before": [
+        "Forwarding",
+        "Forwarding",
+        "Keeps circulating"
+      ],
+      "after": [
+        "Forwarding",
+        "Blocked",
+        "Finite copies"
+      ],
+      "result": "Spanning Tree blocks the redundant path. If the primary fails, the topology can converge onto the backup."
+    }
+  ],
+  "wireless-mobility": [
+    {
+      "title": "Find the quiet channel",
+      "setup": "Two nearby access points contend for airtime on the same channel.",
+      "action": "Move one to a non-overlapping channel",
+      "labels": [
+        "Access point A",
+        "Airtime",
+        "Access point B"
+      ],
+      "before": [
+        "Channel 1",
+        "Shared contention",
+        "Channel 1"
+      ],
+      "after": [
+        "Channel 1",
+        "Separate channels",
+        "Channel 11"
+      ],
+      "result": "The two cells no longer contend on the same channel in this simplified plan. Channel availability depends on band and region."
+    },
+    {
+      "title": "Walk to the next room",
+      "setup": "Both access points advertise the same network and bridge to the same subnet.",
+      "action": "Move toward access point B",
+      "labels": [
+        "Old AP",
+        "Laptop",
+        "New AP"
+      ],
+      "before": [
+        "Connected",
+        "Signal fading",
+        "Available"
+      ],
+      "after": [
+        "Released",
+        "Same IP address",
+        "Associated"
+      ],
+      "result": "The laptop changes the radio it talks to. Keeping the same subnet can preserve ongoing IP connections."
+    }
+  ],
+  "address-planning": [
+    {
+      "title": "Divide an office block",
+      "setup": "The office has 192.168.1.0/24 and needs four equal subnet ranges.",
+      "action": "Allocate four /26 blocks",
+      "labels": [
+        "Block 1",
+        "Block 2",
+        "Block 3",
+        "Block 4"
+      ],
+      "before": [
+        "Unassigned",
+        "Unassigned",
+        "Unassigned",
+        "Unassigned"
+      ],
+      "after": [
+        ".0–.63",
+        ".64–.127",
+        ".128–.191",
+        ".192–.255"
+      ],
+      "result": "Keeping two more prefix bits gives four ranges. In a conventional /26, the first and last addresses are network and broadcast addresses."
+    },
+    {
+      "title": "Identify an IPv6 neighbor",
+      "setup": "The laptop sees fe80::2 and 2001:db8:20::2. The first is link-local. The second is a documentation example of global scope addressing.",
+      "action": "Separate by scope",
+      "labels": [
+        "Loopback",
+        "Local link",
+        "Routed example"
+      ],
+      "before": [
+        "Unsorted",
+        "Unsorted",
+        "Unsorted"
+      ],
+      "after": [
+        "::1",
+        "fe80::2",
+        "2001:db8:20::2"
+      ],
+      "result": "IPv6 link-local traffic stays on its link. A global-scope address is intended for routed reachability when a route exists."
+    }
+  ],
+  "ipv6-neighbor-discovery": [
+    {
+      "title": "Listen for the router",
+      "setup": "A laptop has joined Wi-Fi and formed a link-local address.",
+      "action": "Receive a router advertisement",
+      "labels": [
+        "Laptop",
+        "Router",
+        "Configuration"
+      ],
+      "before": [
+        "Link-local only",
+        "Waiting",
+        "Unknown"
+      ],
+      "after": [
+        "Learns prefix",
+        "Announces /64",
+        "Default router learned"
+      ],
+      "result": "The router advertisement tells the laptop which prefix can be used for SLAAC and provides default-router information."
+    },
+    {
+      "title": "Form an address",
+      "setup": "The advertised prefix supports address autoconfiguration.",
+      "action": "Configure and check address",
+      "labels": [
+        "Prefix",
+        "Laptop",
+        "Local link"
+      ],
+      "before": [
+        "Advertised /64",
+        "No routable address",
+        "Ready"
+      ],
+      "after": [
+        "Advertised /64",
+        "Forms an address",
+        "Checks uniqueness"
+      ],
+      "result": "Duplicate Address Detection uses Neighbor Discovery before the tentative address can be used normally."
+    },
+    {
+      "title": "Resolve the next hop",
+      "setup": "The laptop knows which router should receive its first remote packet.",
+      "action": "Send Neighbor Solicitation",
+      "labels": [
+        "Laptop",
+        "Local link",
+        "Router"
+      ],
+      "before": [
+        "Needs router hardware address",
+        "Multicast available",
+        "Ready"
+      ],
+      "after": [
+        "Caches hardware address",
+        "Solicitation and reply",
+        "Ready for frame"
+      ],
+      "result": "Neighbor Discovery lets the laptop learn the link-layer address for its next-hop router."
+    }
+  ],
+  "forwarding-and-mtu": [
+    {
+      "title": "Pick the next hop",
+      "setup": "Destination 10.12.4.7 matches 0.0.0.0/0, 10.12.0.0/16 and 10.12.4.0/24.",
+      "action": "Forward the packet",
+      "labels": [
+        "Default route",
+        "Office route",
+        "Lab route"
+      ],
+      "before": [
+        "/0 → ISP",
+        "/16 → office",
+        "/24 → lab"
+      ],
+      "after": [
+        "Matches",
+        "Matches",
+        "Selected → lab"
+      ],
+      "result": "The /24 matches more leading bits. If that route disappears, the /16 becomes the most specific choice."
+    },
+    {
+      "title": "Stop a looping packet",
+      "setup": "A packet arrives at a forwarding router with TTL 1.",
+      "action": "Try one more hop",
+      "labels": [
+        "Incoming router",
+        "TTL",
+        "Result"
+      ],
+      "before": [
+        "Packet arrives",
+        "1",
+        "Pending"
+      ],
+      "after": [
+        "Router discards packet",
+        "0",
+        "ICMP Time Exceeded"
+      ],
+      "result": "The hop budget keeps packets from looping forever. Traceroute uses the resulting ICMP responses to learn about intermediate hops."
+    },
+    {
+      "title": "Try the smaller link",
+      "setup": "An IPv6 packet is 1500 bytes. The next link can carry at most 1280.",
+      "action": "Send through the bottleneck",
+      "labels": [
+        "Sender",
+        "Router",
+        "1280-byte link"
+      ],
+      "before": [
+        "Sends 1500 B",
+        "Receives packet",
+        "Waiting"
+      ],
+      "after": [
+        "Gets Packet Too Big",
+        "Drops packet",
+        "No packet crosses"
+      ],
+      "result": "IPv6 routers leave fragmentation to the sender. The sender can reduce packet size on retry."
+    }
+  ],
+  "route-learning": [
+    {
+      "title": "Break a link inside one network",
+      "setup": "An internal path through B costs 2. A backup through C costs 5.",
+      "action": "Disconnect the B link",
+      "labels": [
+        "Router A",
+        "Path via B",
+        "Path via C"
+      ],
+      "before": [
+        "Prefers B",
+        "Cost 2",
+        "Cost 5"
+      ],
+      "after": [
+        "Recomputes next hop",
+        "Unavailable",
+        "Selected after convergence"
+      ],
+      "result": "With OSPF, routers distribute the change and recompute paths. Packets can fail while the network converges."
+    },
+    {
+      "title": "Compare two providers",
+      "setup": "Provider X has a shorter AS path. Provider Y has higher local preference.",
+      "action": "Apply local policy",
+      "labels": [
+        "Internal router",
+        "Provider X",
+        "Provider Y"
+      ],
+      "before": [
+        "Two BGP routes",
+        "Shorter path",
+        "Higher local preference"
+      ],
+      "after": [
+        "Installs Y route",
+        "Available backup",
+        "Selected exit"
+      ],
+      "result": "BGP decisions can prioritize policy over AS path length. An AS path measures autonomous systems, not delay."
+    }
+  ],
+  "udp": [
+    {
+      "title": "Choose the receiving app",
+      "setup": "A name resolver listens on UDP port 53 and a game listens on 4000.",
+      "action": "Deliver to port 4000",
+      "labels": [
+        "Incoming datagram",
+        "Name resolver",
+        "Game"
+      ],
+      "before": [
+        "Destination port 4000",
+        "Listening on 53",
+        "Listening on 4000"
+      ],
+      "after": [
+        "Socket lookup complete",
+        "No delivery",
+        "Gets one datagram"
+      ],
+      "result": "The destination port selects a local socket. The destination IP has already directed the packet to this computer."
+    },
+    {
+      "title": "Drop the middle update",
+      "setup": "Three location updates are sent. Let the middle packet disappear and the third arrive early.",
+      "action": "Apply loss and reordering",
+      "labels": [
+        "Sent",
+        "Network",
+        "Game reads"
+      ],
+      "before": [
+        "1 → 2 → 3",
+        "In flight",
+        "Waiting"
+      ],
+      "after": [
+        "All sent",
+        "2 dropped",
+        "3 → 1"
+      ],
+      "result": "UDP delivers the two surviving datagrams separately. The application decides whether to discard a late position or request repair."
+    }
+  ],
+  "tcp-close": [
+    {
+      "title": "Pause the reader",
+      "setup": "The receiver’s app is temporarily busy while the sender keeps providing bytes.",
+      "action": "Pause application reads",
+      "labels": [
+        "Sender",
+        "Receive buffer",
+        "Window"
+      ],
+      "before": [
+        "Sending bytes",
+        "Space available",
+        "Open"
+      ],
+      "after": [
+        "Stops sending ordinary data",
+        "Full",
+        "Zero advertised"
+      ],
+      "result": "Flow control protects the receiver. When its app reads again, the advertised window can reopen."
+    },
+    {
+      "title": "Close the sending side",
+      "setup": "The client has finished writing. The server still has a response to send.",
+      "action": "Send a FIN",
+      "labels": [
+        "Client write side",
+        "Client read side",
+        "Server"
+      ],
+      "before": [
+        "Open",
+        "Open",
+        "Preparing response"
+      ],
+      "after": [
+        "Closed",
+        "Still open",
+        "Can send response"
+      ],
+      "result": "FIN closes one direction. A reset would abort the connection. The active closer commonly enters TIME_WAIT after the close exchange."
+    }
+  ],
+  "dns": [
+    {
+      "title": "Resolve a name for the first time",
+      "setup": "A browser asks for shop.example. Its resolver starts with an empty cache.",
+      "action": "Look up shop.example",
+      "labels": [
+        "Browser",
+        "Recursive resolver",
+        "Authority"
+      ],
+      "before": [
+        "Needs address",
+        "No answer",
+        "198.51.100.10"
+      ],
+      "after": [
+        "Gets .10",
+        "Caches .10 for 60 s",
+        "Returns .10"
+      ],
+      "result": "On an empty cache, referrals identify which servers answer for closer zones. The authoritative answer supplies the record and TTL."
+    },
+    {
+      "title": "Move the site while the cache is warm",
+      "setup": "At 30 seconds the authoritative address changes to .20. Compare a fresh resolver with the warm one.",
+      "action": "Publish the new address",
+      "labels": [
+        "Authority",
+        "Warm resolver",
+        "Fresh resolver"
+      ],
+      "before": [
+        ".10",
+        ".10 cached",
+        ".10 if queried"
+      ],
+      "after": [
+        ".20",
+        ".10 for 30 s",
+        ".20 on lookup"
+      ],
+      "result": "Changing the authoritative record does not expire entries already cached elsewhere."
+    }
+  ],
+  "tls": [
+    {
+      "title": "Start a secure connection",
+      "setup": "The address resolved. The browser still needs proof it is talking to shop.example.",
+      "action": "Check the server identity",
+      "labels": [
+        "Requested name",
+        "Certificate",
+        "Browser"
+      ],
+      "before": [
+        "shop.example",
+        "shop.example",
+        "Handshake started"
+      ],
+      "after": [
+        "Name matches",
+        "Chain trusted",
+        "Handshake can continue"
+      ],
+      "result": "The certificate binds a public key to an identity. The handshake proves possession of the key and establishes fresh traffic protection."
+    },
+    {
+      "title": "Present the wrong certificate",
+      "setup": "Keep the certificate chain trusted but switch its name to images.example.",
+      "action": "Retry with a different name",
+      "labels": [
+        "Requested name",
+        "Certificate",
+        "Browser"
+      ],
+      "before": [
+        "shop.example",
+        "shop.example",
+        "Accepted"
+      ],
+      "after": [
+        "shop.example",
+        "images.example",
+        "Hostname check fails"
+      ],
+      "result": "A trusted certificate for a different hostname does not authenticate this site. The browser stops before sending the request under this connection."
+    }
+  ],
+  "http": [
+    {
+      "title": "Load three resources",
+      "setup": "The browser needs HTML, CSS and a photo. Its cache is empty.",
+      "action": "Open the page",
+      "labels": [
+        "HTML",
+        "CSS",
+        "Photo"
+      ],
+      "before": [
+        "Needed",
+        "Needed",
+        "Needed"
+      ],
+      "after": [
+        "200 · body received",
+        "200 · cached",
+        "200 · cached"
+      ],
+      "result": "A reused connection can fetch multiple resources. The HTML leads the browser to its linked assets."
+    },
+    {
+      "title": "Revisit after the CSS becomes stale",
+      "setup": "The browser still has a cached CSS body and an ETag. The server has not changed it.",
+      "action": "Revalidate the CSS",
+      "labels": [
+        "Browser",
+        "Server",
+        "CSS body"
+      ],
+      "before": [
+        "Cached version A",
+        "Version A",
+        "Stored"
+      ],
+      "after": [
+        "Sends If-None-Match",
+        "304 Not Modified",
+        "Reused without download"
+      ],
+      "result": "A 304 confirms that the cached representation is still valid. A fresh cached entry may skip the round trip entirely."
+    },
+    {
+      "title": "Lose bytes on one stream",
+      "setup": "CSS and photo data are in separate streams. Some CSS data is lost.",
+      "action": "Compare HTTP/2 with HTTP/3",
+      "labels": [
+        "Loss",
+        "HTTP/2 over TCP",
+        "HTTP/3 over QUIC"
+      ],
+      "before": [
+        "CSS data missing",
+        "Both streams active",
+        "Both streams active"
+      ],
+      "after": [
+        "Recovery needed",
+        "Later stream bytes wait for TCP",
+        "Independent photo bytes can arrive"
+      ],
+      "result": "HTTP/3 still has congestion and loss recovery. Its stream model avoids a TCP ordering dependency across streams."
+    }
+  ],
+  "app-patterns": [
+    {
+      "title": "Send a one-way notification",
+      "setup": "Five browser tabs need occasional alerts from the server.",
+      "action": "Use an event stream",
+      "labels": [
+        "Browser",
+        "Connection",
+        "Server"
+      ],
+      "before": [
+        "Asks repeatedly",
+        "Separate polls",
+        "Mostly no news"
+      ],
+      "after": [
+        "Subscribes once",
+        "SSE over HTTP",
+        "Pushes when news arrives"
+      ],
+      "result": "SSE avoids repeated empty queries for server-to-client updates. WebSocket or an RPC stream can support other interaction patterns."
+    },
+    {
+      "title": "Miss a piece of a file and a call",
+      "setup": "A download loses bytes. A live call loses a frame that can no longer arrive on time.",
+      "action": "Apply both delivery policies",
+      "labels": [
+        "File download",
+        "Call playout",
+        "User sees"
+      ],
+      "before": [
+        "Missing bytes",
+        "One frame missing",
+        "Both waiting"
+      ],
+      "after": [
+        "Recover bytes",
+        "Skip late frame",
+        "Complete file · brief call glitch"
+      ],
+      "result": "File integrity needs the missing bytes. Interactive media may prefer timely usable playback after a deadline."
+    }
+  ],
+  "network-boundaries": [
+    {
+      "title": "Open an outbound flow",
+      "setup": "A laptop uses a private address. The destination is outside the home network.",
+      "action": "Send an allowed connection",
+      "labels": [
+        "Laptop",
+        "Stateful firewall",
+        "NAT gateway"
+      ],
+      "before": [
+        "192.168.1.20:51000",
+        "No flow entry",
+        "No mapping"
+      ],
+      "after": [
+        "Original source",
+        "Tracks permitted flow",
+        "Public tuple :62001"
+      ],
+      "result": "The firewall permits and tracks the flow. NAT changes the source tuple and remembers how to translate a reply."
+    },
+    {
+      "title": "Compare a reply and an unsolicited inbound attempt",
+      "setup": "One response matches the tracked flow. Another packet tries an unrelated inbound port.",
+      "action": "Check both inbound packets",
+      "labels": [
+        "Matching reply",
+        "Unrelated packet",
+        "Laptop"
+      ],
+      "before": [
+        "Arrives at gateway",
+        "Arrives at gateway",
+        "Waiting"
+      ],
+      "after": [
+        "Translated and allowed",
+        "Denied",
+        "Receives reply only"
+      ],
+      "result": "A valid mapping and a permit decision serve different purposes. Either can determine whether an inbound packet reaches the app."
+    }
+  ],
+  "cloud-networking": [
+    {
+      "title": "Reach the private service",
+      "setup": "The browser calls /api/orders. A public HTTPS load balancer routes to a healthy Java target in a private subnet.",
+      "action": "Trace the two connections",
+      "labels": [
+        "Browser",
+        "Public load balancer",
+        "Private Java service"
+      ],
+      "before": [
+        "HTTPS request",
+        "Listening",
+        "Healthy"
+      ],
+      "after": [
+        "TLS leg 1",
+        "Terminates TLS · routes by path",
+        "Separate backend leg"
+      ],
+      "result": "The public entry point can connect to a private address. Decide whether the second leg uses TLS according to your security requirements."
+    },
+    {
+      "title": "Remove the private subnet’s outbound route",
+      "setup": "The service calls an external API through NAT. Remove only that default route.",
+      "action": "Retry inbound and outbound traffic",
+      "labels": [
+        "Browser request",
+        "Private route table",
+        "External API"
+      ],
+      "before": [
+        "Works",
+        "Default via NAT",
+        "Reachable"
+      ],
+      "after": [
+        "Still works",
+        "Default route missing",
+        "Unreachable"
+      ],
+      "result": "The load balancer can still reach the service through local routes. The app’s outbound internet path needs its own route."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "title": "Find slow name lookup",
+      "setup": "A page takes about one second. Compare each phase before assigning blame.",
+      "action": "Inspect the request timeline",
+      "labels": [
+        "DNS",
+        "Connect and TLS",
+        "Wait and download"
+      ],
+      "before": [
+        "Unknown",
+        "Unknown",
+        "Unknown"
+      ],
+      "after": [
+        "800 ms",
+        "90 ms",
+        "110 ms"
+      ],
+      "result": "DNS dominates this request. Compare cached and uncached resolution and inspect the resolver before tuning the Java server."
+    },
+    {
+      "title": "Find the queue",
+      "setup": "Idle ping is 20 ms. During a large upload it rises to 400 ms while throughput remains high.",
+      "action": "Compare under load",
+      "labels": [
+        "Idle RTT",
+        "Loaded RTT",
+        "Upload"
+      ],
+      "before": [
+        "20 ms",
+        "Unmeasured",
+        "Off"
+      ],
+      "after": [
+        "20 ms",
+        "400 ms",
+        "Link saturated"
+      ],
+      "result": "A full buffer can keep throughput high while making interactive traffic wait. Inspect queueing and compare a controlled upload with a shaped rate."
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+TLS provides confidentiality and integrity and normally authenticates the server. The client may signal its requested hostname using SNI and negotiate an application protocol with ALPN.
+
+The browser validates the certificate chain to a trusted root and checks the hostname and validity period. Key agreement establishes traffic keys.
+
+Session resumption can shorten subsequent handshakes. TLS termination means a proxy decrypts the connection there.
+
+Traffic beyond it needs its own transport protection if required.

@@ -1,0 +1,44 @@
+{
+  "id": "cn.app-patterns",
+  "title": "Streaming, live updates, and calls",
+  "subjectId": "computer-networks",
+  "moduleId": "app-patterns",
+  "slug": "app-patterns",
+  "summary": "Choose how to deliver an update, a file, and a live frame.",
+  "keywords": [
+    "streaming",
+    "live",
+    "updates",
+    "and",
+    "calls"
+  ],
+  "order": 1,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/computer-networks/app-patterns/",
+  "sections": [
+    {
+      "id": "mechanism",
+      "title": "How it works",
+      "summary": "Choose how to deliver an update, a file, and a live frame.",
+      "path": "content/computer-networks/app-patterns/mechanism.mdx",
+      "estimatedTokens": 138
+    },
+    {
+      "id": "practice",
+      "title": "Apply it to another case",
+      "summary": "A live talk loses a frame past its playback deadline. Why might it skip it?",
+      "path": "content/computer-networks/app-patterns/practice.mdx",
+      "estimatedTokens": 131
+    }
+  ],
+  "teaching": {
+    "question": "Streaming, live updates, and calls",
+    "outcome": "Choose how to deliver an update, a file, and a live frame.",
+    "challenge": "A live talk loses a frame past its playback deadline. Why might it skip it?",
+    "answer": "Waiting can make current audio or video late as well. The expired frame may no longer be useful.",
+    "labSection": "mechanism"
+  },
+  "visualizations": [],
+  "version": 1
+}

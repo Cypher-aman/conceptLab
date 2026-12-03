@@ -1,0 +1,7 @@
+TCP reliability and ordering operate on bytes. The application may read fewer bytes than it requested and must parse its own message framing.
+
+The receive window manages receiver capacity. The congestion window limits load on the network.
+
+Loss detection can use ACK evidence or a retransmission timeout. A FIN closes one sending direction, while an RST aborts the connection.
+
+TIME_WAIT protects a closed connection from delayed duplicates and lets the endpoint acknowledge a retransmitted FIN.

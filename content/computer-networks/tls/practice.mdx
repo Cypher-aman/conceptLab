@@ -1,0 +1,13 @@
+### Start a secure connection
+
+The certificate binds a public key to an identity. The handshake proves possession of the key and establishes fresh traffic protection.
+
+### Present the wrong certificate
+
+A trusted certificate for a different hostname does not authenticate this site. The browser stops before sending the request under this connection.
+
+### Predict the outcome
+
+A certificate has the correct hostname but comes from an untrusted issuer. Does the browser accept it?
+
+**Answer** Normal verification fails because it cannot build a valid chain to a trusted root.

@@ -1,0 +1,17 @@
+### Split a broadcast domain
+
+The switch floods only within VLAN 10. Communication between VLANs needs a router or a Layer 3 switch.
+
+### Carry both VLANs
+
+Tags identify the VLAN across the trunk so the two broadcast domains stay distinct.
+
+### Keep a backup cable
+
+Spanning Tree blocks the redundant path. If the primary fails, the topology can converge onto the backup.
+
+### Predict the outcome
+
+Can a broadcast from VLAN 10 reach a host in VLAN 20 through the trunk?
+
+**Answer** No. The trunk preserves VLAN membership. A router is needed for communication between the two domains.

@@ -10,5 +10,18 @@
       "handshake"
     ],
     "path": "registry/concepts/cn.tcp.json"
+  },
+  {
+    "id": "cn.tcp-close",
+    "title": "TCP flow control and connection close",
+    "keywords": [
+      "tcp",
+      "flow",
+      "control",
+      "and",
+      "connection",
+      "close"
+    ],
+    "path": "registry/concepts/cn.tcp-close.json"
   }
 ]

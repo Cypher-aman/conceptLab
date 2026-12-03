@@ -1,0 +1,43 @@
+{
+  "id": "cn.ipv6-neighbor-discovery",
+  "title": "Join an IPv6 network",
+  "subjectId": "computer-networks",
+  "moduleId": "join-network",
+  "slug": "ipv6-neighbor-discovery",
+  "summary": "Bring a laptop online with a router advertisement and Neighbor Discovery.",
+  "keywords": [
+    "join",
+    "an",
+    "ipv6",
+    "network"
+  ],
+  "order": 8,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/computer-networks/ipv6-neighbor-discovery/",
+  "sections": [
+    {
+      "id": "mechanism",
+      "title": "How it works",
+      "summary": "Bring a laptop online with a router advertisement and Neighbor Discovery.",
+      "path": "content/computer-networks/ipv6-neighbor-discovery/mechanism.mdx",
+      "estimatedTokens": 111
+    },
+    {
+      "id": "practice",
+      "title": "Apply it to another case",
+      "summary": "Can the laptop know its default IPv6 router before it has a global address?",
+      "path": "content/computer-networks/ipv6-neighbor-discovery/practice.mdx",
+      "estimatedTokens": 140
+    }
+  ],
+  "teaching": {
+    "question": "Join an IPv6 network",
+    "outcome": "Bring a laptop online with a router advertisement and Neighbor Discovery.",
+    "challenge": "Can the laptop know its default IPv6 router before it has a global address?",
+    "answer": "Yes. It can receive Router Advertisements using the local link.",
+    "labSection": "mechanism"
+  },
+  "visualizations": [],
+  "version": 1
+}

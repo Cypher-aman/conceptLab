@@ -9,5 +9,16 @@
       "delay"
     ],
     "path": "registry/concepts/cn.link-performance.json"
+  },
+  {
+    "id": "cn.queues-and-jitter",
+    "title": "Queues, jitter, and loss",
+    "keywords": [
+      "queues",
+      "jitter",
+      "and",
+      "loss"
+    ],
+    "path": "registry/concepts/cn.queues-and-jitter.json"
   }
 ]

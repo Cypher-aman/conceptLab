@@ -1,3 +1,4 @@
+import CourseJourney, { hasCourseJourney } from './network/CourseJourney'
 import NetworkJourney, { hasNetworkJourney } from './network/NetworkJourney'
 import PhotoJourney from './stories/PhotoJourney'
 import LessonConnections from './map/LessonConnections'
@@ -306,7 +307,7 @@ function Lesson({
   const target = anchor || 'opening'
   const photoJourney = c.slug === 'network-layers'
   const networkJourney = hasNetworkJourney(c.slug)
-  const hasGuide = photoJourney || networkJourney || isTopic(c.slug)
+  const hasGuide = photoJourney || networkJourney || hasCourseJourney(c.slug) || isTopic(c.slug)
   useEffect(() => {
     const section = document.getElementById(target)
     const notes = section?.closest('details.lesson-notes')
@@ -357,6 +358,7 @@ function Lesson({
       </section>
       {hasGuide && (
         <div id="visual-guide">
+          {hasCourseJourney(c.slug) && <CourseJourney key={c.id} slug={c.slug} />}
           {photoJourney && <PhotoJourney key={c.id} />}
           {networkJourney && <NetworkJourney key={c.id} slug={c.slug} />}
           {isTopic(c.slug) && <VisualLesson key={c.id} topic={c.slug} />}

@@ -1,0 +1,44 @@
+{
+  "id": "cn.vlans-and-loops",
+  "title": "VLANs, trunks, and switching loops",
+  "subjectId": "computer-networks",
+  "moduleId": "local-ethernet",
+  "slug": "vlans-and-loops",
+  "summary": "Separate two groups and keep a backup link without creating a loop.",
+  "keywords": [
+    "vlans",
+    "trunks",
+    "and",
+    "switching",
+    "loops"
+  ],
+  "order": 4,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/computer-networks/vlans-and-loops/",
+  "sections": [
+    {
+      "id": "mechanism",
+      "title": "How it works",
+      "summary": "Separate two groups and keep a backup link without creating a loop.",
+      "path": "content/computer-networks/vlans-and-loops/mechanism.mdx",
+      "estimatedTokens": 111
+    },
+    {
+      "id": "practice",
+      "title": "Apply it to another case",
+      "summary": "Can a broadcast from VLAN 10 reach a host in VLAN 20 through the trunk?",
+      "path": "content/computer-networks/vlans-and-loops/practice.mdx",
+      "estimatedTokens": 146
+    }
+  ],
+  "teaching": {
+    "question": "VLANs, trunks, and switching loops",
+    "outcome": "Separate two groups and keep a backup link without creating a loop.",
+    "challenge": "Can a broadcast from VLAN 10 reach a host in VLAN 20 through the trunk?",
+    "answer": "No. The trunk preserves VLAN membership. A router is needed for communication between the two domains.",
+    "labSection": "mechanism"
+  },
+  "visualizations": [],
+  "version": 1
+}

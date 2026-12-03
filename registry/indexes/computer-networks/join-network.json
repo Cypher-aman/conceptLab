@@ -20,5 +20,16 @@
       "lab"
     ],
     "path": "registry/concepts/cn.local-delivery-lab.json"
+  },
+  {
+    "id": "cn.ipv6-neighbor-discovery",
+    "title": "Join an IPv6 network",
+    "keywords": [
+      "join",
+      "an",
+      "ipv6",
+      "network"
+    ],
+    "path": "registry/concepts/cn.ipv6-neighbor-discovery.json"
   }
 ]

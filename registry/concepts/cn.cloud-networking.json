@@ -1,0 +1,47 @@
+{
+  "id": "cn.cloud-networking",
+  "title": "From the browser to a private Java service",
+  "subjectId": "computer-networks",
+  "moduleId": "cloud-networking",
+  "slug": "cloud-networking",
+  "summary": "Trace each connection through a public entry point into a private subnet.",
+  "keywords": [
+    "from",
+    "the",
+    "browser",
+    "to",
+    "a",
+    "private",
+    "java",
+    "service"
+  ],
+  "order": 1,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/computer-networks/cloud-networking/",
+  "sections": [
+    {
+      "id": "mechanism",
+      "title": "How it works",
+      "summary": "Trace each connection through a public entry point into a private subnet.",
+      "path": "content/computer-networks/cloud-networking/mechanism.mdx",
+      "estimatedTokens": 152
+    },
+    {
+      "id": "practice",
+      "title": "Apply it to another case",
+      "summary": "A Java service can answer the load balancer but cannot reach a public payments API. Which path do you inspect?",
+      "path": "content/computer-networks/cloud-networking/practice.mdx",
+      "estimatedTokens": 152
+    }
+  ],
+  "teaching": {
+    "question": "From the browser to a private Java service",
+    "outcome": "Trace each connection through a public entry point into a private subnet.",
+    "challenge": "A Java service can answer the load balancer but cannot reach a public payments API. Which path do you inspect?",
+    "answer": "Check its outbound route, NAT or other egress path and egress controls independently of the load balancer-to-target path.",
+    "labSection": "mechanism"
+  },
+  "visualizations": [],
+  "version": 1
+}

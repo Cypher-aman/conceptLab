@@ -1,0 +1,13 @@
+[
+  {
+    "id": "cn.dns",
+    "title": "DNS and service discovery",
+    "keywords": [
+      "dns",
+      "and",
+      "service",
+      "discovery"
+    ],
+    "path": "registry/concepts/cn.dns.json"
+  }
+]

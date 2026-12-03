@@ -1,0 +1,17 @@
+### Load three resources
+
+A reused connection can fetch multiple resources. The HTML leads the browser to its linked assets.
+
+### Revisit after the CSS becomes stale
+
+A 304 confirms that the cached representation is still valid. A fresh cached entry may skip the round trip entirely.
+
+### Lose bytes on one stream
+
+HTTP/3 still has congestion and loss recovery. Its stream model avoids a TCP ordering dependency across streams.
+
+### Predict the outcome
+
+Do you need to download a stylesheet again after a 304 response?
+
+**Answer** No. Use the cached response body.

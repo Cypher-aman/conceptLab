@@ -1,0 +1,45 @@
+{
+  "id": "cn.address-planning",
+  "title": "Plan IPv4 and IPv6 address space",
+  "subjectId": "computer-networks",
+  "moduleId": "ip-subnets",
+  "slug": "address-planning",
+  "summary": "Use prefixes to plan a small office network.",
+  "keywords": [
+    "plan",
+    "ipv4",
+    "and",
+    "ipv6",
+    "address",
+    "space"
+  ],
+  "order": 6,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/computer-networks/address-planning/",
+  "sections": [
+    {
+      "id": "mechanism",
+      "title": "How it works",
+      "summary": "Use prefixes to plan a small office network.",
+      "path": "content/computer-networks/address-planning/mechanism.mdx",
+      "estimatedTokens": 108
+    },
+    {
+      "id": "practice",
+      "title": "Apply it to another case",
+      "summary": "Which /26 block contains 192.168.1.130?",
+      "path": "content/computer-networks/address-planning/practice.mdx",
+      "estimatedTokens": 113
+    }
+  ],
+  "teaching": {
+    "question": "Plan IPv4 and IPv6 address space",
+    "outcome": "Use prefixes to plan a small office network.",
+    "challenge": "Which /26 block contains 192.168.1.130?",
+    "answer": "192.168.1.128/26. Its range runs from .128 through .191.",
+    "labSection": "mechanism"
+  },
+  "visualizations": [],
+  "version": 1
+}

@@ -1,0 +1,44 @@
+{
+  "id": "cn.forwarding-and-mtu",
+  "title": "Route selection and packet size",
+  "subjectId": "computer-networks",
+  "moduleId": "network-layer",
+  "slug": "forwarding-and-mtu",
+  "summary": "Choose a route, then find the smallest link the packet can cross.",
+  "keywords": [
+    "route",
+    "selection",
+    "and",
+    "packet",
+    "size"
+  ],
+  "order": 1,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/computer-networks/forwarding-and-mtu/",
+  "sections": [
+    {
+      "id": "mechanism",
+      "title": "How it works",
+      "summary": "Choose a route, then find the smallest link the packet can cross.",
+      "path": "content/computer-networks/forwarding-and-mtu/mechanism.mdx",
+      "estimatedTokens": 125
+    },
+    {
+      "id": "practice",
+      "title": "Apply it to another case",
+      "summary": "The /24 route is removed. Where does 10.12.4.7 go now?",
+      "path": "content/computer-networks/forwarding-and-mtu/practice.mdx",
+      "estimatedTokens": 144
+    }
+  ],
+  "teaching": {
+    "question": "Route selection and packet size",
+    "outcome": "Choose a route, then find the smallest link the packet can cross.",
+    "challenge": "The /24 route is removed. Where does 10.12.4.7 go now?",
+    "answer": "Through the /16 office route, because it is more specific than the default route.",
+    "labSection": "mechanism"
+  },
+  "visualizations": [],
+  "version": 1
+}

@@ -1,0 +1,44 @@
+{
+  "id": "cn.route-learning",
+  "title": "How routers learn and converge",
+  "subjectId": "computer-networks",
+  "moduleId": "route-learning",
+  "slug": "route-learning",
+  "summary": "Compare a shortest path inside a network with a policy decision between providers.",
+  "keywords": [
+    "how",
+    "routers",
+    "learn",
+    "and",
+    "converge"
+  ],
+  "order": 1,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/computer-networks/route-learning/",
+  "sections": [
+    {
+      "id": "mechanism",
+      "title": "How it works",
+      "summary": "Compare a shortest path inside a network with a policy decision between providers.",
+      "path": "content/computer-networks/route-learning/mechanism.mdx",
+      "estimatedTokens": 126
+    },
+    {
+      "id": "practice",
+      "title": "Apply it to another case",
+      "summary": "Can the chosen BGP route have a longer AS path?",
+      "path": "content/computer-networks/route-learning/practice.mdx",
+      "estimatedTokens": 106
+    }
+  ],
+  "teaching": {
+    "question": "How routers learn and converge",
+    "outcome": "Compare a shortest path inside a network with a policy decision between providers.",
+    "challenge": "Can the chosen BGP route have a longer AS path?",
+    "answer": "Yes. Local preference can take priority over AS path length.",
+    "labSection": "mechanism"
+  },
+  "visualizations": [],
+  "version": 1
+}

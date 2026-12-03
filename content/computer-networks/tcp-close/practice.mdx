@@ -1,0 +1,13 @@
+### Pause the reader
+
+Flow control protects the receiver. When its app reads again, the advertised window can reopen.
+
+### Close the sending side
+
+FIN closes one direction. A reset would abort the connection. The active closer commonly enters TIME_WAIT after the close exchange.
+
+### Predict the outcome
+
+The client sends FIN. Can it still receive a reply?
+
+**Answer** Yes. FIN closes the client’s sending direction. The peer can continue sending until its own direction closes.

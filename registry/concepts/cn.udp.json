@@ -1,0 +1,43 @@
+{
+  "id": "cn.udp",
+  "title": "Ports, sockets, and UDP",
+  "subjectId": "computer-networks",
+  "moduleId": "udp",
+  "slug": "udp",
+  "summary": "Deliver or drop datagrams for two applications sharing a computer.",
+  "keywords": [
+    "ports",
+    "sockets",
+    "and",
+    "udp"
+  ],
+  "order": 1,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/computer-networks/udp/",
+  "sections": [
+    {
+      "id": "mechanism",
+      "title": "How it works",
+      "summary": "Deliver or drop datagrams for two applications sharing a computer.",
+      "path": "content/computer-networks/udp/mechanism.mdx",
+      "estimatedTokens": 109
+    },
+    {
+      "id": "practice",
+      "title": "Apply it to another case",
+      "summary": "Two UDP datagrams arrive out of order. Who decides whether to use the older update?",
+      "path": "content/computer-networks/udp/practice.mdx",
+      "estimatedTokens": 128
+    }
+  ],
+  "teaching": {
+    "question": "Ports, sockets, and UDP",
+    "outcome": "Deliver or drop datagrams for two applications sharing a computer.",
+    "challenge": "Two UDP datagrams arrive out of order. Who decides whether to use the older update?",
+    "answer": "The application. UDP preserves each datagram boundary and does not restore send order.",
+    "labSection": "mechanism"
+  },
+  "visualizations": [],
+  "version": 1
+}

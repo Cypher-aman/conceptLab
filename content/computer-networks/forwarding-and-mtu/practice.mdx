@@ -1,0 +1,17 @@
+### Pick the next hop
+
+The /24 matches more leading bits. If that route disappears, the /16 becomes the most specific choice.
+
+### Stop a looping packet
+
+The hop budget keeps packets from looping forever. Traceroute uses the resulting ICMP responses to learn about intermediate hops.
+
+### Try the smaller link
+
+IPv6 routers leave fragmentation to the sender. The sender can reduce packet size on retry.
+
+### Predict the outcome
+
+The /24 route is removed. Where does 10.12.4.7 go now?
+
+**Answer** Through the /16 office route, because it is more specific than the default route.

@@ -1,0 +1,13 @@
+### Choose the receiving app
+
+The destination port selects a local socket. The destination IP has already directed the packet to this computer.
+
+### Drop the middle update
+
+UDP delivers the two surviving datagrams separately. The application decides whether to discard a late position or request repair.
+
+### Predict the outcome
+
+Two UDP datagrams arrive out of order. Who decides whether to use the older update?
+
+**Answer** The application. UDP preserves each datagram boundary and does not restore send order.

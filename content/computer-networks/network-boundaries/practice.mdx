@@ -1,0 +1,13 @@
+### Open an outbound flow
+
+The firewall permits and tracks the flow. NAT changes the source tuple and remembers how to translate a reply.
+
+### Compare a reply and an unsolicited inbound attempt
+
+A valid mapping and a permit decision serve different purposes. Either can determine whether an inbound packet reaches the app.
+
+### Predict the outcome
+
+Does an address translation entry guarantee an inbound firewall permit?
+
+**Answer** No. Translation and packet filtering are separate decisions.

@@ -1,0 +1,13 @@
+### Resolve a name for the first time
+
+On an empty cache, referrals identify which servers answer for closer zones. The authoritative answer supplies the record and TTL.
+
+### Move the site while the cache is warm
+
+Changing the authoritative record does not expire entries already cached elsewhere.
+
+### Predict the outcome
+
+A resolver cached .10 before a move to .20. When can it stop returning .10?
+
+**Answer** When the cached entry expires or is otherwise discarded. The address update does not invalidate all caches instantly.

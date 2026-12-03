@@ -1,0 +1,45 @@
+{
+  "id": "cn.troubleshooting",
+  "title": "Troubleshoot a slow or failed request",
+  "subjectId": "computer-networks",
+  "moduleId": "troubleshooting",
+  "slug": "troubleshooting",
+  "summary": "Separate name lookup, connection setup, server wait and body download.",
+  "keywords": [
+    "troubleshoot",
+    "a",
+    "slow",
+    "or",
+    "failed",
+    "request"
+  ],
+  "order": 1,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/computer-networks/troubleshooting/",
+  "sections": [
+    {
+      "id": "mechanism",
+      "title": "How it works",
+      "summary": "Separate name lookup, connection setup, server wait and body download.",
+      "path": "content/computer-networks/troubleshooting/mechanism.mdx",
+      "estimatedTokens": 148
+    },
+    {
+      "id": "practice",
+      "title": "Apply it to another case",
+      "summary": "DNS and TLS finish quickly, but the first response byte takes a second. Where do you look first?",
+      "path": "content/computer-networks/troubleshooting/practice.mdx",
+      "estimatedTokens": 147
+    }
+  ],
+  "teaching": {
+    "question": "Troubleshoot a slow or failed request",
+    "outcome": "Separate name lookup, connection setup, server wait and body download.",
+    "challenge": "DNS and TLS finish quickly, but the first response byte takes a second. Where do you look first?",
+    "answer": "Investigate request wait time at the service and upstream dependencies, using server timing to distinguish network and application work.",
+    "labSection": "mechanism"
+  },
+  "visualizations": [],
+  "version": 1
+}

@@ -1,0 +1,43 @@
+{
+  "id": "cn.network-boundaries",
+  "title": "NAT, firewalls, and tunnels",
+  "subjectId": "computer-networks",
+  "moduleId": "network-boundaries",
+  "slug": "network-boundaries",
+  "summary": "Follow an outbound flow across two independent boundary decisions.",
+  "keywords": [
+    "nat",
+    "firewalls",
+    "and",
+    "tunnels"
+  ],
+  "order": 1,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/computer-networks/network-boundaries/",
+  "sections": [
+    {
+      "id": "mechanism",
+      "title": "How it works",
+      "summary": "Follow an outbound flow across two independent boundary decisions.",
+      "path": "content/computer-networks/network-boundaries/mechanism.mdx",
+      "estimatedTokens": 130
+    },
+    {
+      "id": "practice",
+      "title": "Apply it to another case",
+      "summary": "Does an address translation entry guarantee an inbound firewall permit?",
+      "path": "content/computer-networks/network-boundaries/practice.mdx",
+      "estimatedTokens": 123
+    }
+  ],
+  "teaching": {
+    "question": "NAT, firewalls, and tunnels",
+    "outcome": "Follow an outbound flow across two independent boundary decisions.",
+    "challenge": "Does an address translation entry guarantee an inbound firewall permit?",
+    "answer": "No. Translation and packet filtering are separate decisions.",
+    "labSection": "mechanism"
+  },
+  "visualizations": [],
+  "version": 1
+}

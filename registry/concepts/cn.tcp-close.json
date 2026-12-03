@@ -1,0 +1,45 @@
+{
+  "id": "cn.tcp-close",
+  "title": "TCP flow control and connection close",
+  "subjectId": "computer-networks",
+  "moduleId": "transport-layer",
+  "slug": "tcp-close",
+  "summary": "Watch a reader slow down and close one direction of a stream.",
+  "keywords": [
+    "tcp",
+    "flow",
+    "control",
+    "and",
+    "connection",
+    "close"
+  ],
+  "order": 1,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/computer-networks/tcp-close/",
+  "sections": [
+    {
+      "id": "mechanism",
+      "title": "How it works",
+      "summary": "Watch a reader slow down and close one direction of a stream.",
+      "path": "content/computer-networks/tcp-close/mechanism.mdx",
+      "estimatedTokens": 123
+    },
+    {
+      "id": "practice",
+      "title": "Apply it to another case",
+      "summary": "The client sends FIN. Can it still receive a reply?",
+      "path": "content/computer-networks/tcp-close/practice.mdx",
+      "estimatedTokens": 119
+    }
+  ],
+  "teaching": {
+    "question": "TCP flow control and connection close",
+    "outcome": "Watch a reader slow down and close one direction of a stream.",
+    "challenge": "The client sends FIN. Can it still receive a reply?",
+    "answer": "Yes. FIN closes the client’s sending direction. The peer can continue sending until its own direction closes.",
+    "labSection": "mechanism"
+  },
+  "visualizations": [],
+  "version": 1
+}

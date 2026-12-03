@@ -10,5 +10,17 @@
       "wifi"
     ],
     "path": "registry/concepts/cn.wireless-access.json"
+  },
+  {
+    "id": "cn.wireless-mobility",
+    "title": "Wi-Fi channels, roaming, and security",
+    "keywords": [
+      "wi-fi",
+      "channels",
+      "roaming",
+      "and",
+      "security"
+    ],
+    "path": "registry/concepts/cn.wireless-mobility.json"
   }
 ]

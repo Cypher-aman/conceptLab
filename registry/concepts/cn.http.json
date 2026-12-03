@@ -1,0 +1,43 @@
+{
+  "id": "cn.http",
+  "title": "HTTP and the web",
+  "subjectId": "computer-networks",
+  "moduleId": "http",
+  "slug": "http",
+  "summary": "Load a page, revisit it, and see what packet loss blocks.",
+  "keywords": [
+    "http",
+    "and",
+    "the",
+    "web"
+  ],
+  "order": 1,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/computer-networks/http/",
+  "sections": [
+    {
+      "id": "mechanism",
+      "title": "How it works",
+      "summary": "Load a page, revisit it, and see what packet loss blocks.",
+      "path": "content/computer-networks/http/mechanism.mdx",
+      "estimatedTokens": 132
+    },
+    {
+      "id": "practice",
+      "title": "Apply it to another case",
+      "summary": "Do you need to download a stylesheet again after a 304 response?",
+      "path": "content/computer-networks/http/practice.mdx",
+      "estimatedTokens": 141
+    }
+  ],
+  "teaching": {
+    "question": "HTTP and the web",
+    "outcome": "Load a page, revisit it, and see what packet loss blocks.",
+    "challenge": "Do you need to download a stylesheet again after a 304 response?",
+    "answer": "No. Use the cached response body.",
+    "labSection": "mechanism"
+  },
+  "visualizations": [],
+  "version": 1
+}

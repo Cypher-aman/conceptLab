@@ -1,0 +1,43 @@
+{
+  "id": "cn.queues-and-jitter",
+  "title": "Queues, jitter, and loss",
+  "subjectId": "computer-networks",
+  "moduleId": "link-performance",
+  "slug": "queues-and-jitter",
+  "summary": "Watch packets wait at a bottleneck.",
+  "keywords": [
+    "queues",
+    "jitter",
+    "and",
+    "loss"
+  ],
+  "order": 2,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/computer-networks/queues-and-jitter/",
+  "sections": [
+    {
+      "id": "mechanism",
+      "title": "How it works",
+      "summary": "Watch packets wait at a bottleneck.",
+      "path": "content/computer-networks/queues-and-jitter/mechanism.mdx",
+      "estimatedTokens": 108
+    },
+    {
+      "id": "practice",
+      "title": "Apply it to another case",
+      "summary": "A bigger queue lowers drops during a burst. Can it also raise latency?",
+      "path": "content/computer-networks/queues-and-jitter/practice.mdx",
+      "estimatedTokens": 101
+    }
+  ],
+  "teaching": {
+    "question": "Queues, jitter, and loss",
+    "outcome": "Watch packets wait at a bottleneck.",
+    "challenge": "A bigger queue lowers drops during a burst. Can it also raise latency?",
+    "answer": "Yes. More packets can wait in line before the link serves them.",
+    "labSection": "mechanism"
+  },
+  "visualizations": [],
+  "version": 1
+}

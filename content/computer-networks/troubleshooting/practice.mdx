@@ -1,0 +1,13 @@
+### Find slow name lookup
+
+DNS dominates this request. Compare cached and uncached resolution and inspect the resolver before tuning the Java server.
+
+### Find the queue
+
+A full buffer can keep throughput high while making interactive traffic wait. Inspect queueing and compare a controlled upload with a shaped rate.
+
+### Predict the outcome
+
+DNS and TLS finish quickly, but the first response byte takes a second. Where do you look first?
+
+**Answer** Investigate request wait time at the service and upstream dependencies, using server timing to distinguish network and application work.

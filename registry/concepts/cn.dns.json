@@ -1,0 +1,43 @@
+{
+  "id": "cn.dns",
+  "title": "DNS and service discovery",
+  "subjectId": "computer-networks",
+  "moduleId": "dns",
+  "slug": "dns",
+  "summary": "Resolve a name, change its record, and compare cached answers.",
+  "keywords": [
+    "dns",
+    "and",
+    "service",
+    "discovery"
+  ],
+  "order": 1,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/computer-networks/dns/",
+  "sections": [
+    {
+      "id": "mechanism",
+      "title": "How it works",
+      "summary": "Resolve a name, change its record, and compare cached answers.",
+      "path": "content/computer-networks/dns/mechanism.mdx",
+      "estimatedTokens": 121
+    },
+    {
+      "id": "practice",
+      "title": "Apply it to another case",
+      "summary": "A resolver cached .10 before a move to .20. When can it stop returning .10?",
+      "path": "content/computer-networks/dns/practice.mdx",
+      "estimatedTokens": 132
+    }
+  ],
+  "teaching": {
+    "question": "DNS and service discovery",
+    "outcome": "Resolve a name, change its record, and compare cached answers.",
+    "challenge": "A resolver cached .10 before a move to .20. When can it stop returning .10?",
+    "answer": "When the cached entry expires or is otherwise discarded. The address update does not invalidate all caches instantly.",
+    "labSection": "mechanism"
+  },
+  "visualizations": [],
+  "version": 1
+}

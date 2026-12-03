@@ -1,0 +1,44 @@
+{
+  "id": "cn.wireless-mobility",
+  "title": "Wi-Fi channels, roaming, and security",
+  "subjectId": "computer-networks",
+  "moduleId": "wireless-access",
+  "slug": "wireless-mobility",
+  "summary": "Follow a laptop as it joins and moves across a building.",
+  "keywords": [
+    "wi-fi",
+    "channels",
+    "roaming",
+    "and",
+    "security"
+  ],
+  "order": 5,
+  "difficulty": "beginner",
+  "status": "published",
+  "contentPath": "content/computer-networks/wireless-mobility/",
+  "sections": [
+    {
+      "id": "mechanism",
+      "title": "How it works",
+      "summary": "Follow a laptop as it joins and moves across a building.",
+      "path": "content/computer-networks/wireless-mobility/mechanism.mdx",
+      "estimatedTokens": 118
+    },
+    {
+      "id": "practice",
+      "title": "Apply it to another case",
+      "summary": "Both access points use the same SSID but connect to different subnets. Is the laptop guaranteed to keep its IP?",
+      "path": "content/computer-networks/wireless-mobility/practice.mdx",
+      "estimatedTokens": 136
+    }
+  ],
+  "teaching": {
+    "question": "Wi-Fi channels, roaming, and security",
+    "outcome": "Follow a laptop as it joins and moves across a building.",
+    "challenge": "Both access points use the same SSID but connect to different subnets. Is the laptop guaranteed to keep its IP?",
+    "answer": "No. The SSID identifies the wireless network name, while the subnet determines where the IP address is valid.",
+    "labSection": "mechanism"
+  },
+  "visualizations": [],
+  "version": 1
+}

@@ -1,0 +1,13 @@
+[
+  {
+    "id": "cn.network-boundaries",
+    "title": "NAT, firewalls, and tunnels",
+    "keywords": [
+      "nat",
+      "firewalls",
+      "and",
+      "tunnels"
+    ],
+    "path": "registry/concepts/cn.network-boundaries.json"
+  }
+]

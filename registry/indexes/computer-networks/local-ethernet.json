@@ -10,5 +10,17 @@
       "ethernet"
     ],
     "path": "registry/concepts/cn.local-ethernet.json"
+  },
+  {
+    "id": "cn.vlans-and-loops",
+    "title": "VLANs, trunks, and switching loops",
+    "keywords": [
+      "vlans",
+      "trunks",
+      "and",
+      "switching",
+      "loops"
+    ],
+    "path": "registry/concepts/cn.vlans-and-loops.json"
   }
 ]

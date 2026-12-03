@@ -1,0 +1,98 @@
+[
+  {
+    "source": "cn.queues-and-jitter",
+    "target": "cn.link-performance",
+    "type": "builds_on",
+    "description": "One packet per service slot is enough to keep it busy. Watch packets wait at a bottleneck."
+  },
+  {
+    "source": "cn.vlans-and-loops",
+    "target": "cn.local-ethernet",
+    "type": "builds_on",
+    "description": "A staff laptop asks all local devices who has an address. Separate two groups and keep a backup link without creating a loop."
+  },
+  {
+    "source": "cn.wireless-mobility",
+    "target": "cn.wireless-access",
+    "type": "builds_on",
+    "description": "Two nearby access points contend for airtime on the same channel. Follow a laptop as it joins and moves across a building."
+  },
+  {
+    "source": "cn.address-planning",
+    "target": "cn.ip-subnets",
+    "type": "builds_on",
+    "description": "The office has 192.168.1.0/24 and needs four equal subnet ranges. Use prefixes to plan a small office network."
+  },
+  {
+    "source": "cn.ipv6-neighbor-discovery",
+    "target": "cn.join-network",
+    "type": "builds_on",
+    "description": "A laptop has joined Wi-Fi and formed a link-local address. Bring a laptop online with a router advertisement and Neighbor Discovery."
+  },
+  {
+    "source": "cn.forwarding-and-mtu",
+    "target": "cn.ip",
+    "type": "builds_on",
+    "description": "Destination 10.12.4.7 matches 0.0.0.0/0, 10.12.0.0/16 and 10.12.4.0/24. Choose a route, then find the smallest link the packet can cross."
+  },
+  {
+    "source": "cn.route-learning",
+    "target": "cn.forwarding-and-mtu",
+    "type": "builds_on",
+    "description": "An internal path through B costs 2. A backup through C costs 5. Compare a shortest path inside a network with a policy decision between providers."
+  },
+  {
+    "source": "cn.udp",
+    "target": "cn.network-layers",
+    "type": "builds_on",
+    "description": "A name resolver listens on UDP port 53 and a game listens on 4000. Deliver or drop datagrams for two applications sharing a computer."
+  },
+  {
+    "source": "cn.tcp-close",
+    "target": "cn.tcp",
+    "type": "builds_on",
+    "description": "The receiver’s app is temporarily busy while the sender keeps providing bytes. Watch a reader slow down and close one direction of a stream."
+  },
+  {
+    "source": "cn.dns",
+    "target": "cn.udp",
+    "type": "builds_on",
+    "description": "A browser asks for shop.example. Its resolver starts with an empty cache. Resolve a name, change its record, and compare cached answers."
+  },
+  {
+    "source": "cn.tls",
+    "target": "cn.dns",
+    "type": "builds_on",
+    "description": "The address resolved. The browser still needs proof it is talking to shop.example. Inspect how a browser decides whether it reached the right server."
+  },
+  {
+    "source": "cn.http",
+    "target": "cn.tls",
+    "type": "builds_on",
+    "description": "The browser needs HTML, CSS and a photo. Its cache is empty. Load a page, revisit it, and see what packet loss blocks."
+  },
+  {
+    "source": "cn.app-patterns",
+    "target": "cn.http",
+    "type": "builds_on",
+    "description": "Five browser tabs need occasional alerts from the server. Choose how to deliver an update, a file, and a live frame."
+  },
+  {
+    "source": "cn.network-boundaries",
+    "target": "cn.forwarding-and-mtu",
+    "type": "builds_on",
+    "description": "A laptop uses a private address. The destination is outside the home network. Follow an outbound flow across two independent boundary decisions."
+  },
+  {
+    "source": "cn.cloud-networking",
+    "target": "cn.network-boundaries",
+    "type": "builds_on",
+    "description": "The browser calls /api/orders. A public HTTPS load balancer routes to a healthy Java target in a private subnet. Trace each connection through a public entry point into a private subnet."
+  },
+  {
+    "source": "cn.troubleshooting",
+    "target": "cn.http",
+    "type": "builds_on",
+    "description": "A page takes about one second. Compare each phase before assigning blame. Separate name lookup, connection setup, server wait and body download."
+  }
+]

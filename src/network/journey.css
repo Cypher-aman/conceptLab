@@ -26,3 +26,34 @@
   @keyframes journey-slot { from { opacity: .25; transform: translateY(5px); } }
   @keyframes journey-bar { from { transform: scaleX(0); } }
 }
+
+.course-observations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+  gap: 8px;
+  list-style: none;
+  padding: clamp(10px, 3vw, 24px);
+  margin: 0;
+}
+.course-observations li {
+  background: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+.course-observations .observation-changed { border-color: var(--accent); }
+.course-observations small { font: 650 .85rem var(--sans); }
+.course-observations strong { display: block; margin-block: 6px; }
+.course-observations span { display: block; font-size: .82rem; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .observation-changed strong { animation: journey-slot .42s ease-out both; }
+}
+
+.course-experiment { padding-block: 12px; }
+.course-experiment label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.course-experiment .net-table { table-layout: fixed; overflow-wrap: anywhere; }
+.course-experiment .route-selected { background: var(--tint); }
+.course-experiment p { margin-top: 8px; }
+.course-experiment .timing-key { margin-top: 12px; }

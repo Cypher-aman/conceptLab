@@ -51,15 +51,78 @@
   {
     "id": "network-layer",
     "subjectId": "computer-networks",
-    "title": "Network Layer",
+    "title": "Sending packets across networks",
     "order": 7,
     "conceptIndex": "registry/indexes/computer-networks/network-layer.json"
   },
   {
+    "id": "route-learning",
+    "subjectId": "computer-networks",
+    "title": "How routers learn routes",
+    "order": 8,
+    "conceptIndex": "registry/indexes/computer-networks/route-learning.json"
+  },
+  {
+    "id": "udp",
+    "subjectId": "computer-networks",
+    "title": "Ports, sockets, and UDP",
+    "order": 9,
+    "conceptIndex": "registry/indexes/computer-networks/udp.json"
+  },
+  {
     "id": "transport-layer",
     "subjectId": "computer-networks",
-    "title": "Transport Layer",
-    "order": 8,
+    "title": "TCP from connection to close",
+    "order": 10,
     "conceptIndex": "registry/indexes/computer-networks/transport-layer.json"
+  },
+  {
+    "id": "dns",
+    "subjectId": "computer-networks",
+    "title": "DNS and service discovery",
+    "order": 11,
+    "conceptIndex": "registry/indexes/computer-networks/dns.json"
+  },
+  {
+    "id": "tls",
+    "subjectId": "computer-networks",
+    "title": "TLS and secure connections",
+    "order": 12,
+    "conceptIndex": "registry/indexes/computer-networks/tls.json"
+  },
+  {
+    "id": "http",
+    "subjectId": "computer-networks",
+    "title": "HTTP and the web",
+    "order": 13,
+    "conceptIndex": "registry/indexes/computer-networks/http.json"
+  },
+  {
+    "id": "app-patterns",
+    "subjectId": "computer-networks",
+    "title": "Other application patterns",
+    "order": 14,
+    "conceptIndex": "registry/indexes/computer-networks/app-patterns.json"
+  },
+  {
+    "id": "network-boundaries",
+    "subjectId": "computer-networks",
+    "title": "Network boundaries and security",
+    "order": 15,
+    "conceptIndex": "registry/indexes/computer-networks/network-boundaries.json"
+  },
+  {
+    "id": "cloud-networking",
+    "subjectId": "computer-networks",
+    "title": "Cloud and production networking",
+    "order": 16,
+    "conceptIndex": "registry/indexes/computer-networks/cloud-networking.json"
+  },
+  {
+    "id": "troubleshooting",
+    "subjectId": "computer-networks",
+    "title": "Performance and troubleshooting",
+    "order": 17,
+    "conceptIndex": "registry/indexes/computer-networks/troubleshooting.json"
   }
 ]

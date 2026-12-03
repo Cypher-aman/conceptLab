@@ -22,3 +22,14 @@ No. A TCP port identifies a software endpoint. A switch port is a physical or lo
 A domain name lets a person identify a service. DNS can resolve the name to an IP address. IP addresses guide delivery across networks; a local link address identifies the next interface; a port identifies a transport endpoint. These labels answer different questions.
 
 Application data travels in a TCP segment or a UDP datagram. IP carries that unit in a packet, and Ethernet carries the packet in a frame. At reception each layer reads its own header. The OSI reference model distinguishes physical, data link, network, transport, session, presentation and application functions. Internet applications commonly handle the last three together.
+
+## Which identifier answers which question?
+
+| Identifier | Who reads it? | Decision |
+| --- | --- | --- |
+| Hostname | Resolver and application | Which service name are we trying to reach? |
+| IP destination | Routers and receiving host | Where should this packet go? |
+| Local hardware address | Interfaces and switches | Who receives the frame on this link? |
+| Transport port | The endpoint’s transport implementation | Which socket should receive this data? |
+
+UDP wraps application data in a datagram. TCP carries ranges of a byte stream in segments. IP carries these transport units in packets. A link such as Ethernet carries the packet in a frame for one local hop.

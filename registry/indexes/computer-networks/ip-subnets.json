@@ -10,5 +10,18 @@
       "subnet"
     ],
     "path": "registry/concepts/cn.ip-subnets.json"
+  },
+  {
+    "id": "cn.address-planning",
+    "title": "Plan IPv4 and IPv6 address space",
+    "keywords": [
+      "plan",
+      "ipv4",
+      "and",
+      "ipv6",
+      "address",
+      "space"
+    ],
+    "path": "registry/concepts/cn.address-planning.json"
   }
 ]
