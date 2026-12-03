@@ -18,7 +18,7 @@ These choices draw on the Institute of Education Sciences practice guide [Organi
 
 ## Default lesson experience
 
-Every published lesson opens in the Hands-on Playground. Link to the canonical lesson URL from the catalog, subject index and roadmap. Choose the instrument that represents what the learner can actually manipulate. Register its name and opening action in `src/labs/workspaces.ts` and connect it in the lesson renderer. Existing delivery cases receive an interactive trace and comparison automatically.
+Every published lesson opens in the Hands-on Playground. Link to the canonical lesson URL from the catalog, subject index and roadmap. Choose the instrument that represents what the learner can actually manipulate. Register its name and opening action in `src/labs/workspaces.ts` and connect it in the lesson renderer. Lessons that reproduce system behavior can use a dedicated instrument or register an input-driven model in `src/labs/diagnosticModels.ts`. The evidence console keeps each attempt so learners can compare records after changing one input. Add a worked example and a second case in `src/labs/lessonExercises.ts`. Explain what the record means, which decision it supports, and how to distinguish similar symptoms.
 
 Show the starting state, give one concrete opening action, and keep the result in the same view. For code, let the learner inspect the line and values responsible for the displayed state. For request captures, expose measured timings and request-specific details. Keep the guided walkthrough, reference sections and optional diagnosis practice accessible from the same lesson. Preserve section anchors for saved notes and roadmap links. Check the instrument at phone width and with reduced motion.
 

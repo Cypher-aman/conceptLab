@@ -1,0 +1,23 @@
+.diagnostic-bench {background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:clamp(12px,3vw,26px)}
+.diagnostic-bench>p {margin-top:8px;max-width:75ch}
+.diagnostic-controls {display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:18px 0}
+.diagnostic-controls label,.diagnostic-toolbar label {display:grid;gap:4px;max-width:100%;font-size:.89rem}
+.diagnostic-controls select,.diagnostic-toolbar select {min-width:0;max-width:100%;min-height:42px}
+.diagnostic-console {border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:0 0 10px}
+.diagnostic-toolbar {display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;background:var(--instrument);color:var(--instrument-text);padding:10px 12px}
+.diagnostic-toolbar h3 {font-size:1.05rem}
+.diagnostic-toolbar select {color:var(--ink)}
+.diagnostic-table {overflow:auto}
+.diagnostic-table table {width:100%;border-collapse:collapse}
+.diagnostic-table th,.diagnostic-table td {padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}
+.diagnostic-table button {text-align:left;min-height:40px}
+.diagnostic-table tr[data-selected=true],.diagnostic-explanation {background:var(--tint)}
+.diagnostic-explanation,.diagnostic-empty,.diagnostic-outcome {padding:10px 12px}
+.lesson-grounding {border:1px solid var(--line);background:var(--sheet);border-radius:8px;margin:0 0 14px;padding:12px 15px}
+.lesson-grounding p+p {margin-top:8px}
+.lesson-grounding summary {font-weight:700;cursor:pointer;min-height:30px}
+@media(max-width:550px){.diagnostic-controls label {width:100%}.diagnostic-table th,.diagnostic-table td {padding:5px}}
+
+.lesson-grounding h3 {font-size:1.05rem;margin:14px 0 4px}
+.lesson-grounding details p {margin-top:6px}
+.lesson-grounding details summary {min-height:28px}

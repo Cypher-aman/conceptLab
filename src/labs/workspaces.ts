@@ -1,5 +1,5 @@
 import { usesPacketLab } from './PacketLab'
-import { getLessonLabs } from './network'
+import { diagnosticModels } from './diagnosticModels'
 
 export const foundationBenches: Record<string, {kind: string; name: string; action: string}> = {
   'network-basics': {kind:'networks', name:'Home network', action:'Send a local print job, then send a request through the router. Trace which links each one needs.'},
@@ -28,6 +28,6 @@ export function instrument(slug: string) {
     }
     return { name: 'Packet workbench', action: action[slug] }
   }
-  const scenario = getLessonLabs(slug)?.[0]
-  return scenario ? { name: 'Delivery trace', action: 'Change the ' + scenario.setting.toLowerCase() + ' setting and follow the effect through the delivery trace.' } : { name: 'Guided model', action: 'Inspect each change as you move through the model.' }
+  const model = diagnosticModels[slug]
+  return model ? {name:model.tool, action:model.problem} : { name: 'Guided model', action: 'Inspect each change as you move through the model.' }
 }

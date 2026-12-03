@@ -36,7 +36,9 @@ import {
 import Plate from './Plate'
 import { design } from './lessonDesign'
 import GatewayLab from './labs/GatewayLab'
-import CasePlayground from './labs/CasePlayground'
+import DiagnosticBench from './labs/DiagnosticBench'
+import { diagnosticModels } from './labs/diagnosticModels'
+import { followUps, lessonExercise } from './labs/lessonExercises'
 import OsiPlayground from './labs/OsiPlayground'
 import Foundations from './network/Foundations'
 import { ResolverClock } from './network/CourseExperiments'
@@ -312,6 +314,7 @@ function Lesson({
   const guideOpen = anchor === 'visual-guide' || anchor === 'technical'
   const activePanel = notesOpen ? 'notes' : guideOpen ? 'guide' : 'play'
   const bench = instrument(c.slug)
+  const exercise = lessonExercise(c.slug)
   const photoJourney = c.slug === 'network-layers'
   const networkJourney = hasNetworkJourney(c.slug)
   const lessonLabs = getLessonLabs(c.slug)
@@ -364,6 +367,10 @@ function Lesson({
         {hasGuide && <a aria-current={activePanel === 'guide' ? 'page' : undefined} href={lessonLink(c, 'visual-guide')}>Walkthrough</a>}
         <a aria-current={activePanel === 'notes' ? 'page' : undefined} href={lessonLink(c, 'notes')}>Lesson notes</a>
       </nav>
+      {activePanel === 'play' && exercise && <section className="lesson-grounding">
+        {!diagnosticModels[c.slug] && <p>{exercise[0]}</p>}
+        <details><summary>Try a worked example</summary><p>{exercise[1]}</p></details>
+      </section>}
       <div hidden={activePanel !== 'play'} id="play" className="instrument-surface">
         {c.slug === 'array-memory' ? <Lab id="array-memory"/> :
           c.slug === 'network-boundaries' ? <GatewayLab/> :
@@ -372,7 +379,7 @@ function Lesson({
           foundationBenches[c.slug] ? <section className="case-bench"><h2>{bench.name}</h2><Foundations kind={foundationBenches[c.slug].kind}/></section> :
           c.slug === 'dns' ? <section className="case-bench"><h2>When does a new address reach everyone?</h2><p>A service moves at 30 seconds. One resolver remembers the old answer for 60 seconds. The other makes a fresh lookup each time.</p><ResolverClock/></section> :
           usesPacketLab(c.slug) ? <PacketLab slug={c.slug}/> :
-          lessonLabs ? <CasePlayground scenario={lessonLabs[0]}/> :
+          diagnosticModels[c.slug] ? <DiagnosticBench model={diagnosticModels[c.slug]}/> :
           c.visualizations.length ? c.visualizations.map(id => <Lab key={id} id={id}/>) :
           <p>{c.summary}</p>}
       </div>
@@ -388,6 +395,12 @@ function Lesson({
           </details>}
       </div>}
       {activePanel === 'notes' && <div id="notes" className="notes-surface">
+        {exercise && <section className="lesson-grounding">
+          <h2>Read the evidence</h2><p>{exercise[0]}</p>
+          <h3>Work through an example</h3><p>{exercise[1]}</p>
+          <h3>Try a second case</h3><p>{followUps[c.slug]}</p>
+          <p><a className="atlas-link" href={lessonLink(c,'play')}>Open the playground →</a></p>
+        </section>}
         <LessonConnections id={c.id} />
         <div className="chapter-index"><h2>In this lesson</h2>{c.sections.map(s => <a key={s.id} href={lessonLink(c,s.id)}>{s.title}</a>)}</div>
           {c.sections.map((s) => {
