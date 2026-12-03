@@ -13,8 +13,10 @@ const printer:TraceActor={name:'Printer',address:'192.168.1.45',kind:'server'}
 
 function homeNetwork(disconnected:boolean) {
   const receives=[
-    record('same-lan',0,1,'Print on the LAN','Send the print job','Ethernet',
-      'The laptop already knows the printer’s hardware address in this example. It sends to the printer on the same local network.', 'Destination IP 192.168.1.45\nFirst hop: printer'),
+    record('same-lan',0,2,'Print on the LAN','Laptop sends to the switch in the home gateway','Ethernet',
+      'The home box has both a local switch and an internet-facing router. The laptop knows the printer’s hardware address in this example. It puts that address on the frame and sends it to the home box.', 'Destination IP 192.168.1.45\nLocal hardware destination: printer'),
+    record('printer-receives-lan',2,1,'Print on the LAN','The home switch forwards the print data to the printer','Ethernet',
+      'The local switch inside the home box uses the hardware address to find the printer’s cable. The internet-facing connection is not part of that path.', 'Receiving device: printer\nInternet uplink not used'),
     record('print-reply',1,0,'Print on the LAN','Printer accepts the job','Print service',
       'The printer replies on the LAN. The job can work even when the gateway’s internet uplink is down.', 'Path: local network only\nInternet needed: no'),
     record('choose-gateway',0,2,'Visit the shop','Send the remote request to the gateway','IPv4',
@@ -67,8 +69,12 @@ function wrappers(expires:boolean) {
     record('first-wrapper',0,1,'Cross the first link','Build an Ethernet frame for the gateway','Ethernet','The laptop already knows the gateway’s MAC address. That address is for this link. The packet inside still names the server.',
       'Ethernet destination: gateway MAC\nIPv4 destination: 203.0.113.80'),
   ]
-  if(expires)return [...events,record('expired-wrapper',1,0,'Check the hop budget','Router returns ICMP Time Exceeded','ICMP','The gateway removes the incoming frame header to route the packet. Forwarding would use up its remaining TTL, so the packet stops here.',
-    'Incoming TTL 1\nNo outgoing data frame\nICMP Type 11 · Code 0',true)]
+  if(expires)return [...events,
+    record('drop-wrapper',1,1,'Check the hop budget','The original packet stops at the gateway','IPv4',
+      'The gateway checks the packet’s remaining hop count. Forwarding would reduce it to zero, so the gateway drops the original packet and does not make a new frame for the server.',
+      'Incoming TTL 1\nOriginal packet discarded',true),
+    record('expired-wrapper',1,0,'Check the hop budget','Router returns ICMP Time Exceeded','ICMP','The gateway sends a separate error message back to the laptop. This is not the original photo packet.',
+    'No outgoing data frame\nICMP Type 11 · Code 0')]
   return [...events,
     record('next-wrapper',1,2,'Cross the next link','Router replaces the Ethernet wrapper','Ethernet','The router decrements TTL and builds a new frame for the outgoing link. This topology puts the server directly on that link.',
       'Ethernet destination: server MAC\nIPv4 destination: 203.0.113.80\nTTL 1'),

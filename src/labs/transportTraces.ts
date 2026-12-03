@@ -1,3 +1,4 @@
+import { localPrintLinks, printActors, printDelivery, routedPrintLinks } from './printDelivery'
 import type { TraceEvent } from './TracePlayer'
 import type { Scenario } from './localTraces'
 import { receiveDatagram, tcpNextAck, tcpReceive } from './packetEngine'
@@ -74,31 +75,6 @@ function closeTrace(halfClose:boolean) {
   ]
 }
 
-function subnetTrace(narrow:boolean) {
-  const prefix=narrow?25:24
-  const hostOffset=20
-  const targetOffset=140
-  const rangeSize=2**(32-prefix)
-  const directlyConnected=Math.floor(hostOffset/rangeSize)===Math.floor(targetOffset/rangeSize)
-  const nextHop=directlyConnected?'192.168.1.140':'192.168.1.1'
-  return [
-    message('mask-lookup',0,0,'Check the destination','Compare the connected prefix','IPv4 route lookup',
-      directlyConnected?'The printer falls within the connected prefix, so the laptop can send directly.'
-        :'The printer lies outside the connected prefix. The laptop selects its default gateway as the first hop.',
-      'Laptop 192.168.1.20/'+prefix+'\nConnected prefix 192.168.1.0/'+prefix+'\nPrinter 192.168.1.140\nNext hop '+nextHop),
-    message('who-has-next',0,1,'Find the hardware address','Resolve the first hop','ARP',
-      'ARP resolves the IPv4 address of the next hop on the local link. The same IP destination can lead to a different ARP target.',
-      'Who has '+nextHop+'?\nEthernet destination ff:ff:ff:ff:ff:ff'),
-    message('mac-next',directlyConnected?2:3,0,'Find the hardware address','Receive the ARP reply','ARP',
-      'The device that owns the next-hop address replies with its own MAC address.',
-      nextHop+' is at 02:00:00:00:00:'+(directlyConnected?'8c':'01')),
-    message('first-hop',0,directlyConnected?2:3,'Send the local frame','Build the first Ethernet frame','IPv4 over Ethernet',
-      directlyConnected?'The Ethernet and IPv4 destinations both identify the printer, using different kinds of address.'
-        :'The Ethernet destination is the gateway. After receiving the frame, the gateway can route toward the printer. The IP destination remains the printer throughout.',
-      'Ethernet destination 02:00:00:00:00:'+(directlyConnected?'8c':'01')+'\nIPv4 destination 192.168.1.140'),
-  ]
-}
-
 function convergence(failure:boolean) {
   const destination='10.4.0.0/24'
   const paths=[{router:'R2',actor:1,cost:failure?Infinity:20},{router:'R3',actor:2,cost:30}]
@@ -133,9 +109,10 @@ export const transportTraces:Record<string,Scenario>={
   udp:{title:'Find the app listening on a UDP port',options:['Port 4000 open','Port 4000 closed'],
     actors:[{name:'Client',address:'192.0.2.10',kind:'client'},{name:'Game host',address:'203.0.113.80',kind:'server'},{name:'Game app',kind:'server'}],events:udpTrace},
   'tcp-close':{title:'Follow the two directions of a TCP close',options:['Orderly close','Server sends after client FIN'],actors:peers,events:closeTrace},
-  'ip-subnets':{title:'Choose between a direct frame and a gateway',options:['Laptop uses /24','Laptop uses /25'],actors:[
-    {name:'Laptop',address:'192.168.1.20',kind:'client'},{name:'LAN broadcast',kind:'router'},
-    {name:'Printer',address:'192.168.1.140',kind:'server'},{name:'Gateway',address:'192.168.1.1',kind:'router'}],events:subnetTrace},
+  'ip-subnets':{title:'Get print data to the printer on one or two networks',
+    options:['Same network · /24','Two networks · /25'],actors:printActors('192.168.1.140',false),
+    topology:routed=>({actors:printActors('192.168.1.140',routed),links:routed?routedPrintLinks:localPrintLinks}),
+    events:routed=>printDelivery({printerIp:'192.168.1.140',routed,showSubnet:true})},
   'route-learning':{title:'See how a link failure changes the next hop',options:['Primary path works','Primary link fails'],actors:[
     {name:'R1',kind:'router'},{name:'R2',kind:'router'},{name:'R3',kind:'router'},{name:'R4',address:'10.4.0.0/24',kind:'router'}],events:convergence},
 }

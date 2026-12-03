@@ -6,9 +6,9 @@ import { accessTraces } from './accessTraces'
 import { forwardingTraces, ipv4Links } from './forwardingTraces'
 import Ipv4RouteTable from './Ipv4RouteTable'
 import { traceLinks, type TraceLink } from './NetworkTopology'
-import { localTraces } from './localTraces'
+import { localTraces, type Scenario } from './localTraces'
 import type { TraceStart } from './explorerRoutes'
-import TracePlayer, { type ProtocolLink, type TraceActor, type TraceEvent } from './TracePlayer'
+import TracePlayer, { type ProtocolLink, type TraceEvent } from './TracePlayer'
 
 const browser={name:'Browser',address:'192.0.2.10'}
 const resolver={name:'DNS resolver',address:'192.0.2.53'}
@@ -31,9 +31,7 @@ const request=(cached:boolean)=>[
   event(0,2,'HTTP request',cached?'The browser asks whether its cached version is still current.':'The browser asks for the shop page using an established TCP connection.',cached?'GET /shop HTTP/1.1\nHost: shop.example\nIf-None-Match: "shop-v1"':'GET /shop HTTP/1.1\nHost: shop.example'),
   event(2,0,cached?'304 Not Modified':'200 OK',cached?'The server confirms that the stored body can be reused.':'The response contains a body that the browser can render.',cached?'HTTP/1.1 304 Not Modified\nETag: "shop-v1"':'HTTP/1.1 200 OK\nContent-Type: text/html\nETag: "shop-v1"'),
 ]
-const scenarios:Record<string,{
-  actors:TraceActor[]; title:string; options:[string,string]; events:(alternate:boolean)=>TraceEvent[]
-}> = {
+const scenarios:Record<string,Scenario> = {
   ...localTraces,
   ...appliedTraces,
   'array-memory':{actors:[{name:'Byte buffer'}],title:'Trace how two integers are stored',options:['Little-endian writes','Big-endian writes'],events:alternate=>memoryFrames(!alternate).map(frame=>frame.event)},
@@ -60,11 +58,7 @@ const scenarios:Record<string,{
 const networkLayouts:Record<string,ReadonlyArray<TraceLink>> = {
   ip:ipv4Links,
   'network-basics':[[0,2],[1,2],[2,3]],
-  'local-delivery-lab':[[0,1],[1,2]],
   'route-learning':[[0,1],[0,2],[1,3],[2,3]],
-}
-const topologyActors:Record<string,TraceActor[]> = {
-  'local-delivery-lab':forwardingTraces['local-delivery-lab'].actors.map((actor,i)=>i===1?{...actor,name:'Shared LAN',address:undefined}:actor),
 }
 const topologyByScenario=Object.fromEntries(Object.entries(scenarios).map(([slug,model])=>
   [slug,networkLayouts[slug]??traceLinks([...model.events(false),...model.events(true)])]))
@@ -75,13 +69,14 @@ export default function ProtocolTrace({slug,protocols,start,basePath}:{slug:stri
   const extraLoss = slug==='tcp'
   const [selection,setSelection] = useState(()=>start?.scenario==='alternate'||(extraLoss&&start?.scenario==='segment-loss') ? start.scenario : 'standard')
   const scenario=scenarios[slug]
+  const topology=scenario.topology?.(selection==='alternate')
   const memory = slug==='array-memory'?memoryFrames(selection!=='alternate'):undefined
   const events = memory ? memory.map(frame=>frame.event) : selection==='segment-loss'
     ? [...handshake(1).map(entry=>({...entry,phase:'Open the connection'})),...tcpDataTrace(true)]
     : scenario.events(selection==='alternate')
   return <section className="protocol-trace">
-    <TracePlayer scenario={selection} initialMessage={start?.message} basePath={basePath} protocols={protocols} actors={scenario.actors} events={events} title={scenario.title}
-      networkLinks={topologyByScenario[slug]} networkActors={topologyActors[slug]}
+    <TracePlayer scenario={selection} initialMessage={start?.message} basePath={basePath} protocols={protocols} actors={topology?.actors??scenario.actors} events={events} title={scenario.title}
+      networkLinks={topology?.links??topologyByScenario[slug]}
       evidence={slug==='ip'?position=><Ipv4RouteTable withdrawn={selection==='alternate'} checked={position>=1}/>:undefined}
       renderFrame={memory ? position=><MemoryFrame frames={memory} position={position}/> : undefined}
       setup={<label>{slug==='ip'?'Entry router setup':'Scenario'} <select value={selection} onChange={e=>setSelection(e.target.value)}>

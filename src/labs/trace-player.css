@@ -141,3 +141,12 @@
   .trace-header label { display:grid; width:100%; grid-template-columns:minmax(0,1fr) }
   .trace-header select { width:100%; min-height:44px }
 }
+
+.trace-terms { margin:10px 0 8px; padding:9px; background:var(--tint); border-radius:7px }
+.trace-terms h5 { margin:0 0 5px; font-size:.84rem }
+.trace-terms dl { margin:0 }
+.trace-terms dl>div { margin:0 0 6px }
+.trace-terms dt { font-size:.82rem; font-weight:750 }
+.trace-terms dd { margin:2px 0 0; font-size:.82rem; line-height:1.42 }
+.trace-fields { margin-top:8px }
+.trace-fields summary,.trace-terms summary { cursor:pointer; color:var(--accent); font-size:.82rem }

@@ -22,3 +22,11 @@ At /25 both are in .0–.127. At /26 the laptop is in .0–.63 and .100 is outsi
 IPv4 addresses have 32 bits. A /24 reserves the first 24 bits for the network prefix; its mask is 255.255.255.0. Splitting it into two /25 networks makes blocks of 128 addresses. Plan subnets by required host count, alignment and routing boundaries. The diagram shades the laptop’s address range including its network and broadcast addresses.
 
 Private IPv4 ranges include 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16. Public addresses can be globally routed. Loopback stays inside the host; link-local traffic stays on one link. IPv6 uses 128-bit addresses written in hex groups. IPv6 has unicast, multicast and anycast addressing, no broadcast, and commonly uses /64 for a LAN. ::1 is loopback; fe80::/10 is link-local.
+
+## How the printer hears the laptop
+
+A **switch** joins Ethernet cables in the same local network. A device still needs a **hardware address**, also called a **MAC address**, to address a message to the right recipient on that network. The laptop already has the printer’s IP address, so it sends an **ARP request** to ask who owns it.
+
+On the one-network lab setup, the switch receives the request and sends copies out to the connected gateway and printer. That is a **broadcast**. The gateway sees that the question is for a different IP address and ignores it. The printer recognizes its address and sends its hardware address back through the switch. Only then does the laptop send the print data. The hardware address goes on the outside wrapper, the **Ethernet frame**. The IP inside still names the printer.
+
+In the two-network lab setup, the printer connects to a different switch beyond the gateway router. The laptop’s local broadcast reaches its gateway, not the far printer. The laptop asks for the gateway’s hardware address first. When the gateway gets the data, it sends a **new** local question from its other connection. That second switch delivers the question to the printer. Once the printer replies, the gateway can send it the data. The packet keeps the same final IP address while its local wrapper changes.

@@ -29,6 +29,9 @@ function roaming(stay:boolean) {
   return [...events,
     event('reassociate',0,2,'Change association','Reassociation request','802.11','The laptop requests reassociation with the stronger candidate. AP B is part of the same campus network in this scenario.','Current AP: A\nRequested AP: B'),
     event('reassociate-ok',2,0,'Change association','Reassociation accepted','802.11','The new access point accepts the reassociation. The protected link must also finish its security setup before this example sends application data.','Status code: success\nSecurity exchange omitted'),
+    event('secure-new-link',0,2,'Make the new link usable','Laptop and AP B finish securing the Wi-Fi link','Wi-Fi security',
+      'Joining the new access point sets up the link. Before sending ordinary data, the laptop and AP finish establishing the keys that protect their Wi-Fi frames. The lab groups that security exchange into this step.',
+      'AP B accepts protected data after setup'),
     event('resume-data',0,2,'Resume traffic','Data resumes through AP B','802.11','Once the new link is ready, the laptop sends its next frame through AP B. Both access points bridge to the same VLAN here, so the laptop keeps its IPv4 address.','Current AP: B\nVLAN: 20\nIPv4: 192.168.20.25'),
   ]
 }
@@ -56,7 +59,10 @@ function neighborDiscovery(noDefault:boolean) {
       noDefault?'The host can use its new address on this link. The zero router lifetime means this router does not become its default route.':'The host can use its new address and installs a default route through the router’s link-local address.', 'Address: 2001:db8:1::20/64\nDefault route: '+(noDefault?'none':'::/0 via fe80::1')),
   ]
   if(noDefault)return [...events,event('no-route',0,0,'Try a remote destination','No route to the remote server','IPv6 route lookup','The link-local portion of the network is still reachable. The remote packet cannot leave because this example has no other matching route.','Destination 2001:db8:2::80\nDefault router: none',true)]
-  return [...events,event('forward-v6',0,1,'Try a remote destination','Send IPv6 traffic to the gateway','IPv6','The next hop is the default router. The IPv6 destination still names the remote server. In this example the laptop already learned the router’s link-layer address from its advertisement.','Next hop fe80::1\nDestination 2001:db8:2::80')]
+  return [...events,event('forward-v6',0,1,'Try a remote destination','Send IPv6 traffic to the gateway','IPv6','The next hop is the default router. The IPv6 destination still names the remote server. In this example the laptop already learned the router’s link-layer address from its advertisement.','Next hop fe80::1\nDestination 2001:db8:2::80'),
+    event('deliver-v6',1,3,'Deliver off the local network','Router forwards the packet to the server','IPv6',
+      'The gateway received the packet because it was the next hop. It forwards it onto the separate network holding the remote server. The destination IP has identified that server throughout.',
+      'Server receives traffic for 2001:db8:2::80')]
 }
 
 export const accessTraces:Record<string,Scenario>={
@@ -67,5 +73,5 @@ export const accessTraces:Record<string,Scenario>={
   'vlans-and-loops':{title:'Follow VLAN 20 over a trunk',options:['VLAN 20 allowed','VLAN 20 excluded'],actors:[
     {name:'Guest device',kind:'client'},{name:'Switch 1',kind:'router'},{name:'Switch 2',kind:'router'},{name:'Guest gateway',kind:'router'}],events:vlan},
   'ipv6-neighbor-discovery':{title:'Join a link using IPv6 Neighbor Discovery',options:['Default router advertised','Zero router lifetime'],actors:[
-    {name:'Laptop',address:'fe80::20',kind:'client'},{name:'Router',address:'fe80::1',kind:'router'},{name:'Solicited-node multicast',address:'ff02::1:ff00:20',kind:'server'}],events:neighborDiscovery},
+    {name:'Laptop',address:'fe80::20',kind:'client'},{name:'Router',address:'fe80::1',kind:'router'},{name:'Local multicast group',address:'ff02::1:ff00:20',kind:'server'},{name:'Remote server',address:'2001:db8:2::80',kind:'server'}],events:neighborDiscovery},
 }

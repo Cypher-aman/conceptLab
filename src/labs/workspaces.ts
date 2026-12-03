@@ -5,7 +5,7 @@ export const foundationBenches: Record<string, {kind: string; name: string; acti
   'network-basics': {kind:'networks', name:'Home network', action:'Send a local print job, then send a request through the router. Trace which links each one needs.'},
   'local-ethernet': {kind:'ethernet', name:'Ethernet explorer', action:'Compare the flooded copies with a frame the switch can forward to a known port.'},
   'wireless-access': {kind:'wifi', name:'Airtime bench', action:'Add a second transmitter and inspect who gets each moment on the channel.'},
-  'ip-subnets': {kind:'subnet', name:'Subnet planner', action:'Resize the local address range and see whether the printer needs a gateway.'},
+  'ip-subnets': {kind:'subnet', name:'Subnet planner', action:'Follow a print job over one shared network and then through a router between two networks.'},
   'join-network': {kind:'join', name:'DHCP explorer', action:'Follow Discover, Offer, Request, and Acknowledge to see when the laptop gets an IPv4 lease.'},
   'link-performance': {kind:'delay', name:'Link timing bench', action:'Change file size, link rate and distance independently to see where transfer time goes.'},
 }

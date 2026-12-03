@@ -45,6 +45,7 @@ function Device({kind}:{kind: NonNullable<TraceActor['kind']>}) {
   return <svg aria-hidden="true" viewBox="0 0 80 64" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
     {kind==='client' ? <><rect x="13" y="8" width="54" height="37" rx="3"/><path d="M13 45 4 55h72l-9-10M10 55v4h60v-4M20 15h40v23H20zM32 50h16"/></>
       : kind==='router' ? <><path d="M14 35 40 25l26 10v14L40 59 14 49V35Zm0 0 26 10 26-10M40 45v14M27 38V13m26 25V13"/><circle cx="27" cy="11" r="2"/><circle cx="53" cy="11" r="2"/><path d="m46 51 4-2m4-2 4-2"/></>
+      : kind==='switch' ? <><rect x="9" y="27" width="62" height="22" rx="7"/><path d="M16 35h7m6 0h7m6 0h7m6 0h7M16 42h7m6 0h7m6 0h7m6 0h7"/></>
       : <><rect x="17" y="7" width="46" height="49" rx="5"/><path d="M18 23h44M18 39h44M25 15h4m-4 16h4m-4 16h4m23-32h3m-3 16h3m-3 16h3"/></>}
   </svg>
 }

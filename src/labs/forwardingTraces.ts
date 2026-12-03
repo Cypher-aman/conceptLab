@@ -1,3 +1,4 @@
+import { localPrintLinks, offlinePrintLinks, printActors, printDelivery } from './printDelivery'
 import type { TraceActor, TraceEvent } from './TracePlayer'
 import type { Scenario } from './localTraces'
 import { captureGateway, laptop, publicSocket, server } from './gateway'
@@ -5,30 +6,6 @@ import { forwardPacket, matchingRoutes } from './packetEngine'
 
 const item=(id:string,from:number,to:number,phase:string,label:string,protocol:string,visibility:string,detail:string,fields:string,stopped=false):TraceEvent=>
   ({id,from,to,phase,label,protocol,visibility,detail,fields,stopped})
-
-const arpActors:TraceActor[]=[
-  {name:'Laptop',address:'192.168.1.20',kind:'client'},
-  {name:'LAN broadcast',address:'ff:ff:ff:ff:ff:ff',kind:'router'},
-  {name:'Printer',address:'192.168.1.45',kind:'server'},
-]
-const laptopMac='02:00:00:00:00:20'
-const printerMac='02:00:00:00:00:45'
-function arpTrace(offline:boolean) {
-  const request=item('arp-request',0,1,'Resolve the printer','ARP request','ARP','Broadcast',
-    'The laptop already knows the printer’s IPv4 address. It needs the printer’s hardware address to send an Ethernet frame directly on this LAN.',
-    'Ethernet destination ff:ff:ff:ff:ff:ff\nWho has 192.168.1.45? Tell 192.168.1.20\nSender MAC '+laptopMac)
-  if(offline)return [request,item('arp-timeout',0,0,'Wait for a reply','Neighbor lookup times out','ARP timer','No frame',
-    'The printer is disconnected. After retries, the laptop still has no destination hardware address and cannot send the pending frame directly.',
-    'Neighbor 192.168.1.45 · unresolved',true)]
-  return [request,
-    item('arp-reply',2,0,'Learn the address','ARP reply','ARP','Unicast',
-      'The printer responds with its MAC address. The laptop can cache the mapping and use it for later frames.',
-      '192.168.1.45 is at '+printerMac+'\nEthernet destination '+laptopMac),
-    item('print-frame',0,2,'Send the frame','Print data leaves the laptop','IPv4','Unicast frame',
-      'The laptop sends the first frame toward the printer’s MAC. The IPv4 destination remains the printer’s IP.',
-      'Ethernet destination '+printerMac+'\nIPv4 destination 192.168.1.45'),
-  ]
-}
 
 export const routeDestination='10.12.4.7'
 const destination=routeDestination
@@ -84,6 +61,9 @@ function mtuTrace(fits:boolean) {
   events.push(item('forward-fitting',1,2,'Forward','Packet crosses the smaller link','IPv4','Egress packet',
     'The outgoing packet fits the link. Its destination address is unchanged and its hop budget is one lower.',
     'Destination '+destination+'\nTotal IPv4 length '+(fits?bytes:mtu)+' B\nTTL 2'))
+  events.push(item('fitting-delivery',2,3,'Deliver','The lab server receives the fitting packet','IPv4','Server link',
+    'The Lab router forwards the packet onto the server’s local network. It fits this link too. Only the fitting packet reaches the server.',
+    'Destination '+destination+'\nTotal IPv4 length '+(fits?bytes:mtu)+' B\nTTL 1'))
   return events
 }
 
@@ -111,8 +91,10 @@ function natTrace(expired:boolean) {
 }
 
 export const forwardingTraces:Record<string,Scenario>={
-  'local-delivery-lab':{title:'Find the printer on the local network',options:['Printer replies','Printer disconnected'],actors:arpActors,events:arpTrace},
+  'local-delivery-lab':{title:'Find the printer and send it print data',options:['Printer connected','Printer disconnected'],actors:printActors('192.168.1.45',false),
+    topology:offline=>({actors:printActors('192.168.1.45',false),links:offline?offlinePrintLinks:localPrintLinks}),
+    events:offline=>printDelivery({printerIp:'192.168.1.45',offline})},
   ip:{title:'Send one packet along two possible routes',options:['Direct Lab route installed','Direct Lab route withdrawn'],actors:routingActors,events:routeTrace},
-  'forwarding-and-mtu':{title:'Follow fragmentation-needed feedback',options:['1400-byte packet','1200-byte packet'],actors:routingActors.slice(0,3),events:mtuTrace},
+  'forwarding-and-mtu':{title:'Follow fragmentation-needed feedback',options:['1400-byte packet','1200-byte packet'],actors:[...routingActors.slice(0,3),routingActors[4]],events:mtuTrace},
   'network-boundaries':{title:'Compare both sides of a NAT gateway',options:['Mapping active','Mapping expired before reply'],actors:natActors,events:natTrace},
 }

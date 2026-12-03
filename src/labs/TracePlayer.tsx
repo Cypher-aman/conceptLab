@@ -1,9 +1,10 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type CSSProperties } from 'react'
 import NetworkTopology, { traceLinks, type TraceLink } from './NetworkTopology'
+import TraceTerms from './TraceTerms'
 import './trace-player.css'
 
 export type ProtocolLink = { name:string; href:string; active:boolean }
-export type TraceActor = { name:string; address?:string; kind?:'client'|'server'|'router' }
+export type TraceActor = { name:string; address?:string; kind?:'client'|'server'|'router'|'switch' }
 export type TraceEvent = {
   id?:string; from:number; to:number; label:string; detail:string; fields?:string; stopped?:boolean; phase?:string; protocol?:string; visibility?:string
 }
@@ -126,14 +127,15 @@ export default function TracePlayer({actors,events,title='Trace replay',onSelect
           <p className="trace-explanation">{renderFrame ? 'Select an operation to follow the code and see which byte offsets it uses.' : 'Follow the exchange between '+actors.map(actor=>actor.name).join(', ')+'. Choose a stage or a record to see what happens.'}</p>
           <dl className="protocol-overview"><div><dt>{renderFrame?'Operations':'Messages'}</dt><dd>{events.length}</dd></div>{!renderFrame&&<div><dt>Protocols in this trace</dt><dd>{Array.from(new Set(events.flatMap(event=>event.protocol?[event.protocol]:[]))).join(', ')||'Decision trace'}</dd></div>}</dl>
         </> : last&&summary ? <><p className="trace-endpoints">Trace complete</p><h4 id={detailsId}>{summary.title}</h4><p className="trace-explanation">{summary.detail}</p>
-          {current && <details><summary>Final message · {current.label}</summary><p>{current.detail}</p>{current.fields&&<pre>{current.fields}</pre>}</details>}
+          {current && <details><summary>Final message · {current.label}</summary><p>{current.detail}</p><TraceTerms event={current}/>{current.fields&&<pre>{current.fields}</pre>}</details>}
         </> : <>
           <p className="trace-endpoints">{selectedPhase ? 'Stage '+stage+' of '+phases.length+' · '+selectedPhase : (renderFrame?'Operation ':'Message ')+(position+1)+' of '+events.length}</p>
           <h4 id={detailsId}>{current?.label ?? 'Choose a message'}</h4>
           <p className="trace-direction">{packetName}</p>
           {current && <><p className="trace-explanation">{current.detail}</p>
             {current.visibility && <p className="trace-visibility">{current.protocol} · {current.visibility}</p>}
-            {current.fields && <pre>{current.fields}</pre>}
+            <TraceTerms key={position} event={current}/>
+            {current.fields && <details className="trace-fields" key={'fields-'+position}><summary>Inspect packet and device details</summary><pre>{current.fields}</pre></details>}
           </>}
         </>}
         {evidence&&<div className="trace-extra-evidence">{evidence(position)}</div>}
