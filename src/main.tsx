@@ -35,6 +35,7 @@ import {
 } from './curriculum'
 import Plate from './Plate'
 import { design } from './lessonDesign'
+import GatewayLab from './labs/GatewayLab'
 import CasePlayground from './labs/CasePlayground'
 import OsiPlayground from './labs/OsiPlayground'
 import Foundations from './network/Foundations'
@@ -365,6 +366,7 @@ function Lesson({
       </nav>
       <div hidden={activePanel !== 'play'} id="play" className="instrument-surface">
         {c.slug === 'array-memory' ? <Lab id="array-memory"/> :
+          c.slug === 'network-boundaries' ? <GatewayLab/> :
           photoJourney ? <OsiPlayground/> :
           c.slug === 'troubleshooting' || c.slug === 'http' ? <BrowserLab initialProblem={c.slug === 'http' ? 'cache' : 'server'} /> :
           foundationBenches[c.slug] ? <section className="case-bench"><h2>{bench.name}</h2><Foundations kind={foundationBenches[c.slug].kind}/></section> :

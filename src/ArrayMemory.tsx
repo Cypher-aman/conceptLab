@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { readInteger, writeIntegers } from './arrayBuffer'
 import { motion, useReducedMotion } from 'motion/react'
 
 const base = 100
@@ -20,21 +21,25 @@ export default function ArrayMemory() {
   const [guess, setGuess] = useState('')
   const [feedback, setFeedback] = useState('')
   const [line, setLine] = useState(0)
-  const index = hover ?? selected
+  const [traceStep, setTraceStep] = useState<number | null>(null)
+  const index = traceStep === null ? hover ?? selected : selected
   const start = base + index * size
-  const bytes = (value: number) => {
-    const view = new DataView(new ArrayBuffer(4))
-    view.setInt32(0, value, true)
-    const octets = Array.from({ length: size }, (_, i) =>
-      hex
-        ? view.getUint8(i).toString(16).toUpperCase().padStart(2, '0')
-        : String(view.getUint8(i)),
-    )
-    return order === 'little' ? octets : octets.reverse()
-  }
+  const [reverseRead, setReverseRead] = useState(false)
+  const littleEndian = order === 'little'
+  const readLittleEndian = reverseRead ? !littleEndian : littleEndian
+  const view = useMemo(() => writeIntegers(values,size,littleEndian), [values,size,littleEndian])
+  const offset = index * size
+  const result = readInteger(view,size,offset,readLittleEndian)
+  const bytes = (element: number) => Array.from({ length: size }, (_, i) => {
+    const byte = view.getUint8(element * size + i)
+    return hex ? byte.toString(16).toUpperCase().padStart(2,'0') : String(byte)
+  })
+
 
   return (
     <div className="experiment scene">
+      <h2>Debug an array lookup</h2>
+      <p>A game stores each player’s score in a fixed-width integer. Start with the third score, <code>array[2]</code>. Pick its cell and see which bytes the score reader uses. Try storing <code>258</code> in that cell to see why the read order matters.</p>
       <form
         className="scene-controls"
         onSubmit={(event) => {
@@ -56,6 +61,7 @@ export default function ArrayMemory() {
             )
             return
           }
+          setTraceStep(null)
           setFeedback('')
           setGuess('')
           setSize(draftSize)
@@ -89,7 +95,7 @@ export default function ArrayMemory() {
         </button>
       </form>
       <label className="parameter">
-        Number labels{' '}
+        Display format{' '}
         <select
           value={hex ? 'hex' : 'decimal'}
           onChange={(e) => {
@@ -102,10 +108,10 @@ export default function ArrayMemory() {
         </select>
       </label>
       <label className="parameter">
-        Byte order
+        Write byte order
         <select
           value={order}
-          onChange={(event) => setOrder(event.target.value)}
+          onChange={(event) => { setOrder(event.target.value); setTraceStep(null) }}
         >
           <option value="little">Little-endian</option>
           <option value="big">Big-endian</option>
@@ -127,6 +133,7 @@ export default function ArrayMemory() {
               onClick={() => {
                 setHover(null)
                 setSelected(i)
+                setTraceStep(null)
               }}
             >
               [{i}] = {value}
@@ -165,13 +172,13 @@ export default function ArrayMemory() {
               if (event.pointerType === 'mouse') setHover(i)
             }}
             onPointerLeave={() => setHover(null)}
-            onClick={() => setSelected(i)}
+            onClick={() => { setSelected(i); setTraceStep(null) }}
           >
             <span>
               array[{i}] · {value}
             </span>
             <span className="memory-bytes">
-              {bytes(value).map((byte, offset) => (
+              {bytes(i).map((byte, offset) => (
                 <motion.span
                   key={write + ':' + offset}
                   initial={
@@ -195,12 +202,32 @@ export default function ArrayMemory() {
         {[
           ['const offset = index * bytesPerElement;', index + ' × ' + size + ' = ' + index * size + ' bytes from the start.'],
           ['const address = base + offset;', address(base) + ' + ' + (index * size) + ' = ' + address(start) + ', the first byte of this element.'],
-          ['const value = view.getInt' + (size * 8) + '(offset' + (size === 1 ? '' : ', ' + String(order === 'little')) + ');',
-           'The DataView begins at the array. Reading ' + size + (size === 1 ? ' byte' : ' bytes') + ' at this offset gives ' + values[index] + '.'],
+          ['const value = view.getInt' + (size * 8) + '(offset' + (size === 1 ? '' : ', ' + String(readLittleEndian)) + ');',
+           'The DataView begins at the array. Reading ' + size + (size === 1 ? ' byte' : ' bytes') + ' at this offset gives ' + result + '.'],
         ].map(([code, explanation], i) => <div key={i}>
           <button aria-pressed={line === i} onClick={() => setLine(i)}><span>{i + 1}</span><code>{code}</code></button>
           {line === i && <p role="status">{explanation}</p>}
         </div>)}
+      </section>
+      <section className="memory-trace">
+        <h3>Step through the score reader</h3>
+        <p>The buffer holds {view.byteLength} actual bytes. Its address labels start at 100 for teaching. The reader uses byte offsets from the beginning of the buffer.</p>
+        <label><input type="checkbox" checked={reverseRead} onChange={e=>{setReverseRead(e.target.checked);setTraceStep(null)}}/> Read in the opposite byte order</label>
+        <div className="trace-controls">
+          <button className="primary" onClick={()=>{
+            const next = traceStep === null || traceStep === 3 ? 0 : traceStep + 1
+            setTraceStep(next)
+            setLine(next === 0 ? 0 : next-1)
+          }}>
+            {traceStep===null || traceStep===3 ? 'Start score lookup' : ['Call readScore','Read the bytes','Return to the caller'][traceStep]}
+          </button>
+        </div>
+        {traceStep!==null && <div role="status">
+          <p><b>Illustrated call stack, newest frame first</b></p>
+          {traceStep===2 && <p><code>{'view.getInt'+size*8+'('+offset+(size===1?'':', '+readLittleEndian)+')'}</code> · decoded value {result}</p>}
+          {traceStep>0 && traceStep<3 && <p><code>readScore({index})</code> · byte offset {offset}</p>}
+          <p><code>showScore({index})</code> · {traceStep===3 ? 'received '+result : 'waiting for the score'}</p>
+        </div>}
       </section>
       <form
         className="address-test"

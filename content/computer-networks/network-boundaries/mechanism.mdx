@@ -1,7 +1,28 @@
-Port translation maps an internal address and port to a public tuple so replies can be directed to the original flow. Unsolicited inbound flows usually require a matching mapping or forwarding configuration plus permission.
+### Start with the laptop's view
 
-A stateful firewall tracks flows and separately decides which traffic is allowed. ACLs can filter packets using fixed rules.
+The laptop tries to establish a TCP connection to a shop at `203.0.113.80:443`. TCP starts with a **SYN**, which asks the server to open a connection. The server answers with **SYN-ACK**. When the laptop sees that reply, it sends **ACK** to complete the handshake. An HTTPS request would happen later. The lab stops at the TCP handshake so you can tell whether the browser even got that far.
 
-Segmentation limits reachability. A VPN uses a tunnel, often encrypted.
+The laptop has address `192.168.1.20` and uses temporary port `51514`. The address identifies where to deliver packets. The port helps the laptop tell this connection apart from the other connections its apps have opened. Together we write them as `192.168.1.20:51514`.
 
-An application proxy can make decisions based on application data rather than only network headers.
+### Follow the same SYN across two interfaces
+
+| Capture point | Source | Destination |
+| --- | --- | --- |
+| Laptop side of gateway, LAN | `192.168.1.20:51514` | `203.0.113.80:443` |
+| Internet side of gateway, WAN | `198.51.100.10:40001` | `203.0.113.80:443` |
+
+The gateway replaces the private source address and port with a public address and a port it allocates. This is network address and port translation, commonly called NAT on a home router. The server sees the public source. It sends the SYN-ACK back to `198.51.100.10:40001`.
+
+The gateway remembers the original laptop address and port. When the SYN-ACK arrives on the WAN side, it looks up the mapping and rewrites the destination back to `192.168.1.20:51514`.
+
+### Translation and permission answer different questions
+
+The NAT table answers **where should this packet go?** The firewall answers **does the policy allow this packet through?** A stateful firewall can recognize replies associated with a connection that the laptop started. The gateway in this lab can allow tracked replies while continuing to deny unsolicited inbound traffic.
+
+If the WAN capture shows SYN-ACK and the LAN capture does not, the server replied and the reply reached the gateway. That narrows the problem to what happened at the boundary. A missing mapping and a firewall drop can both produce this capture pattern. Open the NAT table and the firewall log to distinguish them.
+
+### Where a tunnel fits
+
+A tunnel carries an inner packet inside an outer packet. A VPN between two offices might carry traffic from `10.1.0.8` to an office file server at `10.2.0.9`. Routers between the offices forward the outer packet using the VPN gateways' addresses. The receiving VPN gateway opens it and forwards the inner packet toward the file server. The tunnel changes how the packet crosses the internet. Forwarding policy still controls what can pass through a boundary.
+
+[Traditional NAT and port translation, RFC 3022](https://www.rfc-editor.org/rfc/rfc3022)

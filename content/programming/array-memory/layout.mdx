@@ -2,7 +2,14 @@ import { ByteSwitches } from '../../../src/stories/CloseUps'
 
 A fixed-width, contiguous array stores each element immediately after the previous one. The address of index `i` is `base + i × element size`.
 
-This simulation uses signed integers, little-endian byte order and illustrative addresses. Real programs usually work with virtual addresses. Arrays in higher-level languages can use different representations.
+The playground uses a JavaScript `ArrayBuffer` with real bytes and a `DataView` to read or write them. The first cell's label, 100, is an illustrative address. JavaScript accesses the buffer by byte offset, so offset 0 means the first byte. With two bytes per score, index 2 starts at offset 4. The diagram adds 100 to that offset and labels the two cells 104 and 105.
+
+### Investigate a score that changes when read
+
+1. Set the scores to `2, 5, 258, 4`, select **2 bytes**, and write to memory in little-endian order. Select `array[2]` and switch the display to hexadecimal.
+2. At offsets 4 and 5 you get `02 01`. The low byte stores 2. The high byte stores 1 group of 256. Together they represent 258.
+3. Enable **Read in the opposite byte order**. The stored bytes stay the same. The reader now treats 2 as the high byte and 1 as the low byte, so the value becomes 513.
+4. Start the score lookup. In the illustrated stack, `showScore` calls `readScore`, which calls the buffer reader. The calls return and disappear from the stack. The buffer and its bytes remain available because the playground still holds a reference to it.
 
 ### Why multiplication works
 

@@ -115,3 +115,7 @@ button:disabled {cursor:default;opacity:.55}
 .home-instruments {align-self:stretch;display:grid;align-content:center;gap:10px;padding:clamp(18px,4vw,45px);background:var(--instrument);color:var(--instrument-text)}
 .home-instruments a {display:flex;justify-content:space-between;background:#264962;border:1px solid #64839a;border-radius:7px;padding:10px 14px}
 .home-instruments a:hover {color:#ffcd8b}
+.memory-trace {margin:16px 0;padding:14px;background:var(--tint);border:1px solid var(--line);border-radius:8px}
+.memory-trace h3 {margin-bottom:6px}
+.memory-trace label {display:block;margin-top:8px}
+.memory-trace [role=status] {margin-top:12px;padding:9px 12px;background:var(--sheet);border-left:3px solid var(--accent)}

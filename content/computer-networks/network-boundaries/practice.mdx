@@ -1,13 +1,9 @@
-### Open an outbound flow
+### Compare two timeouts
 
-The firewall permits and tracks the flow. NAT changes the source tuple and remembers how to translate a reply.
+1. Open the playground, select **Drop return traffic**, and connect. Read the WAN SYN-ACK, the NAT table and the firewall log. Write down the last interface to see the reply and the first decision that prevents delivery.
+2. Switch to **Mapping expires before reply** and connect again. Find the same WAN SYN-ACK. This time the reverse lookup fails before the forwarding rule for the laptop can apply. The same symptom has a different cause.
+3. Select **Allow tracked replies** and connect. In the LAN capture, find the SYN-ACK addressed to the laptop and the ACK it sends back. Use **View attempt** to compare with the earlier capture.
 
-### Compare a reply and an unsolicited inbound attempt
+### Apply the same method elsewhere
 
-A valid mapping and a permit decision serve different purposes. Either can determine whether an inbound packet reaches the app.
-
-### Predict the outcome
-
-Does an address translation entry guarantee an inbound firewall permit?
-
-**Answer** No. Translation and packet filtering are separate decisions.
+If the WAN capture contains the outgoing SYN but no SYN-ACK, you have evidence that the request left this gateway. Check the path beyond the gateway and whether the server is listening. If the LAN capture contains the SYN-ACK and no ACK follows, look downstream at the listener's local firewall and connection state on the laptop. Packet captures narrow where to look. A log or another capture gives you evidence for the specific cause.
