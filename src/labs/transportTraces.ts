@@ -123,6 +123,9 @@ function convergence(failure:boolean) {
     message('forward-new',0,best.actor,'Forward after convergence','R1 sends through '+best.router,'IPv4',
       'The packet follows the new forwarding entry. The routing update and the forwarded packet are separate events.',
       'Destination prefix '+destination+'\nNext hop '+best.router+' · Cost '+best.cost),
+    message('deliver-after-convergence',best.actor,3,'Reach R4','The packet reaches R4','IPv4',
+      'The chosen intermediate router still has a link to R4. The trace ends when R4 receives the packet for its attached network.',
+      'Path R1 → '+best.router+' → R4\nDestination prefix '+destination),
   ]
 }
 

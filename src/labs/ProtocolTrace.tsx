@@ -3,7 +3,9 @@ import { MemoryFrame, memoryFrames } from './MemoryTrace'
 import { appliedTraces } from './appliedTraces'
 import { tcpDataTrace, transportTraces } from './transportTraces'
 import { accessTraces } from './accessTraces'
-import { forwardingTraces } from './forwardingTraces'
+import { forwardingTraces, ipv4Links } from './forwardingTraces'
+import Ipv4RouteTable from './Ipv4RouteTable'
+import { traceLinks, type TraceLink } from './NetworkTopology'
 import { localTraces } from './localTraces'
 import type { TraceStart } from './explorerRoutes'
 import TracePlayer, { type ProtocolLink, type TraceActor, type TraceEvent } from './TracePlayer'
@@ -55,6 +57,18 @@ const scenarios:Record<string,{
     ...handshake(1).map(entry=>({...entry,phase:'Open the connection'})),...tcpDataTrace(false),
   ]},
 }
+const networkLayouts:Record<string,ReadonlyArray<TraceLink>> = {
+  ip:ipv4Links,
+  'network-basics':[[0,2],[1,2],[2,3]],
+  'local-delivery-lab':[[0,1],[1,2]],
+  'route-learning':[[0,1],[0,2],[1,3],[2,3]],
+}
+const topologyActors:Record<string,TraceActor[]> = {
+  'local-delivery-lab':forwardingTraces['local-delivery-lab'].actors.map((actor,i)=>i===1?{...actor,name:'Shared LAN',address:undefined}:actor),
+}
+const topologyByScenario=Object.fromEntries(Object.entries(scenarios).map(([slug,model])=>
+  [slug,networkLayouts[slug]??traceLinks([...model.events(false),...model.events(true)])]))
+
 export const hasProtocolTrace = (slug:string) => Object.hasOwn(scenarios,slug)
 
 export default function ProtocolTrace({slug,protocols,start,basePath}:{slug:string;protocols?:ProtocolLink[];start?:TraceStart;basePath?:string}) {
@@ -67,8 +81,10 @@ export default function ProtocolTrace({slug,protocols,start,basePath}:{slug:stri
     : scenario.events(selection==='alternate')
   return <section className="protocol-trace">
     <TracePlayer scenario={selection} initialMessage={start?.message} basePath={basePath} protocols={protocols} actors={scenario.actors} events={events} title={scenario.title}
+      networkLinks={topologyByScenario[slug]} networkActors={topologyActors[slug]}
+      evidence={slug==='ip'?position=><Ipv4RouteTable withdrawn={selection==='alternate'} checked={position>=1}/>:undefined}
       renderFrame={memory ? position=><MemoryFrame frames={memory} position={position}/> : undefined}
-      setup={<label>Scenario <select value={selection} onChange={e=>setSelection(e.target.value)}>
+      setup={<label>{slug==='ip'?'Entry router setup':'Scenario'} <select value={selection} onChange={e=>setSelection(e.target.value)}>
         {scenario.options.map((label,i)=><option key={label} value={i?'alternate':'standard'}>{label}</option>)}
         {extraLoss&&<option value="segment-loss">Middle data segment gets lost</option>}
       </select></label>}/>

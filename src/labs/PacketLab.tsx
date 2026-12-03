@@ -2,10 +2,10 @@ import { useState, type ReactNode } from 'react'
 import { emptyLink, forwardPacket, receiveDatagram, routes, tcpNextAck, tcpReceive, tickLink } from './packetEngine'
 import './browser-lab.css'
 
-export const usesPacketLab = (slug:string) => ['link-performance','queues-and-jitter','ip','forwarding-and-mtu','tcp','udp'].includes(slug)
+export const usesPacketLab = (slug:string) => ['link-performance','queues-and-jitter','forwarding-and-mtu','tcp','udp'].includes(slug)
 
 export default function PacketLab({ slug }: { slug:string }) {
-  const [mode,setMode]=useState(slug==='tcp'?'tcp':slug==='udp'?'udp':['ip','forwarding-and-mtu'].includes(slug)?'route':'queue')
+  const [mode,setMode]=useState(slug==='tcp'?'tcp':slug==='udp'?'udp':slug==='forwarding-and-mtu'?'route':'queue')
   return <section className="browser-lab packet-lab" aria-label="Virtual packet network">
     <header className="browser-lab-heading"><div><h2>Packet workbench</h2><p>Run and inspect packets in an isolated virtual network.</p></div>
       <label>Experiment <select value={mode} onChange={e=>setMode(e.target.value)}>

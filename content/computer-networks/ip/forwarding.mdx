@@ -4,9 +4,18 @@ Forwarding decrements the IPv4 TTL or IPv6 Hop Limit. A router discards a packet
 
 **Check your understanding.** What happens when a router drops a packet carrying TCP data? IP leaves recovery to the endpoints. See [TCP reliable delivery](#/lesson/computer-networks/tcp/reliability).
 
-### Reconstruct the failure
+### Follow two paths to 10.12.4.7
 
-Set the initial TTL to 1 and process the packet at the router. The payload still contains H, and the destination address is valid. The router discards the packet when its lifetime expires. Changing the port cannot fix this failure. With TTL 4, inspect the new frame and check which addressing fields survived.
+The **entry router** is the first router after the sender. It decides which branch to take. The **Lab router** and the **Office router** are separate next hops. Both have a working connection to the Lab server’s subnet in this example.
+
+| Routing table at the entry router | Where the packet goes |
+| --- | --- |
+| Lab route `10.12.4.0/24` and Office route `10.12.0.0/16` are both present | Entry router → Lab router → Lab server |
+| Lab route is withdrawn, Office route remains | Entry router → Office router → the same Lab server |
+
+The /24 names a smaller address range within the /16, so it takes precedence while installed. On withdrawal, the first router sends the packet straight to the Office router. The Lab router sees no copy. Follow both branches in the lab and check that the destination still reads 10.12.4.7 at delivery.
+
+The lab uses a packet with TTL 3 so both paths have room for two router hops. If it arrived at a router with TTL 1, it would be dropped there even if a route matched. This is a separate check from choosing the next hop.
 
 ### Where to look in a real application
 

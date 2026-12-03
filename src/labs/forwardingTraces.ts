@@ -30,27 +30,35 @@ function arpTrace(offline:boolean) {
   ]
 }
 
-const destination='10.12.4.7'
+export const routeDestination='10.12.4.7'
+const destination=routeDestination
 const routingActors:TraceActor[]=[
   {name:'Sender',address:'192.0.2.10',kind:'client'},
-  {name:'Ingress router',kind:'router'},
+  {name:'Entry router',kind:'router'},
   {name:'Lab router',kind:'router'},
   {name:'Office router',kind:'router'},
+  {name:'Lab server',address:destination,kind:'server'},
 ]
-function routeTrace(withdrawn:boolean) {
+export const ipv4Links = [[0,1],[1,2],[1,3],[2,4],[3,4]] as const
+
+export function routeTrace(withdrawn:boolean) {
   const matches=matchingRoutes(destination,!withdrawn)
   const [winner]=matches
   const next=winner.mask===24?2:3
   return [
-    item('route-ingress',0,1,'Receive','IPv4 packet arrives','IPv4','Ingress packet',
-      'The router reads the destination address. A packet intended for a remote network needs a forwarding decision.',
-      'Destination '+destination+'\nTTL 3 · Size 1200 B'),
-    item('longest-prefix',1,1,'Look up the destination','Longest prefix match','Route lookup','Router decision',
-      'Several prefixes cover this destination. The router uses the most specific available match. Removing the lab’s /24 makes the broader office route win.',
+    item('route-ingress',0,1,'Send','Sender sends to the entry router','IPv4','First link',
+      'The sender and server are on different networks. The sender hands the packet to its entry router. The entry router has not chosen a path yet.',
+      'Final destination '+destination+'\nTTL 3 · Size 1200 B'),
+    item('longest-prefix',1,1,'Choose a route','Entry router chooses '+winner.next,'Route lookup','Local decision',
+      withdrawn?'The lab-specific route is absent. The broader office route still covers this server address, so the entry router chooses the Office router from the start.':
+        'Both the broader office route and the lab-specific route cover this address. The /24 describes a smaller range than the /16, so the entry router chooses the Lab router.',
       'Destination '+destination+'\n'+matches.map((route,i)=>route.network+'/'+route.mask+' → '+route.next+(i===0?' · selected':'')).join('\n')),
-    item('forward-route',1,next,'Forward','Forward to '+winner.next,'IPv4','Egress packet',
-      'The chosen next hop changes where this frame is sent. The final IP destination is preserved and the router decrements TTL.',
+    item('forward-route',1,next,'Forward','Packet reaches the '+winner.next,'IPv4','Second link',
+      'The entry router sends directly to the '+winner.next+'. The other branch gets no copy. The packet still names the Lab server.',
       'Next hop '+winner.next+'\nDestination '+destination+'\n'+forwardPacket(destination,3,1200,!withdrawn).result),
+    item('route-delivery',next,4,'Deliver','Lab server receives the packet','IPv4','Server link',
+      'Both branch routers have a working connection to the Lab server’s subnet in this example. The '+winner.next+' sends the last frame to the server. This run ends with packet delivery.',
+      'Observed at Lab server '+destination+'\nTTL 1 · Size 1200 B'),
   ]
 }
 function mtuTrace(fits:boolean) {
@@ -104,7 +112,7 @@ function natTrace(expired:boolean) {
 
 export const forwardingTraces:Record<string,Scenario>={
   'local-delivery-lab':{title:'Find the printer on the local network',options:['Printer replies','Printer disconnected'],actors:arpActors,events:arpTrace},
-  ip:{title:'Choose the most specific IPv4 route',options:['Lab /24 available','Lab /24 removed'],actors:routingActors,events:routeTrace},
+  ip:{title:'Send one packet along two possible routes',options:['Direct Lab route installed','Direct Lab route withdrawn'],actors:routingActors,events:routeTrace},
   'forwarding-and-mtu':{title:'Follow fragmentation-needed feedback',options:['1400-byte packet','1200-byte packet'],actors:routingActors.slice(0,3),events:mtuTrace},
   'network-boundaries':{title:'Compare both sides of a NAT gateway',options:['Mapping active','Mapping expired before reply'],actors:natActors,events:natTrace},
 }

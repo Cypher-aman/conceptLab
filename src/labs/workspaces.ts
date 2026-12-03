@@ -12,6 +12,7 @@ export const foundationBenches: Record<string, {kind: string; name: string; acti
 
 export function instrument(slug: string) {
   if (Object.hasOwn(foundationBenches,slug)) return foundationBenches[slug]
+  if (slug === 'ip') return {name:'IPv4 forwarding lab',action:'Send to one server along two possible paths. Read the entry router’s table and follow the chosen branch all the way to delivery.'}
   if (slug === 'cloud-networking') return {name:'Load balancer lab',action:'Route the same 18 requests across three private servers. Compare policies, queue wait, and slow or draining targets.'}
   if (slug === 'tcp-close') return {name:'TCP window lab',action:'Change receiver buffer usage and congestion limits. Calculate when TCP can send again.'}
   if (slug === 'forwarding-and-mtu') return {name:'Path MTU lab',action:'Compare small and oversized packets through a tunnel, and see how feedback changes the retry.'}
@@ -26,7 +27,6 @@ export function instrument(slug: string) {
     const action: Record<string,string> = {
       tcp: 'Deliver bytes out of order and inspect what the app can read.',
       udp: 'Send to two ports and see which application receives each datagram.',
-      ip: 'Change a destination and follow the router’s next-hop decision.',
       'queues-and-jitter': 'Change the arrival rate and watch the queue grow or drain.',
       'link-performance': 'Change the link rate and watch how many packets leave on each tick.',
     }

@@ -32,7 +32,6 @@ export default function AdvancedNetworkCase({model}:{model:NetworkCase}) {
   const [place,before,after,why]=steps[index]
   const other=otherSteps[index]
   return <section className="advanced-network" aria-label={model.title}>
-    <header><h3>{model.title}</h3><p>{model.setup}</p></header>
     <div className="advanced-controls">
       <label>Run condition<select value={variant} onChange={event=>setVariant(event.target.value==='1'?1:0)}>
         {model.runs.map(([name],i)=><option value={i} key={name}>{name}</option>)}
@@ -48,7 +47,7 @@ export default function AdvancedNetworkCase({model}:{model:NetworkCase}) {
         <div><h4>Before</h4><p>{before}</p></div>
         <div><h4>After</h4><p>{after}</p></div>
       </div>
-      {compare&&<div className="advanced-heading"><h4>{otherCondition} · {other[0]}</h4><p>{other[1]} {other[2]} {other[3]}</p></div>}
+      {compare&&<div className="advanced-heading"><h4>{otherCondition} · {other[0]}</h4><p><b>Before</b> {other[1]}</p><p><b>After</b> {other[2]}</p><p>{other[3]}</p></div>}
     </div>
     <div className="advanced-controls">
       <button disabled={index===0} onClick={()=>setIndex(index-1)}>Previous checkpoint</button>

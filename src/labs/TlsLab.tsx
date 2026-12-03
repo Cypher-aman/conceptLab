@@ -19,7 +19,7 @@ export default function TlsLab({protocols,start,basePath}:{protocols?:ProtocolLi
         <option value="issuer">Unknown issuer</option>
         <option value="expired">Expired certificate</option>
       </select></label>}
-      transit={{name:'Network path',detail:'Carries the TCP connection'}}
+      networkActors={[...actors,{name:'Network path',kind:'router'}]} networkLinks={[[0,2],[2,1]]}
       summary={{title:trace.outcome,detail:trace.summary}}/>
     <p className="protocol-trace-note">Simulated exchange. Encrypted rows show the endpoint’s decoded message. TLS records and TCP segments can have different boundaries.</p>
   </section>

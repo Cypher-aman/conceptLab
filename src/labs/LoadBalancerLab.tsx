@@ -1,8 +1,13 @@
 import { useMemo, useState } from 'react'
 import { latencySummary, runLoadBalancer, type Incident, type Policy, type Target } from './loadBalancer'
+import NetworkTopology from './NetworkTopology'
+import type { TraceActor } from './TracePlayer'
 import './advanced-network.css'
 
 const targets:Target[]=['A','B','C']
+const actors:TraceActor[]=[{name:'Browser',kind:'client'},{name:'Load balancer',kind:'router'},
+  ...targets.map(name=>({name:'Server '+name,kind:'server' as const}))]
+const links=[[0,1],[1,2],[1,3],[1,4]] as const
 const policyNames:Record<Policy,string>={'round-robin':'Round robin','least-outstanding':'Least outstanding requests'}
 const incidents:Record<Incident,string>={none:'Healthy pool',slow:'A slows down but stays healthy',unhealthy:'A fails health checks',drain:'Drain A for a deployment','all-down':'All targets fail health checks'}
 
@@ -34,11 +39,8 @@ export default function LoadBalancerLab() {
       <h4>GET {step.route} {step.target?'→ Server '+step.target:'→ HTTP 503'}</h4>
       <p>{step.reason}</p>
     </div>
-    <div className="balancer-path" aria-label="Public request path">
-      <span><strong>Storefront traffic</strong><small>HTTPS requests from clients</small></span>
-      <span aria-hidden="true">→</span>
-      <span><strong>Public listener</strong><small>Rule selects the private Java pool</small></span>
-    </div>
+    <NetworkTopology actors={actors} links={links} label="Load balancer topology" stepKey={step.id+'-'+step.target}
+      current={{from:0,to:step.target?2+targets.indexOf(step.target):1,label:'Request '+step.id+' · '+step.route,stopped:!step.target}}/>
     <div className="balancer-targets">{targets.map(target=>{
       const queue=scenario.slice(0,position).filter(r=>r.target===target&&r.finish>step.arrival)
       const eligible=step.eligible.includes(target)

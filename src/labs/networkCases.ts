@@ -277,22 +277,22 @@ export const networkCases:Record<string,NetworkCase> = {
     ],
   },
   ip:{
-    title:'A more specific route diverts only part of the traffic',
-    setup:'A router has default via ISP, 198.51.100.0/24 via R2, and 198.51.100.128/25 via R3. Send to .140. Compare normal tables with a withdrawal of /25. Assume valid resolved next hops and sufficient TTL.',
-    mechanism:'The data plane selects the longest matching prefix. Metrics and policy help decide which routes are installed for a prefix. Once installed, a more specific matching route takes precedence over a shorter one. The outgoing frame targets the chosen next hop.',
-    tradeoff:'Summaries keep tables compact and can provide fallback. Fallback can also send traffic on a valid but undesired path. During a failure, compare the route installed for the exact destination with its next hop and egress.',
-    explain:'Say why /25 wins even if /24 has a lower metric, then explain how route withdrawal changes only some destinations and why the packet still names .140.',
+    title:'Two paths to the same lab server',
+    setup:'A sender on another network sends one IPv4 packet to the Lab server at 10.12.4.7. Its entry router can take either the Lab router or the Office router. Both branch routers can deliver to the server subnet. Only the entry router’s route table changes between runs.',
+    mechanism:'The entry router matches the same destination against every installed prefix. The /24 lab route covers 10.12.4.0 through 10.12.4.255. The /16 office route covers 10.12.0.0 through 10.12.255.255. Both match 10.12.4.7, but the installed match with the longest prefix wins.',
+    tradeoff:'Removing a route entry changes the next hop immediately in this model. The Office router is a separate path from the entry router. In production, a fallback route is useful only if the rest of its path actually reaches the destination.',
+    explain:'Start at the entry router. Name both matching prefixes, explain why /24 wins when present, and show where the packet travels when /24 is withdrawn. The final IP address stays 10.12.4.7 in both runs.',
     sources:[rfc(1812,'IPv4 router requirements'),rfc(4632,'CIDR')],
     runs:[
-      ['Both prefixes installed','Traffic for .140 goes to R3.',[
-        ['Route match','Default, /24 and /25 all match .140.','/25 wins.','It specifies more leading destination bits.'],
-        ['Next-hop resolution','Installed /25 uses R3.','The outgoing frame targets R3’s local MAC.','The ultimate IP destination remains .140.'],
-        ['Compare .80','The /25 starts at .128.','.80 uses /24 via R2.','Only the upper half of the /24 takes the more specific route.'],
+      ['Direct Lab route installed','The packet reaches the Lab server via the Lab router.',[
+        ['Sender','Server address 10.12.4.7.','The packet arrives at the entry router.','A remote destination needs the sender’s first-hop router.'],
+        ['Entry router','Both /24 and /16 cover the server’s address.','The /24 selects the Lab router.','It is the narrowest installed match.'],
+        ['Delivery','Lab router receives the packet.','Lab server receives it with TTL 1.','The Office route is unused in this run.'],
       ]],
-      ['The /25 is withdrawn','The /24 remains and now covers .140 as well.',[
-        ['Route match','/25 is absent.','/24 is the longest surviving match.','The control plane changed the set of routes available to forwarding.'],
-        ['Next-hop resolution','The /24 uses R2.','The outgoing frame targets R2.','Transit routers still process the same final destination.'],
-        ['Compare .80','Its best route had already been /24.','.80 still uses R2.','A withdrawal need not change traffic for every address in a summary.'],
+      ['Direct Lab route withdrawn','The packet reaches the same Lab server via the Office router.',[
+        ['Sender','Server address 10.12.4.7.','The same packet arrives at the entry router.','Withdrawing the route changed only the entry router’s table.'],
+        ['Entry router','The /24 is missing. The /16 covers the server’s address.','The /16 selects the Office router.','This packet never visits the Lab router.'],
+        ['Delivery','Office router receives the packet directly from the entry router.','The same Lab server receives it with TTL 1.','Both paths reach the destination in this topology.'],
       ]],
     ],
   },

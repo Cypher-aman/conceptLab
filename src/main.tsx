@@ -46,6 +46,8 @@ import ProtocolTrace, { hasProtocolTrace } from './labs/ProtocolTrace'
 import OsiPlayground from './labs/OsiPlayground'
 import AdvancedNetworkCase, { NetworkDebrief, NetworkTextbook } from './labs/AdvancedNetworkCase'
 import { networkCases } from './labs/networkCases'
+import LabSession, { LabIntro, type LabMode } from './labs/LabSession'
+import { experimentBriefs, traceBriefs, workbenchBriefs } from './labs/labBriefs'
 import Foundations from './network/Foundations'
 import { ResolverClock } from './network/CourseExperiments'
 import { foundationBenches, instrument } from './labs/workspaces'
@@ -156,7 +158,6 @@ function SearchBox() {
   )
 }
 function LessonRow({c,complete=false}:{c:Concept;complete?:boolean}) {
-  const explorer=explorerTopics.find(item=>item.slug===c.slug)
   return <article className="lesson-card">
     <a href={lessonLink(c)} className="lesson-card-reading">
       <LessonCover slug={c.slug}/>
@@ -164,7 +165,7 @@ function LessonRow({c,complete=false}:{c:Concept;complete?:boolean}) {
         <h3>{c.title}</h3><p>{question(c) === c.title ? c.summary : question(c)}</p><span>Read lesson →</span></div>
     </a>
     <div className="lesson-card-lab">
-      <a href={labLink(c,explorer?{message:explorer.step,scenario:'scenario' in explorer ? explorer.scenario : undefined}:undefined)}>{explorer?.label ?? 'Open '+instrument(c.slug).name.toLowerCase()} ↗</a>
+      <a href={labLink(c)}>{'Open '+instrument(c.slug).name.toLowerCase()} ↗</a>
     </div>
   </article>
 }
@@ -377,7 +378,6 @@ function Lesson({
             <div className="reader-moment">
               <span>Try it</span><h2>Use the {bench.name.toLowerCase()}</h2>
               <a className="open-workspace" href={labLink(c)}>Open full lab ↗</a>
-              {exercise && <details><summary>Follow the worked example</summary><p>{exercise[1]}</p></details>}
             </div>
             <div className="instrument-surface">
               <LessonInstrument lesson={c}/>
@@ -387,10 +387,9 @@ function Lesson({
           {remaining.map(chapter)}
           {advanced && <NetworkDebrief model={advanced}/>}
           {exercise && <section className="reader-review"><h2>Try a second case</h2><p>{followUps[c.slug]}</p></section>}
-          {c.slug === 'link-performance' && <details className="bench-help"><summary>Experiment with packet queues</summary><PacketLab slug={c.slug}/></details>}
           {lessonLabs && <details className="bench-help"><summary>Practice diagnosing a fault</summary><LessonLab cases={lessonLabs}/></details>}
           {c.visualizations.length > 0 && <details className="bench-help" id="technical" key={anchor === 'technical' ? 'open' : 'closed'} open={anchor === 'technical'}>
-            <summary>Technical experiment</summary>{c.visualizations.map(id => <Lab id={id} key={id}/>)}
+            <summary>Technical experiment</summary>{c.visualizations.map(id => <div key={id}><LabIntro brief={workbenchBriefs[c.slug]??traceBriefs[c.slug]}/><Lab id={id}/></div>)}
           </details>}
           <LessonConnections id={c.id}/>
           <div id="recall"><Recall c={c}/></div>
@@ -466,40 +465,39 @@ function Index({subject}:{subject?:string}) {
 }
 function LessonInstrument({lesson:c,protocols,start}:{lesson:Concept;protocols?:ProtocolLink[];start?:TraceStart}) {
   const basePath=start ? labLink(c) : undefined
-  if (c.slug === 'merge-sort') return <Suspense fallback={<p role="status">Loading Merge Sort lab…</p>}><MergeSortLab/></Suspense>
-  const advanced=networkCases[c.slug]
-  const practice=advanced && <div id="advanced-case">
-    <Suspense fallback={<p data-loading-section role="status">Loading lab…</p>}>
-      {c.slug==='cloud-networking' && <LoadBalancerLab/>}
-      {c.slug==='tcp-close' && <TcpWindowLab/>}
-      {c.slug==='forwarding-and-mtu' && <PathMtuLab/>}
-      {c.slug==='dns' && <DnsRolloutLab/>}
-      {c.slug==='http' && <HttpStreamsLab/>}
-    </Suspense>
-    <AdvancedNetworkCase key={c.slug} model={advanced}/>
-  </div>
-  const trace=c.slug==='tls' ? <TlsLab protocols={protocols} start={start} basePath={basePath}/> :
-    hasProtocolTrace(c.slug) && <ProtocolTrace slug={c.slug} protocols={protocols} start={start} basePath={basePath}/>
-  const bench=instrument(c.slug)
-  return <>
-    {start?.message && trace}
-    {practice}
-    {!start?.message && trace}
-    {c.slug === 'tls' ? null : c.slug === 'array-memory' ? <Lab id="array-memory"/> :
-                c.slug === 'network-boundaries' ? <GatewayLab/> :
-                c.slug === 'network-layers' ? <OsiPlayground/> :
-                c.slug === 'troubleshooting' || c.slug === 'http' ? <BrowserLab initialProblem={c.slug === 'http' ? 'cache' : 'server'} /> :
-                foundationBenches[c.slug] ? <section className="case-bench"><h2>{bench.name}</h2><Foundations kind={foundationBenches[c.slug].kind}/></section> :
-                c.slug === 'dns' ? <section className="case-bench"><h2>When does a new address reach everyone?</h2><p>A service moves at 30 seconds. One resolver remembers the old answer for 60 seconds. The other makes a fresh lookup each time.</p><ResolverClock/></section> :
-                usesPacketLab(c.slug) ? <PacketLab slug={c.slug}/> :
-                diagnosticModels[c.slug] ? <DiagnosticBench model={diagnosticModels[c.slug]}/> :
-                c.visualizations.length ? c.visualizations.map(id => <Lab key={id} id={id}/>) :
-                <p>{c.summary}</p>}
-  </>
+  const slug=c.slug
+  const modes:LabMode[]=[]
+  const advanced=networkCases[slug]
+  const bench=instrument(slug)
+  const trace=slug==='tls' ? <TlsLab protocols={protocols} start={start} basePath={basePath}/> :
+    hasProtocolTrace(slug) && <ProtocolTrace slug={slug} protocols={protocols} start={start} basePath={basePath}/>
+  if(trace) modes.push({id:'trace',title:slug==='array-memory'?'Code walkthrough':'Packet walkthrough',brief:traceBriefs[slug],panel:trace})
+  const specialized = slug==='cloud-networking' ? <LoadBalancerLab/> :
+    slug==='tcp-close' ? <TcpWindowLab/> : slug==='forwarding-and-mtu' ? <PathMtuLab/> :
+    slug==='dns' ? <DnsRolloutLab/> : slug==='http' ? <HttpStreamsLab/> : slug==='merge-sort' ? <MergeSortLab/> : null
+  if(specialized) modes.push({id:'experiment',title:'Change the inputs',brief:experimentBriefs[slug],
+    panel:<Suspense fallback={<p data-loading-section role="status">Loading lab…</p>}>{specialized}</Suspense>})
+  if(advanced&&slug!=='ip') modes.push({id:'case',title:'Compare conditions',
+    brief:{title:advanced.title,setup:advanced.setup,goal:'Follow each checkpoint, then compare '+advanced.runs[0][0]+' with '+advanced.runs[1][0]+'.',
+      finish:advanced.runs.map(run=>run[1]).join(' ')},
+    panel:<AdvancedNetworkCase key={slug} model={advanced}/>})
+  const workbench=slug==='array-memory' ? <Lab id="array-memory"/> :
+    slug==='network-boundaries' ? <GatewayLab/> :
+    slug==='network-layers' ? <OsiPlayground/> :
+    slug==='troubleshooting' || slug==='http' ? <BrowserLab initialProblem={slug === 'http' ? 'cache' : 'server'} /> :
+    foundationBenches[slug] ? <section className="case-bench"><h2>{bench.name}</h2><Foundations kind={foundationBenches[slug].kind}/></section> :
+    slug==='dns' ? <section className="case-bench"><h2>When does a new address reach everyone?</h2><ResolverClock/></section> :
+    usesPacketLab(slug) ? <PacketLab slug={slug}/> :
+    diagnosticModels[slug] && !specialized ? <DiagnosticBench model={diagnosticModels[slug]}/> : null
+  if(workbench) modes.push({id:'workbench',title:slug==='http'||slug==='troubleshooting'?'Network inspector':'Practice bench',
+    brief:workbenchBriefs[slug],panel:workbench})
+  if(!modes.length)return <p>{c.summary}</p>
+  const initialId=start?.message||start?.scenario?'trace':
+    ['cloud-networking','merge-sort'].includes(slug)?'experiment':slug==='troubleshooting'?'workbench':undefined
+  return <LabSession key={slug+'|'+(start?.scenario??'')+'|'+(start?.message??'')} modes={modes} initialId={initialId}/>
 }
 
 function LabWorkspace({lesson,start}:{lesson:Concept;start:TraceStart}) {
-  const exercise=lessonExercise(lesson.slug)
   const exploration=lesson.slug==='tls'||hasProtocolTrace(lesson.slug)
   const protocols=exploration && lesson.subjectId==='computer-networks' ? explorerTopics.flatMap(({slug,name})=>{
     const entry=concepts.find(c=>c.subjectId==='computer-networks'&&c.slug===slug)
@@ -514,7 +512,6 @@ function LabWorkspace({lesson,start}:{lesson:Concept;start:TraceStart}) {
       <h1>{lesson.title}</h1>
       <p>{instrument(lesson.slug).action}</p>
     </header>
-    {exercise && <details className="lesson-grounding"><summary>Try a worked example</summary><p>{exercise[1]}</p></details>}
     <div className="instrument-surface"><LessonInstrument lesson={lesson} protocols={protocols} start={start}/></div>
   </section>
 }
@@ -531,10 +528,10 @@ function Playground({ id }: { id?: string }) {
   return <section className="directory">
     <h1>Hands-on playgrounds</h1>
     <p className="lead">Pick a lab, change the inputs, and inspect what happens.</p>
-    <section className="explorer-directory"><h2>Trace explorer</h2><p>Follow a network exchange or inspect a memory operation.</p>
+    <section className="explorer-directory"><h2>Trace explorer</h2><p>Open a lab to see the starting setup and follow the exchange.</p>
       <nav aria-label="Explore traces">{explorerTopics.map(topic=><a key={topic.slug}
-        href={labLink({subjectId:topic.slug==='array-memory'?'programming':'computer-networks',slug:topic.slug},{message:topic.step,scenario:'scenario' in topic ? topic.scenario : undefined})}>
-        <b>{topic.name}</b><span>{topic.label} ↗</span></a>)}</nav>
+        href={labLink({subjectId:topic.slug==='array-memory'?'programming':'computer-networks',slug:topic.slug})}>
+        <b>{topic.name}</b><span>{(topic.slug==='cloud-networking'?experimentBriefs[topic.slug]:traceBriefs[topic.slug]).title} ↗</span></a>)}</nav>
     </section>
     <div className="directory-controls"><label>Find a playground<input type="search" value={query} placeholder="Try TCP, memory, or routing" onChange={e=>setQuery(e.target.value)}/></label>
       <label>Subject<select value={subject} onChange={e=>setSubject(e.target.value)}><option value="">All subjects</option>

@@ -35,8 +35,7 @@
   .advanced-controls select { width:100%; min-width:0 }
 }
 
-.balancer-path { display:flex; align-items:center; justify-content:center; gap:8px; margin-block:10px }
-.balancer-path span:has(strong) { display:grid; gap:3px; padding:8px; border:1px solid var(--line); border-radius:6px; background:var(--tint); min-width:0; overflow-wrap:anywhere }
-.balancer-path small { color:var(--muted) }
 .advanced-scroll-note { display:none }
 @media(max-width:600px) { .advanced-scroll-note { display:block; color:var(--muted); font-size:.875rem } }
+
+.balancer-lab .network-topology { margin-bottom:10px; border-radius:8px }

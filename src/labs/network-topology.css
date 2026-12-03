@@ -1,0 +1,23 @@
+.network-topology { container-type:inline-size; padding:12px; min-width:0; color:#f7effb; background:#28233c; flex:1 }
+.topology-caption { text-align:center; display:grid; gap:4px; overflow-wrap:anywhere; margin-bottom:4px }
+.topology-caption span { color:#dfd0ec; font-size:.82rem }
+.network-topology-map { aspect-ratio:var(--topology-aspect); position:relative; margin-inline:auto; width:100%; max-width:1050px; background:radial-gradient(#fff2 1px,transparent 1px) 0 0/15px 15px }
+.network-topology-map>svg { width:100%; height:100%; position:absolute; inset:0; overflow:visible }
+.topology-stack { display:none }
+.topology-link { fill:none; stroke:#ada0bd; stroke-width:1.75; stroke-dasharray:4 5 }
+.topology-link[data-active=true] { stroke:#ffc187; stroke-width:3.25; stroke-dasharray:none; animation:topology-appear 240ms ease-out }
+.topology-device { position:absolute; transform:translate(-50%,-50%); display:grid; justify-items:center; text-align:center; border:1px solid #79688e; border-radius:8px; background:#322842; color:#fcf3ff; padding:4px 7px; width:max-content; font-size:.81rem; line-height:1.2; overflow-wrap:anywhere }
+.topology-device svg { width:35px; height:28px; color:#d8bde8 }
+.topology-device code { color:#eddaf7; font-size:.7rem }
+.topology-device[data-active=true] { border:2px solid #ffc187; color:#fff }
+.topology-device[data-active=true] svg { color:#ffc187 }
+.topology-device[data-stop=true] { border-color:#ffa8aa }
+.trace-extra-evidence { margin-top:12px; padding-top:10px; border-top:1px solid var(--line); min-width:0 }
+@container (max-width:480px) { .topology-wide { display:none } .topology-stack { display:block; max-width:320px } }
+@keyframes topology-appear { from { opacity:.35 } }
+@media(prefers-reduced-motion:reduce) { .topology-link[data-active=true] { animation:none } }
+
+.topology-packet { fill:#fff1ac; stroke:#6b3918; stroke-width:1; r:4 }
+@media(prefers-reduced-motion:reduce) { .topology-packet { display:none } }
+
+.topology-key { margin:0 0 6px; text-align:center; color:#dfd0ec; font-size:.76rem }

@@ -1,0 +1,16 @@
+.lab-session { min-width:0 }
+.lab-session>nav { display:flex; flex-wrap:wrap; gap:7px; border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:12px }
+.lab-session>nav button { min-height:44px; text-align:left; max-width:100% }
+.lab-session>nav button[aria-pressed=true] { background:var(--tint); border-color:var(--accent); color:var(--accent); font-weight:700 }
+.lab-intro { background:var(--sheet); border:1px solid var(--line); border-inline-start:4px solid var(--accent); border-radius:10px; padding:clamp(12px,3vw,24px); margin:0 0 12px }
+.lab-intro h3 { margin:0 0 8px; font-size:clamp(1.2rem,2vw,1.6rem) }
+.lab-intro p { margin:0; max-width:73ch; line-height:1.55 }
+.lab-intro dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 22px; margin:12px 0 0; border-top:1px solid var(--line); padding-top:10px }
+.lab-intro dt { font-weight:750 }
+.lab-intro dd { margin:2px 0 0; line-height:1.5 }
+.route-evidence h4 { margin:0 0 3px }
+.route-evidence p { margin:0 0 7px }
+.route-evidence table { width:100%; border-collapse:collapse; font-size:.85rem }
+.route-evidence :is(th,td) { text-align:left; border-top:1px solid var(--line); padding:5px; overflow-wrap:anywhere }
+.route-evidence tr[data-winner=true] { background:var(--tint); color:var(--accent); font-weight:700 }
+@media(max-width:620px) { .lab-intro dl { grid-template-columns:minmax(0,1fr) } }
