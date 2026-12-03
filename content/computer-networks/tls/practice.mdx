@@ -1,11 +1,11 @@
-### Verify a working connection
+### Diagnose a storefront that won’t load
 
-1. Choose **Valid certificate**, then jump to **Server identity**. Read the requested name and the certificate’s Subject Alternative Name. Step to **CertificateVerify** to see how the server proves it holds the corresponding private key.
-2. Switch to **Sequence** and follow **Server Finished** and **Client Finished**. Check the direction of each message.
-3. Select **HTTP request**. Compare the decoded request with the record type on the wire. Then jump to **Connection close** and distinguish the protected TLS alert from the TCP FIN.
+1. In the lab, compare **Working visit** with **Your test**. Both browsers reach port 443. Check which certificate field differs before the HTTP request.
+2. Choose one repair and select **Retry visit**. Verify whether the next visit sends an HTTP request and gets a response.
+3. Switch to another storefront. It shows the same initial symptom, so compare the evidence again before choosing a repair.
 
-### Diagnose a failure
+### Follow the messages after the repair
 
-Choose **Wrong hostname**. The TCP handshake and key agreement still appear in the record table. At the certificate, compare `shop.example` with `api.example`. Step to the alert and look for an HTTP request in this trace. The browser stops before sending one.
+Open **the full connection trace** and jump to **Server identity**. The certificate supplies the public key. The next message, **CertificateVerify**, proves the server holds the corresponding private key.
 
-Repeat with **Unknown issuer** and **Expired certificate**. The hostname now matches, but the certificate fails a different check. In these examples a successful TCP connection proves the peer is reachable. The certificate checks establish whether the peer can be trusted as the website you asked for.
+Switch to **Inspector** and compare **HTTP request** with the fields visible on the wire. The endpoint can read the request path and headers. A network observer without the traffic keys sees an encrypted TLS record. At the end of the trace, compare TLS’s protected shutdown alert with the TCP FIN.

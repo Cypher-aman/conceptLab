@@ -6,10 +6,16 @@ const steps = ['TCP setup','Client capabilities','Key agreement','Server identit
 const record = (phase:number, from:number, label:string, detail:string, fields:string, protocol='TLS 1.3', visibility='Encrypted', stopped=false):TraceEvent =>
   ({phase:steps[phase],from,to:1-from,label,detail,fields,protocol,visibility,stopped})
 
+export function certificateEvidence(scenario:TlsCase) {
+  return {
+    hostname: scenario==='hostname' ? 'api.example' : 'shop.example',
+    issuer: scenario==='issuer' ? 'unknown issuer' : 'trusted chain',
+    expired: scenario==='expired' ? 'expired leaf' : 'valid at connection time',
+  }
+}
+
 export function tlsTrace(scenario:TlsCase) {
-  const name = scenario==='hostname' ? 'api.example' : 'shop.example'
-  const trust = scenario==='issuer' ? 'unknown issuer' : 'trusted chain'
-  const dates = scenario==='expired' ? 'expired leaf' : 'valid at connection time'
+  const {hostname:name,issuer:trust,expired:dates}=certificateEvidence(scenario)
   const events: TraceEvent[] = [
     record(0,0,'SYN','The browser opens a TCP connection to port 443. This establishes transport reachability before TLS can check the server’s identity.',
       'TCP 51514 → 443\nSYN · Seq=100', 'TCP','Visible header'),

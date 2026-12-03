@@ -20,6 +20,7 @@ const exercises: Record<string,[string,string]> = {
   'array-memory': ['A fixed-width integer buffer uses the same number of bytes per value. The index counts elements, while the byte offset counts bytes. The code multiplies the index by the width to get the offset.', 'Write 258 as a two-byte little-endian score and inspect the bytes. Read in the opposite order and step through the call. The reader returns 513 from the same two stored bytes.'],
 }
 export function lessonExercise(slug:string) {
+  if (slug==='tls') return ['Two visits reach the same server. One loads the orders page and the other stops during TLS.', 'Compare the certificate name, issuer, and validity in both visits. Choose one change, retry the visit, and check whether the browser sends HTTP.']
   const model = diagnosticModels[slug]
   if (model) return [model.problem,model.guide]
   return exercises[slug]
@@ -50,7 +51,7 @@ export const followUps: Record<string,string> = {
   'local-delivery-lab':'Leave the printer disconnected and prefill the neighbor cache. You will see a frame go out despite the printer being offline. An ARP cache entry is a delivery label, so verify liveness with a response from the printer.',
   'route-learning':'Restore the primary link and make the backup path cost 10. R3 still wins because 10 is lower than 20. The word “backup” describes how we intended to use the path. Its cost is what the model actually compares.',
   'tcp-close':'Let the reader free 300 bytes while 900 wait at the sender. The sender gets room for 300 and keeps 600 pending. A closed receive window describes current buffer pressure. To close one sending direction, TCP uses FIN, which is acknowledged independently.',
-  'tls':'Give the certificate a matching name and make it expired. Name validation succeeds, but the browser still stops the connection. TCP reachability, certificate identity, and the eventual HTTP status are three different checkpoints.',
+  'tls':'Switch incidents and try applying the repair that worked on the previous storefront. Compare the evidence again if the retry still stops during TLS.',
   'app-patterns':'A 160 ms buffer can play the frame arriving at 140 ms, but the user now waits 60 ms more than with the 100 ms buffer. Try a 220 ms arrival to check where that trade-off stops helping.',
   'cloud-networking':'An observed HTTP 404 on the health check proves the balancer reached an HTTP listener. Inspect the probe’s path and the app’s routes. A TCP timeout instead points toward the listener or the path between the balancer and target.',
 }
