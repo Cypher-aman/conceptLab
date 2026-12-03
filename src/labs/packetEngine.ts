@@ -47,11 +47,15 @@ export const routes = [
   {network:'10.12.4.0',mask:24,next:'Lab router',mtu:1280},
 ]
 
-export function forwardPacket(destination: string, ttl: number, bytes: number, labRoute: boolean) {
-  const route = routes.filter(route=>{
+export function matchingRoutes(destination:string, labRoute:boolean) {
+  return routes.filter(route=>{
     const block=2**(32-route.mask)
     return (labRoute||route.mask!==24)&&Math.floor(ipNumber(destination)/block)===Math.floor(ipNumber(route.network)/block)
-  }).sort((a,b)=>b.mask-a.mask)[0]
+  }).sort((a,b)=>b.mask-a.mask)
+}
+
+export function forwardPacket(destination: string, ttl: number, bytes: number, labRoute: boolean) {
+  const [route]=matchingRoutes(destination,labRoute)
   if(ttl<=1)return {route:null,result:'Dropped · ICMP Time Exceeded'}
   if(bytes>route.mtu)return {route,result:'Dropped · IPv4 ICMP Fragmentation Needed (DF set)'}
   return {route,result:'Forwarded with TTL '+(ttl-1)}

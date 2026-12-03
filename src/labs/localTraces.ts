@@ -1,6 +1,6 @@
 import type { TraceActor, TraceEvent } from './TracePlayer'
 
-type Scenario = {actors:TraceActor[];title:string;options:[string,string];events:(alternate:boolean)=>TraceEvent[]}
+export type Scenario = {actors:TraceActor[];title:string;options:[string,string];events:(alternate:boolean)=>TraceEvent[]}
 
 const dhcp = (from:number,to:number,label:string,phase:string,detail:string,fields:string):TraceEvent =>
   ({from,to,label,phase,detail,fields,protocol:'DHCP',visibility:'Visible in this example'})
