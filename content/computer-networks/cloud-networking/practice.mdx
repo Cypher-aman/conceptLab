@@ -1,13 +1,21 @@
-### Reach the private service
+### Slow, unhealthy and draining are different states
 
-The public entry point can connect to a private address. Decide whether the second leg uses TLS according to your security requirements.
+Start from the traffic lab. Make A **slow but healthy**, then compare policies. The target remains eligible because its probe succeeds. The request table shows whether the scheduler keeps adding work to its queue.
 
-### Remove the private subnet’s outbound route
+Next, select **A fails health checks**. In the lab, A is excluded after 400 ms and recovers after 850 ms. Inspect requests just before and just after each threshold. Existing assignments keep their original schedule. In production, a failing process can also lose work it already accepted. Health check intervals and thresholds affect when the balancer notices the fault.
 
-The load balancer can still reach the service through local routes. The app’s outbound internet path needs its own route.
+Finally, **drain A** as if rolling out a Java release. New requests move to B and C while old assignments can finish. Observe how that reduces capacity. Then simulate losing all eligible servers. This lab returns HTTP 503 at the balancer during that period. Check your provider’s actual policy. For example, AWS Application Load Balancer can fail open when its registered targets are all unhealthy.
 
-### Predict the outcome
+### Locate three different failures
 
-A Java service can answer the load balancer but cannot reach a public payments API. Which path do you inspect?
+| Observation | Inspect first |
+| --- | --- |
+| TLS succeeds, but a load-balancer-generated 503 is returned | HTTP rule selection, target registration, health and eligibility |
+| The app responds with 503 even though the balancer chose a healthy target | The backend response, application logs and downstream dependencies |
+| The Java app handles incoming requests, but calls to a public payments API time out | The private subnet’s outbound route, egress rules and its NAT or other egress path |
 
-**Answer** Check its outbound route, NAT or other egress path and egress controls independently of the load balancer-to-target path.
+A CDN can answer cacheable content at the edge and avoid parts of this path. Container deployments add their own service routing before the traffic reaches an individual workload. Both matter when deciding which component actually handled any particular request.
+
+### Explain it in an interview
+
+Use the order **rule → eligible set → scheduling → response evidence**. Name the signal used by the scheduler, the signal used by the health checker and the reason those two signals can disagree. Then explain what should happen to new and existing requests during a deployment and how you would detect a rise in tail latency.

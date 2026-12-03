@@ -1,7 +1,24 @@
-A cloud virtual network has subnets, virtual interfaces and route tables. A public route can lead to an internet gateway.
+A public URL and a private Java process are normally connected by **two different network conversations**. The browser opens an HTTPS connection to a public listener. The listener chooses a private target and opens or reuses a backend connection. A response follows those two legs in reverse. The browser does not need a direct route to a private instance.
 
-Private instances often use a NAT gateway for outbound internet traffic or a private endpoint for supported services. Security groups and network ACLs both filter traffic, with different scope and statefulness depending on the cloud.
+### Follow the address and the decision at each hop
 
-Container networking connects workloads, while ingress handles external entry. L4 load balancers route transport flows and L7 load balancers can make HTTP decisions.
+| Where | What it checks | What it sends next |
+| --- | --- | --- |
+| Browser | DNS answer and identity in the HTTPS certificate | An HTTPS request to the public listener |
+| Application load balancer | HTTP routing rule, target-group health and scheduling policy | A request on a separate connection to a private target |
+| Private subnet | A local route and filtering rules for the listener-to-target leg | A packet to the target’s private interface and its service port |
+| Java process | HTTP method, path and its own application state | A response on the backend connection |
 
-Health checks determine eligible targets. CDNs can answer some requests at the edge.
+A **virtual network** groups interfaces and addresses with routing and filtering rules. A **subnet** is an address range within it. A **route table** directs traffic toward local destinations, another network, or an egress device. A security group commonly has stateful rules attached to a resource interface. A subnet ACL is a separate boundary and may require explicit return-direction rules, depending on the provider. A route can exist while a filtering rule still blocks traffic.
+
+### The three decisions inside an L7 load balancer
+
+1. **Choose the target group.** An HTTP rule might send `/orders` and `/reports` to the Java pool and `/static` to a different origin. A Layer 4 balancer normally works with transport-level flows and does not need the HTTP path.
+2. **Check which targets are eligible.** Registration state, health probes, draining and other settings affect eligibility. A successful probe to `/health` can coexist with a slow `/reports` request.
+3. **Choose an eligible target.** Round robin rotates through the group. Least outstanding requests compares unfinished work as observed by the balancer. It estimates load from in-flight work and does not directly inspect CPU or know future request duration.
+
+### Equal assignments can produce unequal work
+
+In the lab, short orders take 90 ms and a report takes 420 ms. Request 1 is a report. Requests 2–6 are orders. Request 7 is another report. With three healthy servers and round robin, requests 1, 4 and 7 are all assigned to A. When request 7 arrives at 390 ms, A still has two requests outstanding and B has none. Request 7 waits even though the balancer has distributed the same number of assignments to each server up to that point.
+
+Select least outstanding requests and replay the same arrivals. Earlier scheduling decisions change the queue state, so the idle target can be different by the time request 7 arrives. Compare the per-target assignment counts, that request’s wait and the whole run’s response-time distribution. These answer three separate questions about fairness, individual experience and the slow end of the workload.

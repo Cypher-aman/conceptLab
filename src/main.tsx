@@ -44,6 +44,8 @@ import type { ProtocolLink } from './labs/TracePlayer'
 import TlsLab from './labs/TlsLab'
 import ProtocolTrace, { hasProtocolTrace } from './labs/ProtocolTrace'
 import OsiPlayground from './labs/OsiPlayground'
+import AdvancedNetworkCase, { NetworkDebrief, NetworkTextbook } from './labs/AdvancedNetworkCase'
+import { networkCases } from './labs/networkCases'
 import Foundations from './network/Foundations'
 import { ResolverClock } from './network/CourseExperiments'
 import { foundationBenches, instrument } from './labs/workspaces'
@@ -51,6 +53,11 @@ import './style.css'
 import './playground.css'
 import './editorial.css'
 
+const LoadBalancerLab = lazy(() => import('./labs/LoadBalancerLab'))
+const PathMtuLab = lazy(() => import('./labs/TransportLimitsLab').then(module=>({default:module.PathMtuLab})))
+const TcpWindowLab = lazy(() => import('./labs/TransportLimitsLab').then(module=>({default:module.TcpWindowLab})))
+const DnsRolloutLab = lazy(() => import('./labs/BrowserProtocolLab').then(module=>({default:module.DnsRolloutLab})))
+const HttpStreamsLab = lazy(() => import('./labs/BrowserProtocolLab').then(module=>({default:module.HttpStreamsLab})))
 const MergeSortLab = lazy(() => import('./labs/MergeSortLab'))
 const MapView = lazy(() => import('./KnowledgeMap'))
 const mdx = import.meta.glob<{ default: ComponentType }>('../content/**/*.mdx')
@@ -265,6 +272,7 @@ function Lesson({
   const target = anchor || 'opening'
   const bench = instrument(c.slug)
   const exercise = lessonExercise(c.slug)
+  const advanced = networkCases[c.slug]
   const photoJourney = c.slug === 'network-layers'
   const networkJourney = hasNetworkJourney(c.slug)
   const lessonLabs = getLessonLabs(c.slug)
@@ -364,6 +372,7 @@ function Lesson({
             {isTopic(c.slug) && <VisualLesson topic={c.slug} />}
           </section>}
           {second && c.slug!=='merge-sort' && chapter(second)}
+          {advanced && <NetworkTextbook model={advanced} labHref={lessonLink(c,'play')}/>}
           <section id="play" className="reader-lab">
             <div className="reader-moment">
               <span>Try it</span><h2>Use the {bench.name.toLowerCase()}</h2>
@@ -376,6 +385,7 @@ function Lesson({
           </section>
           {second && c.slug==='merge-sort' && chapter(second)}
           {remaining.map(chapter)}
+          {advanced && <NetworkDebrief model={advanced}/>}
           {exercise && <section className="reader-review"><h2>Try a second case</h2><p>{followUps[c.slug]}</p></section>}
           {c.slug === 'link-performance' && <details className="bench-help"><summary>Experiment with packet queues</summary><PacketLab slug={c.slug}/></details>}
           {lessonLabs && <details className="bench-help"><summary>Practice diagnosing a fault</summary><LessonLab cases={lessonLabs}/></details>}
@@ -419,6 +429,7 @@ function ReaderContents({lesson,anchor,first,second,remaining,hasGuide}:{
     {first && item(first.id,first.title)}
     {hasGuide && item('visual-guide','Visual walkthrough')}
     {second && lesson.slug!=='merge-sort' && item(second.id,second.title)}
+    {networkCases[lesson.slug] && item('worked-case','Worked case')}
     {item('play','Hands-on lab')}
     {second && lesson.slug==='merge-sort' && item(second.id,second.title)}
     {remaining.map(section=>item(section.id,section.title))}
@@ -456,11 +467,25 @@ function Index({subject}:{subject?:string}) {
 function LessonInstrument({lesson:c,protocols,start}:{lesson:Concept;protocols?:ProtocolLink[];start?:TraceStart}) {
   const basePath=start ? labLink(c) : undefined
   if (c.slug === 'merge-sort') return <Suspense fallback={<p role="status">Loading Merge Sort lab…</p>}><MergeSortLab/></Suspense>
-  if (c.slug === 'tls') return <TlsLab protocols={protocols} start={start} basePath={basePath}/>
+  const advanced=networkCases[c.slug]
+  const practice=advanced && <div id="advanced-case">
+    <Suspense fallback={<p data-loading-section role="status">Loading lab…</p>}>
+      {c.slug==='cloud-networking' && <LoadBalancerLab/>}
+      {c.slug==='tcp-close' && <TcpWindowLab/>}
+      {c.slug==='forwarding-and-mtu' && <PathMtuLab/>}
+      {c.slug==='dns' && <DnsRolloutLab/>}
+      {c.slug==='http' && <HttpStreamsLab/>}
+    </Suspense>
+    <AdvancedNetworkCase key={c.slug} model={advanced}/>
+  </div>
+  const trace=c.slug==='tls' ? <TlsLab protocols={protocols} start={start} basePath={basePath}/> :
+    hasProtocolTrace(c.slug) && <ProtocolTrace slug={c.slug} protocols={protocols} start={start} basePath={basePath}/>
   const bench=instrument(c.slug)
   return <>
-    {hasProtocolTrace(c.slug) && <ProtocolTrace slug={c.slug} protocols={protocols} start={start} basePath={basePath}/>}
-    {c.slug === 'array-memory' ? <Lab id="array-memory"/> :
+    {start?.message && trace}
+    {practice}
+    {!start?.message && trace}
+    {c.slug === 'tls' ? null : c.slug === 'array-memory' ? <Lab id="array-memory"/> :
                 c.slug === 'network-boundaries' ? <GatewayLab/> :
                 c.slug === 'network-layers' ? <OsiPlayground/> :
                 c.slug === 'troubleshooting' || c.slug === 'http' ? <BrowserLab initialProblem={c.slug === 'http' ? 'cache' : 'server'} /> :

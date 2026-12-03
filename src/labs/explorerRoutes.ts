@@ -25,7 +25,7 @@ export const explorerTopics = [
   {slug:'queues-and-jitter',name:'Queues',step:'service-2',scenario:'alternate',label:'Inspect a full buffer'},
   {slug:'address-planning',name:'Address planning',step:'allocation-check',label:'Inspect overlapping subnet ranges'},
   {slug:'app-patterns',name:'Media playout',step:'playout-decision',label:'Inspect a missed playback deadline'},
-  {slug:'cloud-networking',name:'Load balancers',step:'edge-503',scenario:'alternate',label:'Inspect the balancer’s 503 response'},
+  {slug:'cloud-networking',name:'Load balancers',step:undefined,label:'Compare routing across three servers'},
   {slug:'array-memory',name:'Arrays in memory',step:'read-second',label:'Inspect the bytes used by a read'},
   {slug:'troubleshooting',name:'Request timing',step:'timing-conclusion',label:'Inspect where the response took time'},
 ] as const

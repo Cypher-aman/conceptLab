@@ -4,7 +4,7 @@
   "subjectId": "computer-networks",
   "moduleId": "cloud-networking",
   "slug": "cloud-networking",
-  "summary": "Trace each connection through a public entry point into a private subnet.",
+  "summary": "Follow a public request into a three-server private pool, compare routing policies, and diagnose load and eligibility failures.",
   "keywords": [
     "from",
     "the",
@@ -23,21 +23,21 @@
     {
       "id": "mechanism",
       "title": "How it works",
-      "summary": "Trace each connection through a public entry point into a private subnet.",
+      "summary": "Follow both network legs and see how rules, eligibility and scheduling select a private target.",
       "path": "content/computer-networks/cloud-networking/mechanism.mdx",
-      "estimatedTokens": 152
+      "estimatedTokens": 700
     },
     {
       "id": "practice",
       "title": "Apply it to another case",
-      "summary": "A Java service can answer the load balancer but cannot reach a public payments API. Which path do you inspect?",
+      "summary": "Compare a slow target, failed health checks, draining and server-generated failures.",
       "path": "content/computer-networks/cloud-networking/practice.mdx",
-      "estimatedTokens": 152
+      "estimatedTokens": 487
     }
   ],
   "teaching": {
     "question": "From the browser to a private Java service",
-    "outcome": "Trace each connection through a public entry point into a private subnet.",
+    "outcome": "Explain how a load balancer chooses and uses a private target under changing traffic and health conditions.",
     "challenge": "A Java service can answer the load balancer but cannot reach a public payments API. Which path do you inspect?",
     "answer": "Check its outbound route, NAT or other egress path and egress controls independently of the load balancer-to-target path.",
     "labSection": "mechanism"
