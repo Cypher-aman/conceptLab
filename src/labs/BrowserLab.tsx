@@ -8,9 +8,9 @@ const scenarios = {
   error:{ label:'Unavailable orders API', symptom:'The storefront opens, but the order history is missing.', change:'Restore the orders service', evidence:'orders.json:status' },
   cache:{ label:'Repeat visit and revalidation', symptom:'Explore which assets are reused on a second visit.', change:'Change the test configuration', evidence:'hero.svg:status' },
 } as const
-type View = 'Headers' | 'Preview' | 'Response' | 'Timing'
+type View = 'Headers' | 'Payload' | 'Preview' | 'Response' | 'Initiator' | 'Timing'
 const types = ['All','Document','Fetch','Stylesheet','Image']
-const views:View[] = ['Headers','Preview','Response','Timing']
+const views:View[] = ['Headers','Payload','Preview','Response','Initiator','Timing']
 const ms = (value: number) => Math.round(value) + ' ms'
 const size = (value: number) => value < 1024 ? value+' B' : (value/1024).toFixed(1)+' KB'
 const status = (entry: Entry) => entry.error ?? entry.status ?? 'Pending'
@@ -89,6 +89,8 @@ export default function BrowserLab({ initialProblem = 'server' }: { initialProbl
   }
 
   function changeProblem(value:Problem){
+    engine.current = makeBrowserEngine()
+    setFilter(''); setFailures(false); setType('All'); setBlocking(''); setProfile('default'); setCache(false); setRecord(true); setView('Headers')
     setProblem(value);setFixed(false);setDiagnosed(false);setPassed(false);setBaseline(0);setEntries([]);setRendered([]);setSelected('');setEvidence('');setStatusText('')
   }
 
@@ -120,7 +122,7 @@ export default function BrowserLab({ initialProblem = 'server' }: { initialProbl
   const orders=rendered.find(entry=>entry.type==='Fetch')
   return <section className="browser-lab" aria-label="Browser network lab">
     <header className="browser-lab-heading">
-      <div><h2>Investigate a page load</h2><p>{scenario.symptom}</p></div>
+      <div><small>Network inspector</small><h2>Investigate a page load</h2><p>{scenario.symptom}</p></div>
       <label>Case <select disabled={busy} value={problem} onChange={e=>changeProblem(e.target.value as Problem)}>
         {Object.entries(scenarios).map(([value,item])=><option key={value} value={value}>{item.label}</option>)}
       </select></label>
@@ -133,6 +135,11 @@ export default function BrowserLab({ initialProblem = 'server' }: { initialProbl
           <p>{busy?'Loading the document…':'Load the storefront to capture a trace.'}</p>}
       </div>
     </div>
+    <details className="bench-help"><summary>How to read this capture</summary>
+      <p>Reload to request the storefront. The document starts first, then its stylesheet, orders and image load. Select a resource name to open its details.</p>
+      <p>Each bar begins when its request starts. Blue measures the wait for response headers. Orange measures time spent receiving the body. Open Timing for the numbers.</p>
+      <p>Preserve log keeps your previous load for comparison. Disable lab cache forces fresh bodies. Replay sends only the selected request. Export HAR saves the recorded requests and timings.</p>
+    </details>
     <div className="browser-lab-tools">
       <button className="primary" disabled={busy} onClick={()=>void run()}>Reload storefront</button>
       {busy&&<button onClick={()=>active.current?.abort()}>Cancel load</button>}
@@ -169,15 +176,17 @@ export default function BrowserLab({ initialProblem = 'server' }: { initialProbl
       {!rows.length&&<p className="browser-lab-empty">{entries.length?'No requests match the filters.':'No requests captured yet.'}</p>}
     </div>
     {detail&&<section className="browser-lab-detail" aria-label={detail.name+' details'}>
-      <div className="browser-lab-tools">
+      <h3>{detail.name}</h3><div className="browser-lab-tools">
         {views.map(name=><button key={name} aria-pressed={view===name} onClick={()=>setView(name)}>{name}</button>)}
         <button disabled={busy} onClick={()=>void run({name:detail.name,type:detail.type,initiator:'Manual replay'})}>Replay request</button>
       </div>
       {view==='Headers'&&<><dl><dt>Request URL</dt><dd>{detail.url}</dd><dt>Request method</dt><dd>GET</dd><dt>Status</dt><dd>{status(detail)} <button aria-pressed={evidence===detail.name+':status'} onClick={()=>checkEvidence(detail.name+':status')}>Use status as evidence</button></dd></dl>
         <h3>Request headers</h3><pre>{detail.requestHeaders.map(([key,value])=>key+': '+value).join('\n')||'No custom request headers'}</pre>
         <h3>Response headers</h3><pre>{detail.responseHeaders.map(([key,value])=>key+': '+value).join('\n')||'No response headers'}</pre></>}
+      {view==='Payload'&&<><h4>Query parameters</h4><dl>{Array.from(new URL(detail.url).searchParams, ([key,value])=><div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl><p>This GET request sends its settings in the URL and has an empty request body.</p></>}
+      {view==='Initiator'&&<><h4>What started this request?</h4><p className="initiator-chain">{detail.initiator} → {detail.name}</p><p>{detail.initiator==='Navigation'?'Loading the storefront starts the document request.':detail.initiator==='Manual replay'?'You replayed this individual request in the inspector.':'After the storefront document returned, the lab requested this resource for the page.'}</p></>}
       {view==='Preview'&&(detail.type==='Image'&&detail.body?<img src={'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(detail.body)} alt="Captured mountain illustration" />:<pre>{detail.body.slice(0,16000)||detail.error||'No response body'}</pre>)}
-      {view==='Response'&&<pre>{detail.status===304?'304 · empty response body. Preview reads the cached copy.':detail.body.slice(0,16000)||detail.error||'No response body'}{detail.body.length>16000&&'\n… preview clipped; full resource available in the HAR.'}</pre>}
+      {view==='Response'&&<pre>{detail.status===304?'304 · empty response body. Preview reads the cached copy.':detail.body.slice(0,16000)||detail.error||'No response body'}{detail.body.length>16000&&'\n… preview clipped; the HAR contains the recorded response body.'}</pre>}
       {view==='Timing'&&<div className="browser-lab-tools">
         <button aria-pressed={evidence===detail.name+':wait'} onClick={()=>checkEvidence(detail.name+':wait')}>Waiting for headers · {detail.headersAt===null?'—':ms(detail.headersAt-detail.started)}</button>
         <button aria-pressed={evidence===detail.name+':body'} onClick={()=>checkEvidence(detail.name+':body')}>Receiving body · {detail.ended===null||detail.headersAt===null?'—':ms(detail.ended-detail.headersAt)}</button>

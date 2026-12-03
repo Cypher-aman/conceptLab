@@ -1,6 +1,6 @@
 # Lesson standard
 
-Start with prerequisites and intuition. Explain the problem, fundamentals and step-by-step internal mechanics. Add a working interactive model where applicable, then cover implementation, practical uses, failure cases and trade-offs. Close with interview questions, related concepts and a revision exercise. Give each section a stable ID and keep its summary and estimated token count in the concept record.
+Introduce prerequisites and intuition alongside the opening experiment. Explain the problem, fundamentals and step-by-step internal mechanics. Add a working interactive model where applicable, then cover implementation, practical uses, failure cases and trade-offs. Close with interview questions, related concepts and a revision exercise. Give each section a stable ID and keep its summary and estimated token count in the concept record.
 
 ## Design an experiment before choosing an animation
 
@@ -15,6 +15,12 @@ Start with a visible, familiar example and one question someone can answer witho
 Give each small scene a before-state, a learner action and an explained after-state. Offer a combined replay with pause and manual advancement. End with a fresh input that tests the same principle. Keep advanced controls available separately. Add small manipulable figures to relevant document sections when code or terminology introduces another mechanism.
 
 These choices draw on the Institute of Education Sciences practice guide [Organizing Instruction and Study to Improve Student Learning](https://ies.ed.gov/ncee/wwc/PracticeGuide/1) and Mayer and Fiorella's [Principles for Managing Essential Processing in Multimedia Learning](https://www.cambridge.org/core/books/abs/cambridge-handbook-of-multimedia-learning/principles-for-managing-essential-processing-in-multimedia-learning/A9E77D0172F905AC957689D1771E2888).
+
+## Default lesson experience
+
+Every published lesson opens in the Hands-on Playground. Link to the canonical lesson URL from the catalog, subject index and roadmap. Choose the instrument that represents what the learner can actually manipulate. Register its name and opening action in `src/labs/workspaces.ts` and connect it in the lesson renderer. Existing delivery cases receive an interactive trace and comparison automatically.
+
+Show the starting state, give one concrete opening action, and keep the result in the same view. For code, let the learner inspect the line and values responsible for the displayed state. For request captures, expose measured timings and request-specific details. Keep the guided walkthrough, reference sections and optional diagnosis practice accessible from the same lesson. Preserve section anchors for saved notes and roadmap links. Check the instrument at phone width and with reduced motion.
 
 ## Add an in-lesson lab
 

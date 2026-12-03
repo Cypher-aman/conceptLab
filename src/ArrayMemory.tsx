@@ -19,6 +19,7 @@ export default function ArrayMemory() {
   const [order, setOrder] = useState('little')
   const [guess, setGuess] = useState('')
   const [feedback, setFeedback] = useState('')
+  const [line, setLine] = useState(0)
   const index = hover ?? selected
   const start = base + index * size
   const bytes = (value: number) => {
@@ -189,20 +190,18 @@ export default function ArrayMemory() {
           </button>
         ))}
       </div>
-      <div className="scene-inspector">
-        <strong>
-          array[{index}] = {values[index]}
-        </strong>
-        <code>
-          {address(base)} + {index} × {size} = {address(start)}
-        </code>
-        <p>
-          Bytes {address(start)}–{address(start + size - 1)}.{' '}
-          {order === 'little'
-            ? 'The least significant byte occupies the lowest address.'
-            : 'The most significant byte occupies the lowest address.'}
-        </p>
-      </div>
+      <section className="memory-source">
+        <header><small>Code inspector</small><h3>Read array[{index}]</h3><p>Select a line to see how the lookup works. The memory view uses a simulated base address of {address(base)}.</p></header>
+        {[
+          ['const offset = index * bytesPerElement;', index + ' × ' + size + ' = ' + index * size + ' bytes from the start.'],
+          ['const address = base + offset;', address(base) + ' + ' + (index * size) + ' = ' + address(start) + ', the first byte of this element.'],
+          ['const value = view.getInt' + (size * 8) + '(offset' + (size === 1 ? '' : ', ' + String(order === 'little')) + ');',
+           'The DataView begins at the array. Reading ' + size + (size === 1 ? ' byte' : ' bytes') + ' at this offset gives ' + values[index] + '.'],
+        ].map(([code, explanation], i) => <div key={i}>
+          <button aria-pressed={line === i} onClick={() => setLine(i)}><span>{i + 1}</span><code>{code}</code></button>
+          {line === i && <p role="status">{explanation}</p>}
+        </div>)}
+      </section>
       <form
         className="address-test"
         onSubmit={(event) => {
