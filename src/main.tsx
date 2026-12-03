@@ -52,6 +52,7 @@ const mdx = import.meta.glob<{ default: ComponentType }>('../content/**/*.mdx')
 const labModules = import.meta.glob<{ default: ComponentType }>([
   './*.tsx',
   '!./Plate.tsx',
+  '!./LessonCover.tsx',
   '!./main.tsx',
 ])
 const sections = Object.fromEntries(
