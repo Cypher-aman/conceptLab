@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { DiagnosticModel } from './diagnosticModels'
 import './diagnostic.css'
+import TracePlayer from './TracePlayer'
 
 export default function DiagnosticBench({model}:{model:DiagnosticModel}) {
   const [inputs,setInputs] = useState(() => Object.fromEntries(model.controls.map(control => [control.key, control.options[0][1]])))
@@ -34,6 +35,12 @@ export default function DiagnosticBench({model}:{model:DiagnosticModel}) {
         </select></label>}
       </div>
       {result && record ? <>
+        <TracePlayer key={attempt} title="Decision replay"
+          actors={result.rows.map((entry,i)=>({name:(i+1)+' · '+entry.tool}))}
+          events={result.rows.map((entry,i)=>({
+            from:Math.max(0,i-1),to:i,label:entry.tool,detail:entry.explanation,fields:entry.display,
+          }))}
+          onSelect={setSelected}/>
         <div className="diagnostic-table" tabIndex={0} aria-label="Captured records"><table>
           <thead><tr><th scope="col">Source</th><th scope="col">Observed value</th></tr></thead>
           <tbody>{result.rows.map((entry,i)=><tr key={i} data-selected={selected===i}>

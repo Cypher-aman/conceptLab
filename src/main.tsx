@@ -39,6 +39,7 @@ import GatewayLab from './labs/GatewayLab'
 import DiagnosticBench from './labs/DiagnosticBench'
 import { diagnosticModels } from './labs/diagnosticModels'
 import { followUps, lessonExercise } from './labs/lessonExercises'
+import ProtocolTrace, { hasProtocolTrace } from './labs/ProtocolTrace'
 import OsiPlayground from './labs/OsiPlayground'
 import Foundations from './network/Foundations'
 import { ResolverClock } from './network/CourseExperiments'
@@ -356,19 +357,11 @@ function Lesson({
           <section id="play" className="reader-lab">
             <div className="reader-moment">
               <span>Try it</span><h2>Use the {bench.name.toLowerCase()}</h2>
+              <a className="open-workspace" href={labLink(c)}>Open full lab ↗</a>
               {exercise && <details><summary>Follow the worked example</summary><p>{exercise[1]}</p></details>}
             </div>
             <div className="instrument-surface">
-              {c.slug === 'array-memory' ? <Lab id="array-memory"/> :
-                c.slug === 'network-boundaries' ? <GatewayLab/> :
-                photoJourney ? <OsiPlayground/> :
-                c.slug === 'troubleshooting' || c.slug === 'http' ? <BrowserLab initialProblem={c.slug === 'http' ? 'cache' : 'server'} /> :
-                foundationBenches[c.slug] ? <section className="case-bench"><h2>{bench.name}</h2><Foundations kind={foundationBenches[c.slug].kind}/></section> :
-                c.slug === 'dns' ? <section className="case-bench"><h2>When does a new address reach everyone?</h2><p>A service moves at 30 seconds. One resolver remembers the old answer for 60 seconds. The other makes a fresh lookup each time.</p><ResolverClock/></section> :
-                usesPacketLab(c.slug) ? <PacketLab slug={c.slug}/> :
-                diagnosticModels[c.slug] ? <DiagnosticBench model={diagnosticModels[c.slug]}/> :
-                c.visualizations.length ? c.visualizations.map(id => <Lab key={id} id={id}/>) :
-                <p>{c.summary}</p>}
+              <LessonInstrument lesson={c}/>
             </div>
           </section>
           {remaining.map(chapter)}
@@ -448,6 +441,41 @@ function Index({subject}:{subject?:string}) {
     </> : <p className="empty">The first lesson in this course is still in development.</p> : <CourseCards/>}
   </div>
 }
+const labLink = (lesson: Concept) => '#/playground/'+lesson.subjectId+'/'+lesson.slug
+
+function LessonInstrument({lesson:c}:{lesson:Concept}) {
+  const bench=instrument(c.slug)
+  return <>
+    {hasProtocolTrace(c.slug) && <ProtocolTrace slug={c.slug}/>}
+    {c.slug === 'array-memory' ? <Lab id="array-memory"/> :
+                c.slug === 'network-boundaries' ? <GatewayLab/> :
+                c.slug === 'network-layers' ? <OsiPlayground/> :
+                c.slug === 'troubleshooting' || c.slug === 'http' ? <BrowserLab initialProblem={c.slug === 'http' ? 'cache' : 'server'} /> :
+                foundationBenches[c.slug] ? <section className="case-bench"><h2>{bench.name}</h2><Foundations kind={foundationBenches[c.slug].kind}/></section> :
+                c.slug === 'dns' ? <section className="case-bench"><h2>When does a new address reach everyone?</h2><p>A service moves at 30 seconds. One resolver remembers the old answer for 60 seconds. The other makes a fresh lookup each time.</p><ResolverClock/></section> :
+                usesPacketLab(c.slug) ? <PacketLab slug={c.slug}/> :
+                diagnosticModels[c.slug] ? <DiagnosticBench model={diagnosticModels[c.slug]}/> :
+                c.visualizations.length ? c.visualizations.map(id => <Lab key={id} id={id}/>) :
+                <p>{c.summary}</p>}
+  </>
+}
+
+function LabWorkspace({lesson}:{lesson:Concept}) {
+  const exercise=lessonExercise(lesson.slug)
+  return <section className="lab-workspace">
+    <nav className="workspace-nav" aria-label="Lab navigation">
+      <a href="#/playground">← All labs</a>
+      <a href={lessonLink(lesson)}>Read the lesson ↗</a>
+    </nav>
+    <header className="editorial-page-heading">
+      <h1>{lesson.title}</h1>
+      <p>{instrument(lesson.slug).action}</p>
+    </header>
+    {exercise && <details className="lesson-grounding"><summary>Try a worked example</summary><p>{exercise[1]}</p></details>}
+    <div className="instrument-surface"><LessonInstrument lesson={lesson}/></div>
+  </section>
+}
+
 function Playground({ id }: { id?: string }) {
   const [query,setQuery] = useState('')
   const [subject,setSubject] = useState('')
@@ -459,14 +487,14 @@ function Playground({ id }: { id?: string }) {
     [c.title,c.summary,c.slug,instrument(c.slug).name].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
   return <section className="directory">
     <h1>Hands-on playgrounds</h1>
-    <p className="lead">Find an experiment and jump straight to it within its lesson.</p>
+    <p className="lead">Pick a lab, change the inputs, and inspect what happens.</p>
     <div className="directory-controls"><label>Find a playground<input type="search" value={query} placeholder="Try TCP, memory, or routing" onChange={e=>setQuery(e.target.value)}/></label>
       <label>Subject<select value={subject} onChange={e=>setSubject(e.target.value)}><option value="">All subjects</option>
         {subjects.filter(s=>concepts.some(c=>c.subjectId===s.id)).map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select></label></div>
     <p role="status">{matching.length} {matching.length === 1 ? 'playground' : 'playgrounds'}</p>
     <div className="directory-grid">{matching.map(c => {
       const bench = instrument(c.slug)
-      return <a href={lessonLink(c,'play')} key={c.id}><LessonCover slug={c.slug}/><div><small>{bench.name}</small><h2>{c.title}</h2><p>{bench.action}</p></div></a>
+      return <a href={labLink(c)} key={c.id}><LessonCover slug={c.slug}/><div><small>{bench.name}</small><h2>{c.title}</h2><p>{bench.action}</p></div></a>
     })}</div>
     {!matching.length && <button onClick={()=>{setQuery('');setSubject('')}}>Clear filters</button>}
   </section>
@@ -490,6 +518,7 @@ function App() {
   const active = concepts.find(
     (c) => page === 'lesson' && c.subjectId === subject && c.slug === slug,
   )
+  const openLab = page==='playground' && concepts.find(c=>c.subjectId===subject && c.slug===slug)
   useEffect(() => {
     const change = () => setRoute(location.hash || '#/')
     window.addEventListener('hashchange', change)
@@ -501,12 +530,12 @@ function App() {
   }, [dark])
   useEffect(() => {
     document.title =
-      (active?.title ?? nav.find((n) => n[1] === page)?.[0] ?? 'Studio') +
+      (active?.title ?? (openLab ? openLab.title+' lab' : undefined) ?? nav.find((n) => n[1] === page)?.[0] ?? 'Studio') +
       ' · ConceptLab'
     if (page === 'subjects' && slug) document.getElementById(slug)?.scrollIntoView({block:'start'})
     else if (!anchor) window.scrollTo(0, 0)
     if (active) setLast(active.id)
-  }, [route, anchor, active, page, slug, setLast])
+  }, [route, anchor, active, openLab, page, slug, setLast])
   const record = useCallback(
     (id: string, p: number) =>
       setReading((previous) =>
@@ -526,6 +555,7 @@ function App() {
     view = <Lesson key={active.id} c={active} anchor={anchor} state={state} record={record} />
   else if (!page) view = <Home last={last} completed={completed} />
   else if (page === 'subjects') view = <Index subject={subject} />
+  else if (openLab) view = <LabWorkspace key={openLab.id} lesson={openLab}/>
   else if (page === 'playground') view = <Playground id={subject} />
   else if (page === 'map') view=<MapView mode={subject} item={slug} stop={anchor}/>
   else if (page === 'revision') {

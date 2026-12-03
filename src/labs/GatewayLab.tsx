@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { captureGateway, laptop, publicSocket, server, type GatewayMode } from './gateway'
 import './gateway.css'
+import TracePlayer from './TracePlayer'
 
-const panels = ['Packet capture', 'NAT table', 'Firewall log'] as const
+const panels = ['Packet replay', 'Packet capture', 'NAT table', 'Firewall log'] as const
 export default function GatewayLab() {
   const [mode,setMode] = useState<GatewayMode>('deny')
   const [runs,setRuns] = useState<GatewayMode[]>([])
-  const [panel,setPanel] = useState<typeof panels[number]>('Packet capture')
+  const [panel,setPanel] = useState<typeof panels[number]>('Packet replay')
   const [filter,setFilter] = useState('All')
   const [selected,setSelected] = useState(0)
   const [runIndex,setRunIndex] = useState(0)
@@ -16,7 +17,7 @@ export default function GatewayLab() {
   function connect() {
     setRunIndex(runs.length)
     setRuns([...runs, mode])
-    setPanel('Packet capture')
+    setPanel('Packet replay')
     setFilter('All')
     setSelected(0)
   }
@@ -49,6 +50,19 @@ export default function GatewayLab() {
       </div>
       <div className="gateway-inspector">
         <nav aria-label="Gateway tools">{panels.map(name=><button key={name} aria-pressed={panel===name} onClick={()=>setPanel(name)}>{name}</button>)}</nav>
+        {panel==='Packet replay' && <TracePlayer key={runIndex} title="TCP packets across the gateway"
+          actors={[{name:'Laptop',address:laptop},{name:'Gateway',address:publicSocket},{name:'Shop server',address:server}]}
+          events={[
+            ...capture.packets.map(packet=>{
+              const hops=packet.at==='LAN' ? [0,1] : [2,1]
+              const [from,to]=packet.direction==='In' ? hops : [...hops].reverse()
+              return {from,to,label:packet.at+' · '+packet.flag,
+                detail:packet.direction==='In' ? 'Packet reaches the gateway on its '+packet.at+' interface.' : 'Gateway forwards the packet out its '+packet.at+' interface.',
+                fields:packet.from+' → '+packet.to}
+            }),
+            ...(!capture.delivered ? [{from:1,to:1,label:capture.decision,stopped:true,
+              detail:capture.mapping?'The gateway’s forwarding policy drops the translated reply.':'The gateway has lost the reverse mapping for this reply.'}] : []),
+          ]}/>}
         {panel==='Packet capture' && <>
           <label>Interface <select value={filter} onChange={e=>{const value=e.target.value;setFilter(value);setSelected(capture.packets.findIndex(p=>value==='All'||p.at===value))}}>
             <option>All</option><option>LAN</option><option>WAN</option>
