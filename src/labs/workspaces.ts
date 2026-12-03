@@ -13,7 +13,7 @@ export const foundationBenches: Record<string, {kind: string; name: string; acti
 export function instrument(slug: string) {
   if (Object.hasOwn(foundationBenches,slug)) return foundationBenches[slug]
   if (slug === 'network-boundaries') return {name:'Gateway console',action:'Diagnose a connection timeout using packet captures, a NAT table, and a firewall log.'}
-  if (slug === 'tls') return {name:'TLS troubleshooting lab',action:'Compare two visits, find the failing certificate check, and test a repair.'}
+  if (slug === 'tls') return {name:'TLS protocol explorer',action:'Follow one secure connection from TCP setup to encrypted HTTP and shutdown.'}
   if (slug === 'dns') return {name:'Resolver clock',action:'Move time forward and compare a cached answer with a fresh lookup.'}
   if (slug === 'array-memory') return { name: 'Memory bench', action: 'Select an element to trace its index to the exact bytes it occupies.' }
   if (slug === 'network-layers') return { name: 'OSI stack', action: 'Follow one photo through both devices and the router between them.' }

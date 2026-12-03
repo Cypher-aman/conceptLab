@@ -39,6 +39,7 @@ import GatewayLab from './labs/GatewayLab'
 import DiagnosticBench from './labs/DiagnosticBench'
 import { diagnosticModels } from './labs/diagnosticModels'
 import { followUps, lessonExercise } from './labs/lessonExercises'
+import type { ProtocolLink } from './labs/TracePlayer'
 import TlsLab from './labs/TlsLab'
 import ProtocolTrace, { hasProtocolTrace } from './labs/ProtocolTrace'
 import OsiPlayground from './labs/OsiPlayground'
@@ -444,11 +445,11 @@ function Index({subject}:{subject?:string}) {
 }
 const labLink = (lesson: Concept) => '#/playground/'+lesson.subjectId+'/'+lesson.slug
 
-function LessonInstrument({lesson:c}:{lesson:Concept}) {
-  if (c.slug === 'tls') return <TlsLab/>
+function LessonInstrument({lesson:c,protocols}:{lesson:Concept;protocols?:ProtocolLink[]}) {
+  if (c.slug === 'tls') return <TlsLab protocols={protocols}/>
   const bench=instrument(c.slug)
   return <>
-    {hasProtocolTrace(c.slug) && <ProtocolTrace slug={c.slug}/>}
+    {hasProtocolTrace(c.slug) && <ProtocolTrace slug={c.slug} protocols={protocols}/>}
     {c.slug === 'array-memory' ? <Lab id="array-memory"/> :
                 c.slug === 'network-boundaries' ? <GatewayLab/> :
                 c.slug === 'network-layers' ? <OsiPlayground/> :
@@ -464,7 +465,12 @@ function LessonInstrument({lesson:c}:{lesson:Concept}) {
 
 function LabWorkspace({lesson}:{lesson:Concept}) {
   const exercise=lessonExercise(lesson.slug)
-  return <section className="lab-workspace">
+  const exploration=lesson.slug==='tls'||hasProtocolTrace(lesson.slug)
+  const protocols=exploration ? ['http','dns','tcp','tls'].flatMap(slug=>{
+    const entry=concepts.find(c=>c.subjectId==='computer-networks'&&c.slug===slug)
+    return entry ? [{name:slug.toUpperCase(),href:labLink(entry),active:lesson.slug===slug}] : []
+  }) : undefined
+  return <section className={'lab-workspace'+(exploration?' protocol-workspace':'')}>
     <nav className="workspace-nav" aria-label="Lab navigation">
       <a href="#/playground">← All labs</a>
       <a href={lessonLink(lesson)}>Read the lesson ↗</a>
@@ -474,7 +480,7 @@ function LabWorkspace({lesson}:{lesson:Concept}) {
       <p>{instrument(lesson.slug).action}</p>
     </header>
     {exercise && <details className="lesson-grounding"><summary>Try a worked example</summary><p>{exercise[1]}</p></details>}
-    <div className="instrument-surface"><LessonInstrument lesson={lesson}/></div>
+    <div className="instrument-surface"><LessonInstrument lesson={lesson} protocols={protocols}/></div>
   </section>
 }
 

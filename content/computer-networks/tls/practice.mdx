@@ -1,11 +1,9 @@
-### Diagnose a storefront that won’t load
+### Follow one secure visit
 
-1. In the lab, compare **Working visit** with **Your test**. Both browsers reach port 443. Check which certificate field differs before the HTTP request.
-2. Choose one repair and select **Retry visit**. Verify whether the next visit sends an HTTP request and gets a response.
-3. Switch to another storefront. It shows the same initial symptom, so compare the evidence again before choosing a repair.
+1. Keep **Valid certificate** and select **Server identity**. Read the Certificate fields, then step to **CertificateVerify** to see how the server proves it holds the corresponding private key.
+2. Switch between **Network** and **Sequence**. The same packet stays selected. In the packet table, choose an HTTP record and compare its encrypted wire classification with the decoded HTTP fields in Step details.
+3. Follow the close alerts and TCP FINs to the end. The trace summary explains which parts ran at the TLS layer and which belonged to TCP.
 
-### Follow the messages after the repair
+### Compare two failure traces
 
-Open **the full connection trace** and jump to **Server identity**. The certificate supplies the public key. The next message, **CertificateVerify**, proves the server holds the corresponding private key.
-
-Switch to **Inspector** and compare **HTTP request** with the fields visible on the wire. The endpoint can read the request path and headers. A network observer without the traffic keys sees an encrypted TLS record. At the end of the trace, compare TLS’s protected shutdown alert with the TCP FIN.
+Choose **Wrong hostname** and follow the same steps. Find the certificate with a name different from the site the browser requested. Next try **Expired certificate**. The browser rejects it for a different reason and again stops before sending HTTP.

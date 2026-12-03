@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import TracePlayer, { type TraceActor, type TraceEvent } from './TracePlayer'
+import TracePlayer, { type ProtocolLink, type TraceActor, type TraceEvent } from './TracePlayer'
 
 const browser={name:'Browser',address:'192.0.2.10'}
 const resolver={name:'DNS resolver',address:'192.0.2.53'}
@@ -44,15 +44,14 @@ const scenarios:Record<string,{
 }
 export const hasProtocolTrace = (slug:string) => Object.hasOwn(scenarios,slug)
 
-export default function ProtocolTrace({slug}:{slug:string}) {
+export default function ProtocolTrace({slug,protocols}:{slug:string;protocols?:ProtocolLink[]}) {
   const [alternate,setAlternate] = useState(false)
   const scenario=scenarios[slug]
   return <section className="protocol-trace">
-    <h2>{scenario.title}</h2>
-    <p>Illustrative protocol trace. Each event shows the sender, receiver, and selected fields.</p>
-    <label>Scenario <select value={String(alternate)} onChange={e=>setAlternate(e.target.value==='true')}>
-      {scenario.options.map((label,i)=><option key={label} value={String(Boolean(i))}>{label}</option>)}
-    </select></label>
-    <TracePlayer key={String(alternate)} actors={scenario.actors} events={scenario.events(alternate)} title="Packet replay"/>
+    <TracePlayer scenario={String(alternate)} protocols={protocols} actors={scenario.actors} events={scenario.events(alternate)} title={scenario.title}
+      setup={<label>Scenario <select value={String(alternate)} onChange={e=>setAlternate(e.target.value==='true')}>
+        {scenario.options.map((label,i)=><option key={label} value={String(Boolean(i))}>{label}</option>)}
+      </select></label>}/>
+    <p className="protocol-trace-note">Simulated protocol exchange. Select a record to inspect its fields and role in the connection.</p>
   </section>
 }
