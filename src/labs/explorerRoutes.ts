@@ -19,6 +19,15 @@ export const explorerTopics = [
   {slug:'route-learning',name:'Route learning',step:'shortest-path',scenario:'alternate',label:'Inspect route convergence after a failure'},
   {slug:'udp',name:'UDP',step:'socket-lookup',label:'Inspect the UDP socket lookup'},
   {slug:'tcp-close',name:'TCP close',step:'half-close-data',scenario:'alternate',label:'Inspect data after the client’s FIN'},
+  {slug:'network-basics',name:'Local vs internet',step:'uplink',scenario:'alternate',label:'Inspect the disconnected uplink'},
+  {slug:'network-layers',name:'Network layers',step:'next-wrapper',label:'Inspect the replacement frame'},
+  {slug:'link-performance',name:'Link delay',step:'last-bit-arrival',label:'Inspect the last bit’s arrival time'},
+  {slug:'queues-and-jitter',name:'Queues',step:'service-2',scenario:'alternate',label:'Inspect a full buffer'},
+  {slug:'address-planning',name:'Address planning',step:'allocation-check',label:'Inspect overlapping subnet ranges'},
+  {slug:'app-patterns',name:'Media playout',step:'playout-decision',label:'Inspect a missed playback deadline'},
+  {slug:'cloud-networking',name:'Load balancers',step:'edge-503',scenario:'alternate',label:'Inspect the balancer’s 503 response'},
+  {slug:'array-memory',name:'Arrays in memory',step:'read-second',label:'Inspect the bytes used by a read'},
+  {slug:'troubleshooting',name:'Request timing',step:'timing-conclusion',label:'Inspect where the response took time'},
 ] as const
 
 export type TraceStart = {scenario?:string;message?:string}

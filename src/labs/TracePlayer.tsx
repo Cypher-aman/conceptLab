@@ -15,10 +15,10 @@ function Device({kind}:{kind: NonNullable<TraceActor['kind']>}) {
   </svg>
 }
 
-export default function TracePlayer({actors,events,title='Trace replay',onSelect,summary,transit,setup,scenario,protocols,initialMessage,basePath}:{
+export default function TracePlayer({actors,events,title='Trace replay',onSelect,summary,transit,setup,scenario,protocols,initialMessage,basePath,renderFrame}:{
   actors:TraceActor[];events:TraceEvent[];title?:string;
   onSelect?:(index:number)=>void;summary?:{title:string;detail:string};
-  transit?:{name:string;detail:string};setup?:ReactNode;scenario?:string;protocols?:ProtocolLink[];initialMessage?:string;basePath?:string
+  transit?:{name:string;detail:string};setup?:ReactNode;scenario?:string;protocols?:ProtocolLink[];initialMessage?:string;basePath?:string;renderFrame?:(index:number)=>ReactNode
 }) {
   const first=events.length ? 0 : -1
   const initialIndex=initialMessage ? events.findIndex(event=>(event.id??event.label)===initialMessage || event.label===initialMessage) : -1
@@ -85,11 +85,11 @@ export default function TracePlayer({actors,events,title='Trace replay',onSelect
     <div className="protocol-desk">
       <aside className="protocol-index">
         {protocols && <nav aria-label="Protocols">
-          <h4>Protocols</h4><div className="protocol-links">{protocols.map(protocol=>
+          <h4>Networking labs</h4><div className="protocol-links">{protocols.map(protocol=>
             <a key={protocol.href} href={protocol.href} aria-current={protocol.active?'page':undefined}>{protocol.name}</a>)}</div>
         </nav>}
         <nav aria-label="Trace steps">
-          <h4>{phases.length ? 'Connection stages' : 'Messages'}</h4>
+          <h4>{renderFrame ? 'Operations' : phases.length ? 'Stages' : 'Messages'}</h4>
           {phases.length>0 ? phases.map((phase,i)=><button key={phase} aria-current={selectedPhase===phase?'step':undefined}
             onClick={()=>chooseEvent(events.findIndex(event=>event.phase===phase))}>
             <span>{i+1}</span><b>{phase}</b>
@@ -99,13 +99,13 @@ export default function TracePlayer({actors,events,title='Trace replay',onSelect
       </aside>
       <div className="protocol-diagram">
         <header className="trace-header">
-          <div className="trace-modes" aria-label="Diagram view">
+          {!renderFrame && <div className="trace-modes" aria-label="Diagram view">
             <button aria-pressed={view==='network'} onClick={()=>setView('network')}>Network</button>
             <button aria-pressed={view==='sequence'} onClick={()=>setView('sequence')}>Sequence</button>
-          </div>
+          </div>}
           {setup}
         </header>
-        {view==='network' ? <div className="trace-canvas" style={{'--trace-divisor':actors.length*2} as CSSProperties} aria-label="Message path">
+        {renderFrame ? renderFrame(position) : view==='network' ? <div className="trace-canvas" style={{'--trace-divisor':actors.length*2} as CSSProperties} aria-label="Message path">
           <div className="trace-message" data-stopped={current?.stopped || undefined}>
             <b>{current?.label ?? 'Select a message'}</b>{packetName && <span>{packetName}</span>}
           </div>
@@ -139,12 +139,12 @@ export default function TracePlayer({actors,events,title='Trace replay',onSelect
       <aside className="trace-detail" aria-labelledby={detailsId} aria-live={playing?'off':'polite'}>
         <div className="protocol-detail-bar"><b>Step details</b><button aria-pressed={overview} onClick={()=>setOverview(!overview)}>Overview</button></div>
         {overview ? <><h4 id={detailsId}>{title}</h4>
-          <p className="trace-explanation">Follow the exchange between {actors.map(actor=>actor.name).join(', ')}. Choose a stage or a packet to see its purpose and fields.</p>
-          <dl className="protocol-overview"><div><dt>Messages</dt><dd>{events.length}</dd></div><div><dt>Protocols in this trace</dt><dd>{Array.from(new Set(events.flatMap(event=>event.protocol?[event.protocol]:[]))).join(', ')||'Decision trace'}</dd></div></dl>
+          <p className="trace-explanation">{renderFrame ? 'Select an operation to follow the code and see which byte offsets it uses.' : 'Follow the exchange between '+actors.map(actor=>actor.name).join(', ')+'. Choose a stage or a record to see what happens.'}</p>
+          <dl className="protocol-overview"><div><dt>{renderFrame?'Operations':'Messages'}</dt><dd>{events.length}</dd></div>{!renderFrame&&<div><dt>Protocols in this trace</dt><dd>{Array.from(new Set(events.flatMap(event=>event.protocol?[event.protocol]:[]))).join(', ')||'Decision trace'}</dd></div>}</dl>
         </> : last&&summary ? <><p className="trace-endpoints">Trace complete</p><h4 id={detailsId}>{summary.title}</h4><p className="trace-explanation">{summary.detail}</p>
           {current && <details><summary>Final message · {current.label}</summary><p>{current.detail}</p>{current.fields&&<pre>{current.fields}</pre>}</details>}
         </> : <>
-          <p className="trace-endpoints">{selectedPhase ? 'Stage '+stage+' of '+phases.length+' · '+selectedPhase : 'Message '+(position+1)+' of '+events.length}</p>
+          <p className="trace-endpoints">{selectedPhase ? 'Stage '+stage+' of '+phases.length+' · '+selectedPhase : (renderFrame?'Operation ':'Message ')+(position+1)+' of '+events.length}</p>
           <h4 id={detailsId}>{current?.label ?? 'Choose a message'}</h4>
           <p className="trace-direction">{packetName}</p>
           {current && <><p className="trace-explanation">{current.detail}</p>
@@ -153,10 +153,10 @@ export default function TracePlayer({actors,events,title='Trace replay',onSelect
           </>}
         </>}
       </aside>
-      <section className="protocol-packet-flow" aria-label="Packet flow">
+      <section className="protocol-packet-flow" aria-label={renderFrame?'Operation history':'Packet flow'}>
         <header className="protocol-packet-bar">
-          <div className="protocol-packet-title"><h4>{hasPacketFields?'Packet flow':'Trace events'}</h4>
-            {jumpHref && <a href={jumpHref}>Link to this message ↗</a>}</div>
+          <div className="protocol-packet-title"><h4>{renderFrame?'Operation history':hasPacketFields?'Packet flow':'Trace events'}</h4>
+            {jumpHref && <a href={jumpHref}>{renderFrame?'Link to this operation':'Link to this message'} ↗</a>}</div>
           <div className="trace-transport" aria-label="Playback controls">
             <label>Speed <select value={speed} onChange={e=>setSpeed(Number(e.target.value))}>
               <option value={0.5}>0.5×</option><option value={1}>1×</option><option value={2}>2×</option>
@@ -174,10 +174,10 @@ export default function TracePlayer({actors,events,title='Trace replay',onSelect
         </header>
       <div className="trace-records" ref={records} tabIndex={0} aria-label={hasPacketFields?'Protocol records':'Trace events'}>
         <table aria-label={hasPacketFields?"Protocol records":"Events"}>
-          <thead><tr><th scope="col">Message</th><th scope="col">Source</th><th scope="col">Destination</th>{hasPacketFields&&<><th scope="col">Protocol</th><th scope="col">On the wire</th></>}</tr></thead>
+          <thead><tr><th scope="col">{renderFrame?'Operation':'Message'}</th>{!renderFrame&&<><th scope="col">Source</th><th scope="col">Destination</th></>}{hasPacketFields&&<><th scope="col">Protocol</th><th scope="col">On the wire</th></>}</tr></thead>
           <tbody>{events.map((event,i)=><tr key={i} data-selected={i===position}>
             <th scope="row"><button aria-current={i===position?'step':undefined} onClick={()=>chooseEvent(i)}><span>{i+1}</span>{event.label}</button></th>
-            <td>{actors[event.from].address??actors[event.from].name}</td><td>{event.to===event.from?'—':actors[event.to].address??actors[event.to].name}</td>
+            {!renderFrame&&<><td>{actors[event.from].address??actors[event.from].name}</td><td>{event.to===event.from?'—':actors[event.to].address??actors[event.to].name}</td></>}
             {hasPacketFields&&<><td>{event.protocol ?? '—'}</td><td>{event.visibility ?? '—'}</td></>}
           </tr>)}</tbody>
         </table>

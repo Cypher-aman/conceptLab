@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { MemoryFrame, memoryFrames } from './MemoryTrace'
+import { appliedTraces } from './appliedTraces'
 import { tcpDataTrace, transportTraces } from './transportTraces'
 import { accessTraces } from './accessTraces'
 import { forwardingTraces } from './forwardingTraces'
@@ -31,6 +33,8 @@ const scenarios:Record<string,{
   actors:TraceActor[]; title:string; options:[string,string]; events:(alternate:boolean)=>TraceEvent[]
 }> = {
   ...localTraces,
+  ...appliedTraces,
+  'array-memory':{actors:[{name:'Byte buffer'}],title:'Trace how two integers are stored',options:['Little-endian writes','Big-endian writes'],events:alternate=>memoryFrames(!alternate).map(frame=>frame.event)},
   ...accessTraces,
   ...forwardingTraces,
   ...transportTraces,
@@ -57,15 +61,17 @@ export default function ProtocolTrace({slug,protocols,start,basePath}:{slug:stri
   const extraLoss = slug==='tcp'
   const [selection,setSelection] = useState(()=>start?.scenario==='alternate'||(extraLoss&&start?.scenario==='segment-loss') ? start.scenario : 'standard')
   const scenario=scenarios[slug]
-  const events = selection==='segment-loss'
+  const memory = slug==='array-memory'?memoryFrames(selection!=='alternate'):undefined
+  const events = memory ? memory.map(frame=>frame.event) : selection==='segment-loss'
     ? [...handshake(1).map(entry=>({...entry,phase:'Open the connection'})),...tcpDataTrace(true)]
     : scenario.events(selection==='alternate')
   return <section className="protocol-trace">
     <TracePlayer scenario={selection} initialMessage={start?.message} basePath={basePath} protocols={protocols} actors={scenario.actors} events={events} title={scenario.title}
+      renderFrame={memory ? position=><MemoryFrame frames={memory} position={position}/> : undefined}
       setup={<label>Scenario <select value={selection} onChange={e=>setSelection(e.target.value)}>
         {scenario.options.map((label,i)=><option key={label} value={i?'alternate':'standard'}>{label}</option>)}
         {extraLoss&&<option value="segment-loss">Middle data segment gets lost</option>}
       </select></label>}/>
-    <p className="protocol-trace-note">Simulated protocol exchange. Select a record to inspect its fields and role in the connection.</p>
+    {!memory&&<p className="protocol-trace-note">Simulated trace. Select a record to inspect what happened and why.</p>}
   </section>
 }

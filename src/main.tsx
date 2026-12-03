@@ -451,7 +451,7 @@ function Index({subject}:{subject?:string}) {
   </div>
 }
 function LessonInstrument({lesson:c,protocols,start}:{lesson:Concept;protocols?:ProtocolLink[];start?:TraceStart}) {
-  const basePath=protocols ? labLink(c) : undefined
+  const basePath=start ? labLink(c) : undefined
   if (c.slug === 'tls') return <TlsLab protocols={protocols} start={start} basePath={basePath}/>
   const bench=instrument(c.slug)
   return <>
@@ -472,7 +472,7 @@ function LessonInstrument({lesson:c,protocols,start}:{lesson:Concept;protocols?:
 function LabWorkspace({lesson,start}:{lesson:Concept;start:TraceStart}) {
   const exercise=lessonExercise(lesson.slug)
   const exploration=lesson.slug==='tls'||hasProtocolTrace(lesson.slug)
-  const protocols=exploration ? explorerTopics.flatMap(({slug,name})=>{
+  const protocols=exploration && lesson.subjectId==='computer-networks' ? explorerTopics.flatMap(({slug,name})=>{
     const entry=concepts.find(c=>c.subjectId==='computer-networks'&&c.slug===slug)
     return entry ? [{name,href:labLink(entry),active:lesson.slug===slug}] : []
   }) : undefined
@@ -502,9 +502,9 @@ function Playground({ id }: { id?: string }) {
   return <section className="directory">
     <h1>Hands-on playgrounds</h1>
     <p className="lead">Pick a lab, change the inputs, and inspect what happens.</p>
-    <section className="explorer-directory"><h2>Protocol explorer</h2><p>Follow an exchange or jump directly to a message.</p>
-      <nav aria-label="Explore protocols">{explorerTopics.map(topic=><a key={topic.slug}
-        href={labLink({subjectId:'computer-networks',slug:topic.slug},{message:topic.step,scenario:'scenario' in topic ? topic.scenario : undefined})}>
+    <section className="explorer-directory"><h2>Trace explorer</h2><p>Follow a network exchange or inspect a memory operation.</p>
+      <nav aria-label="Explore traces">{explorerTopics.map(topic=><a key={topic.slug}
+        href={labLink({subjectId:topic.slug==='array-memory'?'programming':'computer-networks',slug:topic.slug},{message:topic.step,scenario:'scenario' in topic ? topic.scenario : undefined})}>
         <b>{topic.name}</b><span>{topic.label} ↗</span></a>)}</nav>
     </section>
     <div className="directory-controls"><label>Find a playground<input type="search" value={query} placeholder="Try TCP, memory, or routing" onChange={e=>setQuery(e.target.value)}/></label>
