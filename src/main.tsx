@@ -1,3 +1,5 @@
+import PacketLab, { usesPacketLab } from './labs/PacketLab'
+import BrowserLab from './labs/BrowserLab'
 import LessonLab from './labs/LessonLab'
 import { getLessonLabs } from './labs/network'
 import CourseJourney, { hasCourseJourney } from './network/CourseJourney'
@@ -359,7 +361,9 @@ function Lesson({
           : info?.outcome ?? c.summary}</p>
         {saveButton(c.id, 'Save lesson')}
       </section>
-      {lessonLabs && <LessonLab key={c.id} cases={lessonLabs} />}
+      {(c.slug === 'troubleshooting' || c.slug === 'http') ? (
+        <BrowserLab key={c.id} initialProblem={c.slug === 'http' ? 'cache' : 'server'} />
+      ) : usesPacketLab(c.slug) ? <PacketLab key={c.id} slug={c.slug} /> : lessonLabs && <LessonLab key={c.id} cases={lessonLabs} />}
       {hasGuide && (
         <div id="visual-guide">
           {hasCourseJourney(c.slug) && <CourseJourney key={c.id} slug={c.slug} />}

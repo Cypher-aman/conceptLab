@@ -25,3 +25,7 @@ Use the lab model in `src/labs/model.ts` when a learner needs to diagnose or tun
 3. Give the learner a control that affects the model. Let them rerun the exact same case with that one change.
 4. Require evidence for the diagnosis and explain why an incorrect diagnosis does not fit the trace.
 5. Verify the outcome against the original run. Label simulated evidence and separate measured timings from steps that merely show ordering.
+
+For HTTP experiments, use the browser lab and its scoped fixture service worker. The Network panel measures browser fetches to the fixture. Scenarios model response delay, stream size, failure, and revalidation. Keep cache and throttle controls scoped to the lab. The panel cannot inspect traffic belonging to other pages or devices.
+
+For packet-level experiments, use a deterministic model such as `src/labs/packetEngine.ts`. Send learner-controlled inputs through the model, derive state changes and capture events, then render the outputs. Grow the model when a lesson needs another capability rather than authoring a new before-and-after trace for it.

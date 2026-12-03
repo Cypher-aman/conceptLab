@@ -1,5 +1,4 @@
 import cases from './network-cases.json'
-import { performanceLabs } from './performance'
 import { type LabCase } from './model'
 
 type NetworkCase = {
@@ -41,5 +40,4 @@ function makeLab(item: NetworkCase): LabCase {
 }
 
 const network = Object.fromEntries(Object.entries(cases).map(([slug, item]) => [slug, [makeLab(item)]]))
-network.troubleshooting = performanceLabs
 export const getLessonLabs = (slug: string): LabCase[] | undefined => Object.hasOwn(network, slug) ? network[slug] : undefined
