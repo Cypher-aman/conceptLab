@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from 'react'
+import type { CSSProperties } from 'react'
 import type { TraceActor, TraceEvent } from './TracePlayer'
 import './network-topology.css'
 
@@ -50,14 +50,12 @@ function Device({kind}:{kind: NonNullable<TraceActor['kind']>}) {
   </svg>
 }
 
-export default function NetworkTopology({actors,links,current,stepKey,label='Network topology'}:{
+export default function NetworkTopology({actors,links,current,stepKey, speed=1, label='Network topology'}:{
   actors:TraceActor[];links:ReadonlyArray<TraceLink>;current?:Pick<TraceEvent,'label'|'from'|'to'|'stopped'>;
-  stepKey?:string|number;label?:string
+  stepKey?:string|number;speed?:number;label?:string
 }) {
-  const marker=useId()
   const lanes=topologyLanes(actors.length,links)
   const path=current?shortestPath(links,current.from,current.to):[]
-  const active=new Map(path.slice(1).map((node,index)=>{const previous=path[index];return [[Math.min(previous,node),Math.max(previous,node)].join(':'),previous]}))
   const draw=(stacked:boolean)=>{
     const viewWidth=stacked?320:Math.max(450,lanes.length*128)
     const maxPerLane=Math.max(1,...lanes.map(lane=>lane.length))
@@ -70,31 +68,18 @@ export default function NetworkTopology({actors,links,current,stepKey,label='Net
       const across=lane.length===1&&lanes.length===3&&!stacked?(column===1?.39:.59):(row+.5)/lane.length
       return stacked?[across*viewWidth,along*viewHeight]:[along*viewWidth,across*viewHeight]
     })
-    const prefix=marker+(stacked?'stack':'wide')
-    const motionId=prefix+'-motion'
-    const duration=Math.min(.9,.45*path.length)+'s' 
+    const duration=Math.min(2, .65+path.length*.27)/speed+'s'
     return <div className={'network-topology-map '+(stacked?'topology-stack':'topology-wide')}
       style={{'--topology-aspect':viewWidth+'/'+viewHeight} as CSSProperties}>
       <svg aria-hidden="true" viewBox={'0 0 '+viewWidth+' '+viewHeight}>
-        <defs><marker id={prefix} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 9 5 L 0 9" fill="none" stroke="context-stroke" strokeWidth="1.6"/></marker></defs>
-        {links.map(([a,b])=>{
-          const key=[Math.min(a,b),Math.max(a,b)].join(':')
-          const source=active.get(key)
-          const start=source===b?b:a
-          const finish=start===a?b:a
-          const [x,y]=places[start]
-          const [u,v]=places[finish]
-          const fraction=stacked?.40:.42
-          const midX=x+(u-x)*fraction
-          const midY=y+(v-y)*fraction
-          const dx=u-x,dy=v-y
-          const d='M '+(x+dx*.12)+' '+(y+dy*.12)+' L '+midX+' '+midY+' L '+(u-dx*.12)+' '+(v-dy*.12)
-          return <path key={source===undefined?key:key+'-'+stepKey} d={d} className="topology-link" data-active={source!==undefined}
-            markerMid={source!==undefined?'url(#'+prefix+')':undefined} vectorEffect="non-scaling-stroke"/>
+        {links.map(([from,to])=>{
+          const [x,y]=places[from]
+          const [u,v]=places[to]
+          return <line key={from+':'+to} x1={x} y1={y} x2={u} y2={v}
+            className="topology-link" vectorEffect="non-scaling-stroke"/>
         })}
-        {path.length>1&&<circle className="topology-packet" r="5" key={stepKey} visibility="hidden">
-          <set attributeName="visibility" to="visible" begin={motionId+'.begin'} dur={duration}/>
-          <animateMotion id={motionId} begin="indefinite" dur={duration} path={'M '+path.map(index=>places[index].join(' ')).join(' L ')}
+        {path.length>1&&<circle className="topology-packet" r="6" key={stepKey} style={{animationDuration:duration}}>
+          <animateMotion begin="indefinite" dur={duration} fill="freeze" path={'M '+path.map(index=>places[index].join(' ')).join(' L ')}
             ref={element=>{(element as SVGAnimationElement|null)?.beginElement?.()}}/>
         </circle>}
       </svg>
@@ -111,7 +96,7 @@ export default function NetworkTopology({actors,links,current,stepKey,label='Net
   const location=current&&(current.from===current.to?'At '+actors[current.from].name:path.map(index=>actors[index].name).join(' → '))
   return <div className="network-topology" aria-label={label} role="group">
     <div className="topology-caption"><b>{current?.label??'Select a step to see the path'}</b>{location&&<span>{location}</span>}</div>
-    {links.length>0&&<p className="topology-key">Solid arrow · this step. Dashed link · other links in the setup.</p>}
+    {path.length>1&&<p className="topology-key">The dot follows the packet along the dashed links.</p>}
     {draw(false)}
     {draw(true)}
   </div>

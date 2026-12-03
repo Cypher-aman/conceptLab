@@ -103,7 +103,7 @@ export default function TracePlayer({actors,events,title='Trace replay',onSelect
             <button disabled={position===first&&!playing} onClick={()=>chooseEvent(first)}>Start over</button>
           </div>
         {renderFrame ? renderFrame(position) : view==='network' ?
-          <NetworkTopology actors={networkActors??actors} links={links} current={current} stepKey={position}
+          <NetworkTopology actors={networkActors??actors} links={links} current={current} stepKey={position} speed={playing?speed:1}
             label="Network topology"/>
         :
         <div className="trace-sequence" style={{'--actors':actors.length} as CSSProperties}>
