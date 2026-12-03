@@ -50,6 +50,8 @@ const terms:Term[] = [
   {name:'TIME-WAIT',meaning:'A short period after closing during which TCP keeps state so it can deal with delayed closing messages.',match:/TIME[-_]WAIT/i},
   {name:'DNS',meaning:'The system a browser uses to look up information about a name, such as the IP address of shop.example.'},
   {name:'Resolver and authority',meaning:'The resolver answers the device’s question from memory or asks another DNS server. The authority is the source responsible for a particular name.',match:/\bresolver\b|\bauthorit(?:y|ative)\b/i},
+  {name:'DNS referral',meaning:'Directions to another DNS server. The resolver follows them to get closer to the server that can answer.',match:/\breferral\b|\broot server\b|\btop-level server\b/i},
+  {name:'A record',meaning:'A DNS record that gives the IPv4 address for a name.',match:/\bA record\b|\bIN A \d|\bQTYPE A\b/i},
   {name:'Cache',meaning:'A copy kept for later reuse. A cache hit means the stored copy was available for this request.',match:/\bcach(?:e|es|ed|ing)\b/i},
   {name:'TLS',meaning:'The protocol that protects application data in transit and lets the client verify the server’s identity.'},
   {name:'Certificate',meaning:'A signed document associating a public key with names. The browser checks those names and whether it trusts the signing chain.',match:/\bcertificat\w*\b|\bSAN\b|\bissuer\b/i},

@@ -18,6 +18,9 @@ const event=(from:number,to:number,label:string,detail:string,fields?:string):Tr
     : fields?.startsWith('TCP') ? 'TCP' : 'HTTP'
   return {from,to,label,detail,fields,protocol,visibility:from===to?'No packet':'Visible in this example'}
 }
+const dnsStep=(from:number,to:number,label:string,detail:string,fields:string):TraceEvent=>({
+  ...event(from,to,label,detail,fields),protocol:from===to?'DNS cache':'DNS',
+})
 const lookup=[
   event(0,1,'DNS query','The browser needs an address before it can open a connection.','QNAME shop.example.\nQTYPE A'),
   event(1,0,'DNS answer','The resolver returns the address to contact.','shop.example. 60 IN A 203.0.113.80'),
@@ -42,11 +45,17 @@ const scenarios:Record<string,Scenario> = {
     ...(cached?[event(0,0,'Read cached DNS answer','The browser already has the address, so there is no DNS packet for this visit.','shop.example → 203.0.113.80')]:lookup),
     ...handshake(2),...request(cached),
   ]},
-  dns:{actors:[browser,resolver,{name:'Authoritative server',address:'198.51.100.53'}],title:'Follow a DNS lookup',options:['Answer not cached','Warm resolver cache'],events:cached=>[
+  dns:{actors:[browser,resolver,{name:'Root server'},{name:'Top-level server'},{name:'Authoritative server',address:'198.51.100.53'}],
+    title:'Follow a DNS lookup from the browser to the source of the answer',
+    options:['Resolver starts without saved answers','Resolver already has the address'],events:cached=>[
     lookup[0],
-    ...(cached?[event(1,1,'Cache hit','The resolver has an unexpired answer and can respond immediately.','Remaining TTL: 20 seconds')]:[
-      event(1,2,'Query the authority','The resolver already knows which server handles this domain and asks it for the address.','QNAME shop.example.\nQTYPE A'),
-      event(2,1,'Authoritative answer','The source of the record provides a value and TTL.','shop.example. 60 IN A 203.0.113.80'),
+    ...(cached?[dnsStep(1,1,'Resolver finds a saved answer','The resolver has an answer whose lifetime has not expired. It can answer the browser without asking another server.','Remaining TTL: 20 seconds')]:[
+      dnsStep(1,2,'Resolver asks a root server','The resolver has no answer or saved directions for this lookup. A root server is its starting point. In this teaching network .example represents the last part of the name.', 'DNS question: shop.example. A'),
+      dnsStep(2,1,'Root server points to the top-level server','The root server tells the resolver which server is responsible for the last part of the name. This reply is directions to another server, called a referral.', 'Referral to the server for .example'),
+      dnsStep(1,3,'Resolver asks the top-level server','The resolver asks the server it just learned about. This server knows where to find the source for shop.example.', 'DNS question: shop.example. A'),
+      dnsStep(3,1,'Top-level server points to the authority','The top-level server returns another referral. The resolver now knows which server publishes the records for shop.example.', 'Referral to the shop.example authoritative server'),
+      dnsStep(1,4,'Resolver asks the authoritative server','This is the server responsible for publishing the address. The resolver asks for an A record, which maps a name to an IPv4 address.','DNS question: shop.example. A'),
+      dnsStep(4,1,'Authority returns the IPv4 address','The server returns the address and says how long the resolver may reuse it. That lifetime is called the TTL.','shop.example. 60 IN A 203.0.113.80'),
     ]),
     cached?{...lookup[1],fields:'shop.example. 20 IN A 203.0.113.80'}:lookup[1],
   ]},
