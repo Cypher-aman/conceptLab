@@ -15,3 +15,13 @@ Start with a visible, familiar example and one question someone can answer witho
 Give each small scene a before-state, a learner action and an explained after-state. Offer a combined replay with pause and manual advancement. End with a fresh input that tests the same principle. Keep advanced controls available separately. Add small manipulable figures to relevant document sections when code or terminology introduces another mechanism.
 
 These choices draw on the Institute of Education Sciences practice guide [Organizing Instruction and Study to Improve Student Learning](https://ies.ed.gov/ncee/wwc/PracticeGuide/1) and Mayer and Fiorella's [Principles for Managing Essential Processing in Multimedia Learning](https://www.cambridge.org/core/books/abs/cambridge-handbook-of-multimedia-learning/principles-for-managing-essential-processing-in-multimedia-learning/A9E77D0172F905AC957689D1771E2888).
+
+## Add an in-lesson lab
+
+Use the lab model in `src/labs/model.ts` when a learner needs to diagnose or tune a system. Register the case by lesson slug in `src/labs/network.ts` or add a model that computes results from learner inputs. `LessonLab` handles controls, replay, trace inspection, evidence selection, and verification.
+
+1. State the learner’s task and give them a reproducible starting condition.
+2. Record the evidence they would inspect in a real tool, such as request timings, a routing decision, or a protocol response.
+3. Give the learner a control that affects the model. Let them rerun the exact same case with that one change.
+4. Require evidence for the diagnosis and explain why an incorrect diagnosis does not fit the trace.
+5. Verify the outcome against the original run. Label simulated evidence and separate measured timings from steps that merely show ordering.

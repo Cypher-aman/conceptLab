@@ -1,0 +1,25 @@
+.lesson-lab{margin:16px 0;border:1px solid var(--line);border-radius:14px;background:var(--sheet);padding:clamp(12px,3vw,24px)}
+.lab-intro>p:first-child,.lab-scenario{font-weight:650;color:var(--muted)}
+.lab-intro h2{margin:.25rem 0 .5rem}
+.lab-toolbar,.lab-tabs,.lab-scenario{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.lab-toolbar label{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.lesson-lab button,.lesson-lab select{min-height:44px;max-width:100%;white-space:normal}
+.lab-inspector{border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.lab-inspector-title{display:flex;justify-content:space-between;gap:8px;background:var(--tint);padding:10px 12px}
+.lab-empty,.lab-detail{padding:12px}
+.lab-requests,.lab-phases{list-style:none;margin:0;padding:0}
+.lab-request,.lab-phases button{width:100%;border-radius:0;text-align:left;display:grid;gap:7px}
+.lab-request{grid-template-columns:minmax(0,1.3fr) minmax(42px,2fr) auto;align-items:center;border-width:0 0 1px;overflow-wrap:anywhere}
+.lab-waterfall{height:15px;position:relative;background:var(--tint);border-radius:3px}
+.lab-waterfall i{position:absolute;height:100%;border-radius:2px;background:#467fbd;transform-origin:left;animation:lab-record .42s ease-out both}
+.lab-waterfall i:nth-child(2n){background:#2b8b83}.lab-waterfall i:nth-child(3n){background:#aa572b}.lab-waterfall i:nth-child(4n){background:#835aa7}.lab-waterfall i:nth-child(5n){background:#327589}
+@keyframes lab-record{from{transform:scaleX(0)}}
+.lab-phases button{grid-template-columns:minmax(0,1fr) auto;padding:9px}
+.lab-phases small{grid-column:1/-1;font:normal .92rem/1.45 var(--sans)}
+.lab-detail pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.lab-result{margin-top:12px}
+@media(prefers-reduced-motion:reduce){.lab-waterfall i{animation:none}}
+.lab-browser{border:1px solid var(--line);border-radius:9px;margin-block:10px;overflow:hidden}
+.lab-address{background:var(--tint);padding:7px 12px;overflow-wrap:anywhere;font-weight:600}
+.lab-page{min-height:76px;padding:12px;display:grid;align-content:center;gap:4px}
+.lab-page span{color:var(--muted)}

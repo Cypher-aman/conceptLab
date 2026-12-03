@@ -1,3 +1,5 @@
+import LessonLab from './labs/LessonLab'
+import { getLessonLabs } from './labs/network'
 import CourseJourney, { hasCourseJourney } from './network/CourseJourney'
 import NetworkJourney, { hasNetworkJourney } from './network/NetworkJourney'
 import PhotoJourney from './stories/PhotoJourney'
@@ -307,7 +309,8 @@ function Lesson({
   const target = anchor || 'opening'
   const photoJourney = c.slug === 'network-layers'
   const networkJourney = hasNetworkJourney(c.slug)
-  const hasGuide = photoJourney || networkJourney || hasCourseJourney(c.slug) || isTopic(c.slug)
+  const lessonLabs = getLessonLabs(c.slug)
+  const hasGuide = Boolean(lessonLabs) || photoJourney || networkJourney || hasCourseJourney(c.slug) || isTopic(c.slug)
   useEffect(() => {
     const section = document.getElementById(target)
     const notes = section?.closest('details.lesson-notes')
@@ -356,6 +359,7 @@ function Lesson({
           : info?.outcome ?? c.summary}</p>
         {saveButton(c.id, 'Save lesson')}
       </section>
+      {lessonLabs && <LessonLab key={c.id} cases={lessonLabs} />}
       {hasGuide && (
         <div id="visual-guide">
           {hasCourseJourney(c.slug) && <CourseJourney key={c.id} slug={c.slug} />}

@@ -1,0 +1,407 @@
+{
+  "network-basics": {
+    "title": "Printer works, website fails",
+    "setting": "Uplink cable",
+    "bad": "Unplugged",
+    "good": "Connected",
+    "phases": [
+      "Home router",
+      "Internet uplink",
+      "Remote server"
+    ],
+    "setup": "The job reaches the gateway.",
+    "failure": "The router has no uplink to the remote network.",
+    "fix": "The router forwards the request upstream.",
+    "fail": "A local print job still works. The browser request times out.",
+    "success": "The remote server responds through the router."
+  },
+  "link-performance": {
+    "title": "A slow file transfer",
+    "setting": "Link rate",
+    "bad": "1 Mb/s",
+    "good": "10 Mb/s",
+    "phases": [
+      "File ready",
+      "Transmit 10 kB",
+      "Propagate last bit"
+    ],
+    "setup": "The file is 80,000 bits.",
+    "failure": "Putting 80,000 bits on a 1 Mb/s link takes 80 ms.",
+    "fix": "Putting the same bits onto 10 Mb/s takes 8 ms.",
+    "fail": "The transfer takes 81 ms over a 200 km link.",
+    "success": "The transfer takes 9 ms. The last bit still travels for 1 ms.",
+    "times": [
+      80,
+      8,
+      1
+    ]
+  },
+  "queues-and-jitter": {
+    "title": "A full waiting line",
+    "setting": "Offered load",
+    "bad": "6 packets/s",
+    "good": "4 packets/s",
+    "phases": [
+      "Arrival rate",
+      "Buffer occupancy",
+      "Delivery"
+    ],
+    "setup": "The link can serve 4 packets/s.",
+    "failure": "The offered rate is higher than service. The queue fills and begins dropping arrivals.",
+    "fix": "Arrivals match service in this model, so congestion falls as earlier queued work drains.",
+    "fail": "Some packets are dropped when the buffer fills.",
+    "success": "A fresh run at the lower offered load serves all arrivals."
+  },
+  "network-layers": {
+    "title": "A local frame goes to the wrong device",
+    "setting": "Frame destination",
+    "bad": "Remote host",
+    "good": "Home router",
+    "phases": [
+      "IP destination",
+      "Local frame label",
+      "Router read"
+    ],
+    "setup": "The packet names the remote server.",
+    "failure": "The remote server is outside this link. The frame must name the local gateway.",
+    "fix": "The link-layer destination is now the router, while the inner packet still names the server.",
+    "fail": "The router never receives the packet.",
+    "success": "The router opens the frame and forwards the packet."
+  },
+  "local-ethernet": {
+    "title": "An unexpected copy arrives at C",
+    "setting": "Forwarding table",
+    "bad": "Empty",
+    "good": "B learned on port 2",
+    "phases": [
+      "A transmits",
+      "Destination lookup",
+      "Egress copies"
+    ],
+    "setup": "A sends an Ethernet frame addressed to B.",
+    "failure": "B has no table entry, so the switch floods other ports in the VLAN.",
+    "fix": "The switch has learned which port reaches B.",
+    "fail": "Both B and C see the frame. Only B accepts it.",
+    "success": "Only B receives a copy."
+  },
+  "vlans-and-loops": {
+    "title": "The guest network disappears between switches",
+    "setting": "Inter-switch link",
+    "bad": "Access VLAN 10",
+    "good": "Trunk with VLANs 10 and 20",
+    "phases": [
+      "Guest device",
+      "Trunk membership",
+      "Second switch"
+    ],
+    "setup": "The guest device belongs to VLAN 20.",
+    "failure": "The inter-switch link carries only VLAN 10.",
+    "fix": "VLAN 20 is allowed and identified by its tag.",
+    "fail": "VLAN 20 traffic stops at the first switch.",
+    "success": "Both guest switches can exchange VLAN 20 frames."
+  },
+  "wireless-access": {
+    "title": "Retrying a Wi-Fi frame",
+    "setting": "Interference",
+    "bad": "An interfering transmission",
+    "good": "Clear channel",
+    "phases": [
+      "A transmits",
+      "Frame acknowledgment",
+      "Airtime used"
+    ],
+    "setup": "A sends the same type of frame in both runs.",
+    "failure": "A misses the acknowledgment and retries after waiting.",
+    "fix": "A receives the acknowledgment on the first attempt.",
+    "fail": "The delivery uses more airtime than one successful attempt.",
+    "success": "The frame arrives on the first attempt."
+  },
+  "wireless-mobility": {
+    "title": "A laptop loses Wi-Fi in the next room",
+    "setting": "SSID on nearby AP",
+    "bad": "Different network",
+    "good": "Same SSID and subnet",
+    "phases": [
+      "Laptop moves",
+      "Available access point",
+      "Application"
+    ],
+    "setup": "The first access point fades as the laptop moves.",
+    "failure": "The nearby AP advertises a different network from the saved profile.",
+    "fix": "The laptop can roam to an AP using the saved network.",
+    "fail": "The example has no usable association.",
+    "success": "The laptop reassociates on the same subnet and keeps its IP."
+  },
+  "ip-subnets": {
+    "title": "Printer moves outside the local prefix",
+    "setting": "Laptop prefix",
+    "bad": "/25",
+    "good": "/24",
+    "phases": [
+      "Destination .140",
+      "Local range test",
+      "First hop"
+    ],
+    "setup": "The laptop remains 192.168.1.20.",
+    "failure": "The local range ends at .127. The printer is outside it.",
+    "fix": "The local range ends at .255. The printer is inside it.",
+    "fail": "The laptop needs a gateway, which is absent in this scenario.",
+    "success": "The laptop can resolve the printer and send directly."
+  },
+  "address-planning": {
+    "title": "Two office ranges overlap",
+    "setting": "Guest network",
+    "bad": "192.168.1.32/27",
+    "good": "192.168.1.64/26",
+    "phases": [
+      "Staff subnet",
+      "Guest range check",
+      "Allocator"
+    ],
+    "setup": "Staff uses 192.168.1.0/26, ending at .63.",
+    "failure": "The guest range .32–.63 overlaps the staff range.",
+    "fix": "The guest range .64–.127 starts after the staff range.",
+    "fail": "The allocator rejects the overlapping plan.",
+    "success": "Both groups get separate ranges."
+  },
+  "join-network": {
+    "title": "Wi-Fi connected, no usable IPv4 address",
+    "setting": "DHCP service",
+    "bad": "Unavailable",
+    "good": "Responding",
+    "phases": [
+      "Association",
+      "DHCP exchange",
+      "Network configuration"
+    ],
+    "setup": "Wi-Fi association succeeded.",
+    "failure": "No DHCP offer arrives in this model.",
+    "fix": "The laptop receives an offer and confirms the lease.",
+    "fail": "The laptop cannot use the expected IPv4 settings.",
+    "success": "The lease provides a usable address and local prefix."
+  },
+  "ipv6-neighbor-discovery": {
+    "title": "IPv6 has no default router",
+    "setting": "Router Advertisements",
+    "bad": "Disabled",
+    "good": "Enabled",
+    "phases": [
+      "Link-local address",
+      "Router discovery",
+      "Remote IPv6 destination"
+    ],
+    "setup": "The laptop can already communicate on-link.",
+    "failure": "No advertisement supplies a default router.",
+    "fix": "An advertisement with nonzero router lifetime supplies the default route.",
+    "fail": "The example cannot route off-link.",
+    "success": "The first remote IPv6 packet can use the learned router."
+  },
+  "local-delivery-lab": {
+    "title": "The print job stops at neighbor discovery",
+    "setting": "Printer connection",
+    "bad": "Disconnected",
+    "good": "Connected",
+    "phases": [
+      "Laptop can use IPv4",
+      "ARP reply",
+      "Print delivery"
+    ],
+    "setup": "The laptop has a lease and the printer is on the same subnet.",
+    "failure": "No device answers for the printer’s IP.",
+    "fix": "The printer supplies its hardware address in an ARP reply.",
+    "fail": "The laptop cannot build the local frame for the printer.",
+    "success": "The local frame reaches the printer."
+  },
+  "ip": {
+    "title": "A packet expires on the way",
+    "setting": "Incoming TTL",
+    "bad": "1",
+    "good": "3",
+    "phases": [
+      "Router receives packet",
+      "Hop budget",
+      "Forwarding"
+    ],
+    "setup": "The destination and selected route are identical.",
+    "failure": "The router reduces TTL to zero and discards the packet.",
+    "fix": "The router decrements TTL and still has a positive hop budget.",
+    "fail": "The router may return ICMP Time Exceeded.",
+    "success": "The packet continues to the next hop."
+  },
+  "forwarding-and-mtu": {
+    "title": "A large packet cannot cross the next link",
+    "setting": "IPv6 packet size",
+    "bad": "1500 bytes",
+    "good": "1280 bytes",
+    "phases": [
+      "Router selects route",
+      "Outgoing MTU",
+      "Next link"
+    ],
+    "setup": "The same prefix and next hop win in both runs.",
+    "failure": "The selected link accepts at most 1280 bytes. IPv6 routers cannot fragment the forwarded packet.",
+    "fix": "The packet fits this link without fragmentation.",
+    "fail": "The router drops the packet and returns Packet Too Big.",
+    "success": "The smaller packet crosses the link."
+  },
+  "route-learning": {
+    "title": "Traffic stops after the primary link fails",
+    "setting": "Internal backup path",
+    "bad": "Unavailable",
+    "good": "Available",
+    "phases": [
+      "Primary link",
+      "Route recomputation",
+      "Next hop"
+    ],
+    "setup": "The original link is down in both runs.",
+    "failure": "No alternate path remains after recomputation.",
+    "fix": "The router installs the remaining path after convergence.",
+    "fail": "The destination is unreachable.",
+    "success": "The backup path restores reachability after convergence."
+  },
+  "udp": {
+    "title": "Datagram reaches the wrong application port",
+    "setting": "Destination port",
+    "bad": "4001",
+    "good": "4000",
+    "phases": [
+      "IP delivered",
+      "UDP socket lookup",
+      "Game process"
+    ],
+    "setup": "The data reaches the intended computer.",
+    "failure": "No UDP socket is listening on 4001.",
+    "fix": "The game has a socket bound to port 4000.",
+    "fail": "The game receives no datagram.",
+    "success": "The game reads one datagram with its boundary intact."
+  },
+  "tcp": {
+    "title": "The application waits for a missing range",
+    "setting": "Middle bytes",
+    "bad": "Lost",
+    "good": "Retransmitted",
+    "phases": [
+      "First bytes arrive",
+      "Receive gap",
+      "Application read"
+    ],
+    "setup": "Bytes 1–4 are available.",
+    "failure": "Bytes 9–12 are buffered behind missing bytes 5–8.",
+    "fix": "Retransmitted bytes fill the missing range.",
+    "fail": "The application can read only the contiguous first bytes.",
+    "success": "All 12 bytes are now available in order."
+  },
+  "tcp-close": {
+    "title": "A sender stalls while the receiver is busy",
+    "setting": "Receiver application",
+    "bad": "Paused",
+    "good": "Reading",
+    "phases": [
+      "Bytes arrive",
+      "Advertised receive window",
+      "Sender"
+    ],
+    "setup": "The connection is still established.",
+    "failure": "The buffer filled, so the receiver advertised a zero window.",
+    "fix": "The app drained data from the buffer, freeing room.",
+    "fail": "The sender waits for room before sending more ordinary data.",
+    "success": "The receive window opens and sending continues."
+  },
+  "dns": {
+    "title": "Some users still reach the old server",
+    "setting": "Seconds since first cache fill",
+    "bad": "30 seconds",
+    "good": "65 seconds",
+    "phases": [
+      "Authoritative answer",
+      "Recursive cache",
+      "Client address"
+    ],
+    "setup": "The authoritative address was changed to .20.",
+    "failure": "The old .10 answer is cached with a 60-second TTL.",
+    "fix": "The old cached entry expired and the next lookup gets .20.",
+    "fail": "This client still uses the old address.",
+    "success": "This client sees the updated address."
+  },
+  "tls": {
+    "title": "A trusted certificate fails verification",
+    "setting": "Certificate name",
+    "bad": "images.example",
+    "good": "shop.example",
+    "phases": [
+      "Handshake begins",
+      "Hostname check",
+      "HTTP request"
+    ],
+    "setup": "The requested host is shop.example. The certificate chain is trusted in both runs.",
+    "failure": "The certificate does not cover shop.example.",
+    "fix": "The certificate covers shop.example and the other checks pass.",
+    "fail": "The browser stops before sending the HTTP request.",
+    "success": "The protected request can proceed."
+  },
+  "http": {
+    "title": "An unchanged stylesheet downloads twice",
+    "setting": "Client revalidation",
+    "bad": "No validator sent",
+    "good": "Send If-None-Match",
+    "phases": [
+      "Cached style",
+      "Request headers",
+      "Response"
+    ],
+    "setup": "The stale CSS has the same version as the current server resource.",
+    "failure": "The unconditional request does not tell the server which version the browser has.",
+    "fix": "The ETag matches the version already stored in the browser.",
+    "fail": "The server returns 200 with the stylesheet body.",
+    "success": "The server returns 304 and the browser reuses its cached body."
+  },
+  "app-patterns": {
+    "title": "The live call pauses after late media",
+    "setting": "Late frame policy",
+    "bad": "Wait for every frame",
+    "good": "Skip past deadline",
+    "phases": [
+      "Media frame misses deadline",
+      "Playout decision",
+      "Listener"
+    ],
+    "setup": "A new frame is ready while an old frame is late.",
+    "failure": "The player delays current media while waiting for an expired frame.",
+    "fix": "The player uses the next timely frame.",
+    "fail": "The call stalls under the wait policy.",
+    "success": "The call continues with a brief gap."
+  },
+  "network-boundaries": {
+    "title": "A reply is translated but blocked",
+    "setting": "Inbound firewall decision",
+    "bad": "Deny established reply",
+    "good": "Permit established reply",
+    "phases": [
+      "Reply reaches gateway",
+      "Firewall state check",
+      "Laptop"
+    ],
+    "setup": "The response matches the NAT mapping and is translated.",
+    "failure": "The firewall rules deny the reply in this scenario.",
+    "fix": "The policy permits replies belonging to this established flow.",
+    "fail": "The laptop receives no reply.",
+    "success": "The translated reply reaches the original socket."
+  },
+  "cloud-networking": {
+    "title": "Java health check fails at the private subnet",
+    "setting": "Target rule",
+    "bad": "Deny balancer connection",
+    "good": "Allow balancer on app port",
+    "phases": [
+      "Browser to public balancer",
+      "Balancer to target",
+      "Java service"
+    ],
+    "setup": "The public load balancer can terminate browser TLS.",
+    "failure": "The private target does not accept the balancer’s connection on the health-check port.",
+    "fix": "The target permits the balancer on the configured application port.",
+    "fail": "The balancer has no healthy target in this scenario.",
+    "success": "Health checks pass and the balancer can serve the browser request."
+  }
+}
