@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type CSSProperties } from 'react'
 import './trace-player.css'
 
 export type TraceActor = { name:string; address?:string; kind?:'client'|'server'|'router' }
@@ -14,25 +14,29 @@ function Device({kind}:{kind: NonNullable<TraceActor['kind']>}) {
   </svg>
 }
 
-export default function TracePlayer({actors,events,title='Trace replay',onSelect,summary,transit}:{
+export default function TracePlayer({actors,events,title='Trace replay',onSelect,summary,transit,setup,scenario}:{
   actors:TraceActor[];events:TraceEvent[];title?:string;
   onSelect?:(index:number)=>void;summary?:{title:string;detail:string};
-  transit?:{name:string;detail:string}
+  transit?:{name:string;detail:string};setup?:ReactNode;scenario?:string
 }) {
   const first=events.length ? 0 : -1
   const [position,setPosition] = useState(first)
   const [playing,setPlaying] = useState(false)
   const [speed,setSpeed] = useState(1)
-  const [view,setView] = useState<'network'|'sequence'>('network')
+  const [view,setView] = useState<'walkthrough'|'inspector'>('walkthrough')
   const sequenceList=useRef<HTMLOListElement>(null)
   const records=useRef<HTMLDivElement>(null)
   const detailsId=useId()
   const current=events[position]
   const phases=Array.from(new Set(events.flatMap(event=>event.phase?[event.phase]:[])))
   const hasPacketFields=events.some(event=>event.protocol)
-  const networkTrace=hasPacketFields || events.some(event=>event.from!==event.to)
   const last=position===events.length-1
   const movement=actors.length>1 ? 100/(actors.length-1) : 0
+
+  useLayoutEffect(()=>{
+    setPlaying(false)
+    setPosition(first)
+  },[first,scenario])
 
   useEffect(()=>{
     if (!playing) return
@@ -65,34 +69,65 @@ export default function TracePlayer({actors,events,title='Trace replay',onSelect
 
   const packetName = current ? actors[current.from]?.name+(current.from!==current.to?' → '+actors[current.to]?.name:'') : ''
   const selectedPhase = current?.phase
+  const stage=selectedPhase ? phases.indexOf(selectedPhase)+1 : 0
+  const advance=() => select(last ? first : position+1)
+  const changeView=(next: typeof view) => {
+    setPlaying(false)
+    setView(next)
+  }
+
+  const explanation = <aside className="trace-detail" aria-labelledby={detailsId} aria-live={playing?'off':'polite'}>
+    <p className="trace-endpoints">{selectedPhase ?? title}</p>
+    <h4 id={detailsId}>{current?.label ?? 'Choose a message'}</h4>
+    {current ? <>
+      <p className="trace-direction">{packetName}</p>
+      <p className="trace-explanation">{current.detail}</p>
+      {current.visibility && <p className="trace-visibility">{current.protocol} · {current.visibility}</p>}
+      {view==='inspector' && current.fields && <pre>{current.fields}</pre>}
+    </> : <p>Run an attempt to inspect the messages.</p>}
+  </aside>
+
   return <section className="trace-player" aria-label={title}>
-    <header className="trace-header"><h3>{title}</h3><span>{current ? 'Message '+(position+1)+' of '+events.length : 'Ready'}</span></header>
-    <div className="trace-workbench" data-phased={phases.length>0}>
-      {phases.length>0 && <nav className="trace-phases" aria-label="Connection phases">
-        <h4>Connection stages</h4>
-        {phases.map((phase,i)=><button key={phase} aria-current={selectedPhase===phase?'step':undefined}
-          onClick={()=>select(events.findIndex(event=>event.phase===phase))}><span>{i+1}</span>{phase}</button>)}
+    <header className="trace-header">
+      <div className="trace-modes" aria-label="Lab views">
+        <button aria-pressed={view==='walkthrough'} onClick={()=>changeView('walkthrough')}>Walkthrough</button>
+        <button aria-pressed={view==='inspector'} onClick={()=>changeView('inspector')}>Inspector</button>
+      </div>
+      {setup}
+    </header>
+    {view==='walkthrough' ? <>
+      {phases.length>0 && <nav className="trace-stagebar" aria-label="Connection progress">
+        <span>Stage {stage} of {phases.length}</span>
+        <div className="trace-stage-progress" aria-hidden="true">{phases.map((phase,i)=><i key={phase} data-seen={i<stage}/>)}</div>
+        <label>Jump to <select value={selectedPhase ?? ''} onChange={e=>select(events.findIndex(event=>event.phase===e.target.value))}>
+          {phases.map(phase=><option key={phase}>{phase}</option>)}
+        </select></label>
       </nav>}
-      <div className="trace-visual">
-        {networkTrace && <div className="trace-view" aria-label="Trace view">
-          <button aria-pressed={view==='network'} onClick={()=>setView('network')}>Network</button>
-          <button aria-pressed={view==='sequence'} onClick={()=>setView('sequence')}>Sequence</button>
-        </div>}
-        {view==='network' ? <div className="trace-canvas" style={{'--trace-divisor':actors.length*2} as CSSProperties} aria-label="Event diagram">
-          <div className="trace-message" data-stopped={current?.stopped || undefined}>
-            <b>{current?.label ?? 'Select a message'}</b>{packetName && <span>{packetName}</span>}
-          </div>
-          <div className="trace-track" aria-hidden="true">
-            {current && <i key={position} data-stopped={current.stopped || undefined}
-              style={{'--origin':current.from*movement+'%','--destination':current.to*movement+'%','--travel':Math.min(750,750/speed)+'ms'} as CSSProperties}/>}
-          </div>
-          {transit && <div className="trace-transit"><Device kind="router"/><b>{transit.name}</b><span>{transit.detail}</span></div>}
-          <div className="trace-actors" style={{'--actors':actors.length} as CSSProperties}>
-            {actors.map(({name,address,kind},i)=><div key={name} data-active={current && (current.from===i || current.to===i)}>
-              <Device kind={kind ?? (i===0 ? 'client' : 'server')}/><b>{name}</b>{address && <code>{address}</code>}
-            </div>)}
-          </div>
-        </div> : <div className="trace-sequence" style={{'--actors':actors.length} as CSSProperties}>
+      {explanation}
+      <div className="trace-canvas" style={{'--trace-divisor':actors.length*2} as CSSProperties} aria-label="Message path">
+        <div className="trace-message" data-stopped={current?.stopped || undefined}>
+          <b>{current?.label ?? 'Select a message'}</b>{packetName && <span>{packetName}</span>}
+        </div>
+        <div className="trace-track" aria-hidden="true">
+          {current && <i key={position} data-stopped={current.stopped || undefined}
+            style={{'--origin':current.from*movement+'%','--destination':current.to*movement+'%','--travel':Math.min(750,750/speed)+'ms'} as CSSProperties}/>}
+        </div>
+        {transit && <div className="trace-transit"><Device kind="router"/><b>{transit.name}</b><span>{transit.detail}</span></div>}
+        <div className="trace-actors" style={{'--actors':actors.length} as CSSProperties}>
+          {actors.map(({name,address,kind},i)=><div key={name} data-active={current && (current.from===i || current.to===i)}>
+            <Device kind={kind ?? (i===0 ? 'client' : 'server')}/><b>{name}</b>{address && <code>{address}</code>}
+          </div>)}
+        </div>
+      </div>
+      {last && summary && <div className="trace-summary" role="status"><h4>{summary.title}</h4><p>{summary.detail}</p></div>}
+      <footer className="trace-guided-controls" aria-label="Walkthrough controls">
+        <button disabled={position<=first} onClick={()=>select(position-1)}>← Back</button>
+        <span>{current ? (position+1)+' / '+events.length : 'Ready'}</span>
+        <button className="primary" disabled={!events.length} onClick={advance}>{last?'Start over':'Next message →'}</button>
+      </footer>
+    </> : <>
+      <div className="trace-inspector">
+        <div className="trace-sequence" style={{'--actors':actors.length} as CSSProperties}>
           <div className="trace-sequence-head">{actors.map(actor=><b key={actor.name}>{actor.name}</b>)}</div>
           <ol ref={sequenceList}>
             {events.map((event,i)=><li key={i} data-active={i===position} data-seen={i<=position}
@@ -104,42 +139,33 @@ export default function TracePlayer({actors,events,title='Trace replay',onSelect
               </button>
             </li>)}
           </ol>
-        </div>}
-        <div className="trace-transport" aria-label="Playback controls">
-          <button disabled={position<=first} onClick={()=>select(position-1)}>Back</button>
-          <button className="primary" disabled={last} onClick={()=>select(position+1)}>Next message →</button>
-          <button disabled={!events.length} onClick={()=>{
-            if(playing){setPlaying(false);return}
-            if(last){setPosition(first);onSelect?.(first)}
-            setPlaying(true)
-          }}>{playing?'Pause':last&&events.length?'Replay':'Play'}</button>
-          <button disabled={position===first&&!playing} onClick={()=>select(first)}>Reset</button>
-          <label>Speed <select value={speed} onChange={e=>setSpeed(Number(e.target.value))}>
-            <option value={0.5}>0.5×</option><option value={1}>1×</option><option value={2}>2×</option>
-          </select></label>
         </div>
+        {explanation}
       </div>
-      <aside className="trace-detail" aria-labelledby={detailsId} aria-live={playing?'off':'polite'}>
-        <div className="trace-endpoints">{selectedPhase ?? 'Current message'}</div>
-        <h4 id={detailsId}>{current?.label ?? 'Choose a message'}</h4>
-        {current ? <>
-          <p className="trace-direction">{packetName}</p>
-          {current.visibility && <p className="trace-visibility">{current.protocol} · {current.visibility}</p>}
-          <p>{current.detail}</p>
-          {current.fields&&<details className="trace-fields"><summary>Inspect message fields</summary><pre>{current.fields}</pre></details>}
-        </> : <p>Use the playback controls to begin.</p>}
-      </aside>
-    </div>
-    <div className="trace-records" ref={records} tabIndex={0} aria-label={hasPacketFields?'Protocol records':'Trace events'}>
-      <table><caption>{hasPacketFields?'Protocol records':'Trace events'}</caption>
-        <thead><tr><th scope="col">Message</th><th scope="col">Direction</th>{hasPacketFields&&<><th scope="col">Protocol</th><th scope="col">On the wire</th></>}</tr></thead>
-        <tbody>{events.map((event,i)=><tr key={i} data-selected={i===position}>
-          <th scope="row"><button aria-current={i===position?'step':undefined} onClick={()=>select(i)}><span>{i+1}</span>{event.label}</button></th>
-          <td>{actors[event.from].name}{event.to!==event.from&&' → '+actors[event.to].name}</td>
-          {hasPacketFields&&<><td>{event.protocol ?? '—'}</td><td>{event.visibility ?? '—'}</td></>}
-        </tr>)}</tbody>
-      </table>
-    </div>
-    {last && summary && <div className="trace-summary" role="status"><h4>{summary.title}</h4><p>{summary.detail}</p></div>}
+      <div className="trace-transport" aria-label="Playback controls">
+        <button disabled={position<=first} onClick={()=>select(position-1)}>Back</button>
+        <button disabled={last} onClick={()=>select(position+1)}>Step</button>
+        <button disabled={!events.length} onClick={()=>{
+          if(playing){setPlaying(false);return}
+          if(last){setPosition(first);onSelect?.(first)}
+          setPlaying(true)
+        }}>{playing?'Pause':last&&events.length?'Replay':'Play'}</button>
+        <button disabled={position===first&&!playing} onClick={()=>select(first)}>Reset</button>
+        <label>Speed <select value={speed} onChange={e=>setSpeed(Number(e.target.value))}>
+          <option value={0.5}>0.5×</option><option value={1}>1×</option><option value={2}>2×</option>
+        </select></label>
+      </div>
+      <div className="trace-records" ref={records} tabIndex={0} aria-label={hasPacketFields?'Protocol records':'Trace events'}>
+        <table><caption>{hasPacketFields?'Protocol records':'Trace events'}</caption>
+          <thead><tr><th scope="col">Message</th><th scope="col">Direction</th>{hasPacketFields&&<><th scope="col">Protocol</th><th scope="col">On the wire</th></>}</tr></thead>
+          <tbody>{events.map((event,i)=><tr key={i} data-selected={i===position}>
+            <th scope="row"><button aria-current={i===position?'step':undefined} onClick={()=>select(i)}><span>{i+1}</span>{event.label}</button></th>
+            <td>{actors[event.from].name}{event.to!==event.from&&' → '+actors[event.to].name}</td>
+            {hasPacketFields&&<><td>{event.protocol ?? '—'}</td><td>{event.visibility ?? '—'}</td></>}
+          </tr>)}</tbody>
+        </table>
+      </div>
+      {last && summary && <div className="trace-summary" role="status"><h4>{summary.title}</h4><p>{summary.detail}</p></div>}
+    </>}
   </section>
 }
