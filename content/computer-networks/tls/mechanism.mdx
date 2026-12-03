@@ -1,7 +1,30 @@
-TLS provides confidentiality and integrity and normally authenticates the server. The client may signal its requested hostname using SNI and negotiate an application protocol with ALPN.
+### Start with one visit to the shop
 
-The browser validates the certificate chain to a trusted root and checks the hostname and validity period. Key agreement establishes traffic keys.
+You open `https://shop.example/orders`. The browser knows the server’s IP address and opens a TCP connection to port 443. TCP makes an ordered byte stream available. The browser still needs to establish who is listening at the other end and how to protect the bytes it sends. That is the job of TLS.
 
-Session resumption can shorten subsequent handshakes. TLS termination means a proxy decrypts the connection there.
+The lab follows a full TLS 1.3 handshake with an ordinary website certificate. The browser has no client certificate. Its DNS lookup has already finished.
 
-Traffic beyond it needs its own transport protection if required.
+### Follow the decisions in order
+
+| Stage | What actually travels | What the receiving side learns or does |
+| --- | --- | --- |
+| ClientHello | Supported versions, cipher suites, a public key share, the requested name through SNI, and an ALPN offer | The server can pick compatible settings and a certificate for the requested site. |
+| ServerHello | The selected version and cipher suite, plus the server’s public key share | Each peer computes the shared secret locally and derives handshake traffic keys. |
+| EncryptedExtensions | The selected application protocol in this example, `http/1.1` | The browser knows how to speak to the server once TLS is ready for HTTP. |
+| Certificate | The server’s certificate chain inside an encrypted handshake message | The browser verifies trust, validity dates, and whether the requested name appears in the certificate. |
+| CertificateVerify | A signature bound to this handshake, inside an encrypted record | The browser verifies that the peer holds the leaf certificate’s private key and used it for this exchange. |
+| Finished | A keyed check of the handshake transcript in each direction | Each peer checks that the handshake agrees with what it received and that the other peer derived the expected secrets. |
+
+The shared secret and the certificate’s private key stay at the endpoints. On an ordinary packet capture, the first two Hello messages can be decoded in this scenario. After ServerHello, a capture can still show IP addresses, TCP headers, and TLS record metadata. The certificate, alert reasons, and HTTP content require endpoint access or the appropriate session keys to decode.
+
+### From HTTP to shutdown
+
+The browser sends its HTTP request inside protected TLS records. The server replies in the same way. TCP can split a TLS record across multiple segments or carry bytes from several records in one segment. A TLS record is the unit TLS protects. A TCP segment is a piece of the byte stream in transit.
+
+A `close_notify` alert tells the peer that the sender is finished with TLS. The TCP FIN that follows closes one direction of the underlying stream. The lab shows an orderly close in both directions and omits routine TCP acknowledgments for application data.
+
+### Where this flow changes
+
+A resumed session can use a ticket from a previous connection and skip the certificate path shown here. A proxy that terminates TLS is the endpoint for the browser’s connection. Any protection between that proxy and the origin belongs to a separate connection.
+
+[Read the TLS 1.3 specification (RFC 8446)](https://www.rfc-editor.org/rfc/rfc8446)

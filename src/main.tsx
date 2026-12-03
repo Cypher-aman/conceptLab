@@ -39,6 +39,7 @@ import GatewayLab from './labs/GatewayLab'
 import DiagnosticBench from './labs/DiagnosticBench'
 import { diagnosticModels } from './labs/diagnosticModels'
 import { followUps, lessonExercise } from './labs/lessonExercises'
+import TlsLab from './labs/TlsLab'
 import ProtocolTrace, { hasProtocolTrace } from './labs/ProtocolTrace'
 import OsiPlayground from './labs/OsiPlayground'
 import Foundations from './network/Foundations'
@@ -444,6 +445,7 @@ function Index({subject}:{subject?:string}) {
 const labLink = (lesson: Concept) => '#/playground/'+lesson.subjectId+'/'+lesson.slug
 
 function LessonInstrument({lesson:c}:{lesson:Concept}) {
+  if (c.slug === 'tls') return <TlsLab/>
   const bench=instrument(c.slug)
   return <>
     {hasProtocolTrace(c.slug) && <ProtocolTrace slug={c.slug}/>}

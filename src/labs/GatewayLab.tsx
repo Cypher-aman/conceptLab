@@ -58,9 +58,9 @@ export default function GatewayLab() {
               const [from,to]=packet.direction==='In' ? hops : [...hops].reverse()
               return {from,to,label:packet.at+' · '+packet.flag,
                 detail:packet.direction==='In' ? 'Packet reaches the gateway on its '+packet.at+' interface.' : 'Gateway forwards the packet out its '+packet.at+' interface.',
-                fields:packet.from+' → '+packet.to}
+                fields:packet.from+' → '+packet.to, protocol:'TCP',visibility:'Visible header'}
             }),
-            ...(!capture.delivered ? [{from:1,to:1,label:capture.decision,stopped:true,
+            ...(!capture.delivered ? [{from:1,to:1,label:capture.decision,stopped:true,protocol:'Gateway decision',visibility:'No packet forwarded',
               detail:capture.mapping?'The gateway’s forwarding policy drops the translated reply.':'The gateway has lost the reverse mapping for this reply.'}] : []),
           ]}/>}
         {panel==='Packet capture' && <>

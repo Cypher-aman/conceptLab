@@ -34,3 +34,34 @@
 .protocol-trace {background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:clamp(10px,2vw,22px);margin:0 0 16px}
 .protocol-trace>label {display:block;margin:12px 0}
 @media(max-width:560px){.trace-timeline{grid-template-columns:1fr}.trace-timeline ol{display:flex;gap:5px;border-right:0;border-bottom:1px solid var(--line);overflow:auto}.trace-timeline li+li{margin:0}.trace-timeline li button{min-width:max-content;padding:7px}.trace-detail{min-height:110px}}
+.trace-view,.trace-phases {display:flex;flex-wrap:wrap;gap:5px;padding:8px 12px;border-top:1px solid var(--line)}
+.trace-view button,.trace-phases button {font-size:.82rem}
+.trace-phases button[aria-current],.trace-records button[aria-current] {color:var(--accent);background:var(--tint);border-color:var(--accent)}
+.trace-sequence {background:var(--tint);padding:10px 14px}
+.trace-sequence-head,.trace-sequence li {display:grid;grid-template-columns:repeat(var(--actors),minmax(0,1fr))}
+.trace-sequence-head {text-align:center;font-size:.84rem}
+.trace-sequence ol {list-style:none;margin:0;padding:5px;max-height:260px;overflow:auto}
+.trace-sequence li {margin:3px 0}
+.trace-sequence li button {grid-column:var(--start)/var(--end);min-width:0;text-align:left;border-color:var(--line);font-size:.83rem;padding:4px 8px;min-height:32px}
+.trace-sequence li button span {display:inline-block;margin-right:8px;color:var(--accent);font-weight:800}
+.trace-sequence li[data-active=true] button {background:var(--instrument);color:var(--instrument-text)}
+.trace-sequence li[data-active=true] button span {color:#f6b8ac}
+.trace-sequence li[data-seen=false] button {border-style:dashed}
+.trace-records {border-top:1px solid var(--line);overflow:auto;max-height:280px}
+.trace-records table {border-collapse:collapse;width:100%;font-size:.82rem}
+.trace-records caption {padding:8px 12px;text-align:left;font-weight:750;background:var(--sheet)}
+.trace-records td,.trace-records th {border-top:1px solid var(--line);padding:5px 8px;text-align:left;white-space:nowrap}
+.trace-records thead,.trace-records tr[data-selected=true] {background:var(--tint)}
+.trace-records th button {text-align:left;min-height:32px;font-size:inherit}
+.trace-summary {padding:13px 15px;background:var(--tint);border-top:1px solid var(--line)}
+.trace-summary h4 {font:750 1rem/1.35 var(--sans)}
+.trace-summary p {margin-top:4px}
+.trace-visibility {font-size:.8rem;color:var(--muted);font-weight:650;margin:0 0 6px}
+.trace-sequence ol {position:relative;isolation:isolate}
+.trace-sequence li {position:relative;min-height:34px}
+.trace-sequence li button {position:relative;margin-inline:calc(50% / (var(--end) - var(--start)));border:0;border-radius:0;background:transparent;color:var(--ink);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-inline:9px;border-bottom:2px solid var(--rule)}
+.trace-sequence li button span {position:absolute;right:0;bottom:0;font-size:1.1rem;line-height:1;color:var(--ink);margin:0}
+.trace-sequence li[data-direction=left] button span {left:0;right:auto}
+.trace-sequence li[data-direction=local] button {margin-inline:0;border-bottom-style:dotted}
+.trace-sequence li[data-active=true] button {border-bottom-color:var(--signal);border-radius:4px}
+.trace-sequence li[data-seen=false] button {border-bottom-style:dashed}

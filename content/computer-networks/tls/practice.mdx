@@ -1,13 +1,11 @@
-### Start a secure connection
+### Verify a working connection
 
-The certificate binds a public key to an identity. The handshake proves possession of the key and establishes fresh traffic protection.
+1. Choose **Valid certificate**, then jump to **Server identity**. Read the requested name and the certificate’s Subject Alternative Name. Step to **CertificateVerify** to see how the server proves it holds the corresponding private key.
+2. Switch to **Sequence** and follow **Server Finished** and **Client Finished**. Check the direction of each message.
+3. Select **HTTP request**. Compare the decoded request with the record type on the wire. Then jump to **Connection close** and distinguish the protected TLS alert from the TCP FIN.
 
-### Present the wrong certificate
+### Diagnose a failure
 
-A trusted certificate for a different hostname does not authenticate this site. The browser stops before sending the request under this connection.
+Choose **Wrong hostname**. The TCP handshake and key agreement still appear in the record table. At the certificate, compare `shop.example` with `api.example`. Step to the alert and look for an HTTP request in this trace. The browser stops before sending one.
 
-### Predict the outcome
-
-A certificate has the correct hostname but comes from an untrusted issuer. Does the browser accept it?
-
-**Answer** Normal verification fails because it cannot build a valid chain to a trusted root.
+Repeat with **Unknown issuer** and **Expired certificate**. The hostname now matches, but the certificate fails a different check. In these examples a successful TCP connection proves the peer is reachable. The certificate checks establish whether the peer can be trusted as the website you asked for.

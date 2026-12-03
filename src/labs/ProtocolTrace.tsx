@@ -4,7 +4,11 @@ import TracePlayer, { type TraceActor, type TraceEvent } from './TracePlayer'
 const browser={name:'Browser',address:'192.0.2.10'}
 const resolver={name:'DNS resolver',address:'192.0.2.53'}
 const web={name:'Web server',address:'203.0.113.80'}
-const event=(from:number,to:number,label:string,detail:string,fields?:string):TraceEvent => ({from,to,label,detail,fields})
+const event=(from:number,to:number,label:string,detail:string,fields?:string):TraceEvent => {
+  const protocol=from===to ? 'Local event' : label.includes('DNS') || fields?.startsWith('QNAME') || fields?.includes(' IN A ') ? 'DNS'
+    : fields?.startsWith('TCP') ? 'TCP' : 'HTTP'
+  return {from,to,label,detail,fields,protocol,visibility:from===to?'No packet':'Visible in this example'}
+}
 const lookup=[
   event(0,1,'DNS query','The browser needs an address before it can open a connection.','QNAME shop.example.\nQTYPE A'),
   event(1,0,'DNS answer','The resolver returns the address to contact.','shop.example. 60 IN A 203.0.113.80'),
@@ -34,7 +38,7 @@ const scenarios:Record<string,{
     cached?{...lookup[1],fields:'shop.example. 20 IN A 203.0.113.80'}:lookup[1],
   ]},
   tcp:{actors:[{name:'Client',address:'192.0.2.10'},web],title:'Follow a TCP handshake',options:['Normal handshake','First SYN gets lost'],events:loss=>[
-    ...(loss?[{...event(0,0,'First SYN lost','No SYN-ACK comes back. The client waits and retries the opening SYN.','Seq=100 · first attempt'),stopped:true}]:[]),
+    ...(loss?[{...event(0,0,'First SYN lost','No SYN-ACK comes back. The client waits and retries the opening SYN.','Seq=100 · first attempt'),stopped:true,protocol:'TCP',visibility:'No reply observed'}]:[]),
     ...handshake(1),
   ]},
 }
