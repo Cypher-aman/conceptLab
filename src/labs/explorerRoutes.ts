@@ -15,6 +15,10 @@ export const explorerTopics = [
   {slug:'wireless-mobility',name:'Wi-Fi roaming',step:'reassociate',label:'Inspect the move to another access point'},
   {slug:'vlans-and-loops',name:'VLANs',step:'tagged-link',label:'Inspect a tagged trunk frame'},
   {slug:'ipv6-neighbor-discovery',name:'IPv6 ND',step:'ra',label:'Inspect the router advertisement'},
+  {slug:'ip-subnets',name:'Subnets',step:'first-hop',label:'Inspect the first frame’s destination'},
+  {slug:'route-learning',name:'Route learning',step:'shortest-path',scenario:'alternate',label:'Inspect route convergence after a failure'},
+  {slug:'udp',name:'UDP',step:'socket-lookup',label:'Inspect the UDP socket lookup'},
+  {slug:'tcp-close',name:'TCP close',step:'half-close-data',scenario:'alternate',label:'Inspect data after the client’s FIN'},
 ] as const
 
 export type TraceStart = {scenario?:string;message?:string}

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { tcpDataTrace, transportTraces } from './transportTraces'
 import { accessTraces } from './accessTraces'
 import { forwardingTraces } from './forwardingTraces'
 import { localTraces } from './localTraces'
@@ -32,6 +33,7 @@ const scenarios:Record<string,{
   ...localTraces,
   ...accessTraces,
   ...forwardingTraces,
+  ...transportTraces,
   http:{actors:[browser,resolver,web],title:'Follow a page request',options:['Cold visit','Cached DNS and page'],events:cached=>[
     ...(cached?[event(0,0,'Read cached DNS answer','The browser already has the address, so there is no DNS packet for this visit.','shop.example → 203.0.113.80')]:lookup),
     ...handshake(2),...request(cached),
@@ -44,20 +46,25 @@ const scenarios:Record<string,{
     ]),
     cached?{...lookup[1],fields:'shop.example. 20 IN A 203.0.113.80'}:lookup[1],
   ]},
-  tcp:{actors:[{name:'Client',address:'192.0.2.10'},web],title:'Follow a TCP handshake',options:['Normal handshake','First SYN gets lost'],events:loss=>[
-    ...(loss?[{...event(0,0,'First SYN lost','No SYN-ACK comes back. The client waits and retries the opening SYN.','Seq=100 · first attempt'),stopped:true,protocol:'TCP',visibility:'No reply observed'}]:[]),
-    ...handshake(1),
+  tcp:{actors:[{name:'Client',address:'192.0.2.10'},web],title:'Follow a TCP connection through data delivery',options:['Normal delivery','First SYN gets lost'],events:loss=>[
+    ...(loss?[{...event(0,0,'First SYN lost','No SYN-ACK comes back. The client waits and retries the opening SYN.','Seq=100 · first attempt'),stopped:true,phase:'Open the connection',protocol:'TCP',visibility:'No reply observed'}]:[]),
+    ...handshake(1).map(entry=>({...entry,phase:'Open the connection'})),...tcpDataTrace(false),
   ]},
 }
 export const hasProtocolTrace = (slug:string) => Object.hasOwn(scenarios,slug)
 
 export default function ProtocolTrace({slug,protocols,start,basePath}:{slug:string;protocols?:ProtocolLink[];start?:TraceStart;basePath?:string}) {
-  const [alternate,setAlternate] = useState(start?.scenario==='alternate')
+  const extraLoss = slug==='tcp'
+  const [selection,setSelection] = useState(()=>start?.scenario==='alternate'||(extraLoss&&start?.scenario==='segment-loss') ? start.scenario : 'standard')
   const scenario=scenarios[slug]
+  const events = selection==='segment-loss'
+    ? [...handshake(1).map(entry=>({...entry,phase:'Open the connection'})),...tcpDataTrace(true)]
+    : scenario.events(selection==='alternate')
   return <section className="protocol-trace">
-    <TracePlayer scenario={alternate?'alternate':'standard'} initialMessage={start?.message} basePath={basePath} protocols={protocols} actors={scenario.actors} events={scenario.events(alternate)} title={scenario.title}
-      setup={<label>Scenario <select value={String(alternate)} onChange={e=>setAlternate(e.target.value==='true')}>
-        {scenario.options.map((label,i)=><option key={label} value={String(Boolean(i))}>{label}</option>)}
+    <TracePlayer scenario={selection} initialMessage={start?.message} basePath={basePath} protocols={protocols} actors={scenario.actors} events={events} title={scenario.title}
+      setup={<label>Scenario <select value={selection} onChange={e=>setSelection(e.target.value)}>
+        {scenario.options.map((label,i)=><option key={label} value={i?'alternate':'standard'}>{label}</option>)}
+        {extraLoss&&<option value="segment-loss">Middle data segment gets lost</option>}
       </select></label>}/>
     <p className="protocol-trace-note">Simulated protocol exchange. Select a record to inspect its fields and role in the connection.</p>
   </section>
