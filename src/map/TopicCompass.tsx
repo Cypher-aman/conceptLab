@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { concepts, modules, subjects } from '../curriculum'
 import { neighbors, readingHref, subjectName, topicHref, topics, type MapTopic } from './model'
+import { explorerTopics, labLink } from '../labs/explorerRoutes'
 import './compass.css'
 
 function system(t: MapTopic) {
@@ -25,8 +26,11 @@ function Traverse() {
 export function Compass({topic:t}:{topic:MapTopic}) {
  const links=neighbors(t.id)
  const lesson=readingHref(t)
+ const entry=concepts.find(c=>c.id===t.lesson)
+ const explorer=entry&&explorerTopics.find(topic=>topic.slug===entry.slug)
  return <section className="compass"><a className="atlas-link" href="#/map">← Choose another topic</a><p className="compass-place">{subjectName(t.subject)} › {system(t)}</p><h1>{t.title}</h1><p className="lead">{t.definition}</p>
  {lesson&&<p className="roadmap-open"><a className="primary" href={lesson}>{t.section?'See the worked example':'Open the lesson'}</a></p>}
+ {explorer&&entry&&<p><a className="atlas-link" href={labLink(entry,{message:explorer.step})}>{explorer.label} in the lab ↗</a></p>}
  <div className="compass-relations">{[['uses','What it relies on'],['serves','What uses it'],['related','Other connections']].map(([role,title])=>{const group=links.filter(l=>l.role===role);return group.length>0&&<section key={role}><h2>{title}</h2>{group.map(l=><div className="roadmap-relationship" key={l.other.id}><a href={topicHref(l.other.id)}>{l.other.title}</a><p>{l.why}</p></div>)}</section>})}</div>
  {t.id==='ds.linked-list'&&<Traverse/>}
  {t.id==='cn.tcp'&&<p><a className="atlas-link" href="#/map/road/wrap">Follow TCP and IP through one delivery</a></p>}

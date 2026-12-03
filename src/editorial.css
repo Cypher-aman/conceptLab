@@ -126,3 +126,16 @@ main,.app-header .mast,.site-footer {width:min(1220px,calc(100% - clamp(28px,7vw
 .atlas-index,.stop-note,.bridge,.path-trip,.road-activity,.review-item,.saved-row {border-color:var(--line)}
 .review-item,.saved-row {padding:16px;background:var(--sheet);border-radius:9px;margin-bottom:12px}
 .review-item>a,.saved-row>a {font-weight:700;color:var(--accent)}
+.lesson-card-reading {display:block;color:inherit}
+.lesson-card-lab {border-top:1px solid var(--line);padding:10px 16px;font-size:.82rem;font-weight:650}
+.lesson-card-lab a,.protocol-packet-title a {color:var(--accent);text-underline-offset:3px}
+.lesson-card-lab a:hover,.protocol-packet-title a:hover {text-decoration:underline}
+.explorer-directory {border:1px solid var(--line);background:var(--sheet);border-radius:12px;padding:14px;margin:17px 0}
+.explorer-directory h2 {font-size:1.4rem;margin:0 0 4px}
+.explorer-directory p {margin:0 0 10px;color:var(--muted)}
+.explorer-directory nav {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:6px}
+.explorer-directory nav a {display:grid;align-content:start;border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:45px}
+.explorer-directory nav a:hover {border-color:var(--accent)}
+.explorer-directory nav span {font-size:.78rem;color:var(--muted)}
+.protocol-packet-title {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.protocol-packet-title a {font-size:.75rem}

@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { localTraces } from './localTraces'
+import type { TraceStart } from './explorerRoutes'
 import TracePlayer, { type ProtocolLink, type TraceActor, type TraceEvent } from './TracePlayer'
 
 const browser={name:'Browser',address:'192.0.2.10'}
@@ -25,6 +27,7 @@ const request=(cached:boolean)=>[
 const scenarios:Record<string,{
   actors:TraceActor[]; title:string; options:[string,string]; events:(alternate:boolean)=>TraceEvent[]
 }> = {
+  ...localTraces,
   http:{actors:[browser,resolver,web],title:'Follow a page request',options:['Cold visit','Cached DNS and page'],events:cached=>[
     ...(cached?[event(0,0,'Read cached DNS answer','The browser already has the address, so there is no DNS packet for this visit.','shop.example → 203.0.113.80')]:lookup),
     ...handshake(2),...request(cached),
@@ -44,11 +47,11 @@ const scenarios:Record<string,{
 }
 export const hasProtocolTrace = (slug:string) => Object.hasOwn(scenarios,slug)
 
-export default function ProtocolTrace({slug,protocols}:{slug:string;protocols?:ProtocolLink[]}) {
-  const [alternate,setAlternate] = useState(false)
+export default function ProtocolTrace({slug,protocols,start,basePath}:{slug:string;protocols?:ProtocolLink[];start?:TraceStart;basePath?:string}) {
+  const [alternate,setAlternate] = useState(start?.scenario==='alternate')
   const scenario=scenarios[slug]
   return <section className="protocol-trace">
-    <TracePlayer scenario={String(alternate)} protocols={protocols} actors={scenario.actors} events={scenario.events(alternate)} title={scenario.title}
+    <TracePlayer scenario={alternate?'alternate':'standard'} initialMessage={start?.message} basePath={basePath} protocols={protocols} actors={scenario.actors} events={scenario.events(alternate)} title={scenario.title}
       setup={<label>Scenario <select value={String(alternate)} onChange={e=>setAlternate(e.target.value==='true')}>
         {scenario.options.map((label,i)=><option key={label} value={String(Boolean(i))}>{label}</option>)}
       </select></label>}/>

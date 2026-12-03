@@ -3,10 +3,10 @@ import { diagnosticModels } from './diagnosticModels'
 
 export const foundationBenches: Record<string, {kind: string; name: string; action: string}> = {
   'network-basics': {kind:'networks', name:'Home network', action:'Send a local print job, then send a request through the router. Trace which links each one needs.'},
-  'local-ethernet': {kind:'ethernet', name:'Switch bench', action:'Send a frame and a reply. Watch the switch learn which port leads to each device.'},
+  'local-ethernet': {kind:'ethernet', name:'Ethernet explorer', action:'Compare the flooded copies with a frame the switch can forward to a known port.'},
   'wireless-access': {kind:'wifi', name:'Airtime bench', action:'Add a second transmitter and inspect who gets each moment on the channel.'},
   'ip-subnets': {kind:'subnet', name:'Subnet planner', action:'Resize the local address range and see whether the printer needs a gateway.'},
-  'join-network': {kind:'join', name:'New laptop bench', action:'Join Wi-Fi and follow the messages that give your laptop a usable address.'},
+  'join-network': {kind:'join', name:'DHCP explorer', action:'Follow Discover, Offer, Request, and Acknowledge to see when the laptop gets an IPv4 lease.'},
   'link-performance': {kind:'delay', name:'Link timing bench', action:'Change file size, link rate and distance independently to see where transfer time goes.'},
 }
 

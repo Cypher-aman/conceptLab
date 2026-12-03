@@ -4,7 +4,7 @@ import './trace-player.css'
 export type ProtocolLink = { name:string; href:string; active:boolean }
 export type TraceActor = { name:string; address?:string; kind?:'client'|'server'|'router' }
 export type TraceEvent = {
-  from:number; to:number; label:string; detail:string; fields?:string; stopped?:boolean; phase?:string; protocol?:string; visibility?:string
+  id?:string; from:number; to:number; label:string; detail:string; fields?:string; stopped?:boolean; phase?:string; protocol?:string; visibility?:string
 }
 
 function Device({kind}:{kind: NonNullable<TraceActor['kind']>}) {
@@ -15,13 +15,14 @@ function Device({kind}:{kind: NonNullable<TraceActor['kind']>}) {
   </svg>
 }
 
-export default function TracePlayer({actors,events,title='Trace replay',onSelect,summary,transit,setup,scenario,protocols}:{
+export default function TracePlayer({actors,events,title='Trace replay',onSelect,summary,transit,setup,scenario,protocols,initialMessage,basePath}:{
   actors:TraceActor[];events:TraceEvent[];title?:string;
   onSelect?:(index:number)=>void;summary?:{title:string;detail:string};
-  transit?:{name:string;detail:string};setup?:ReactNode;scenario?:string;protocols?:ProtocolLink[]
+  transit?:{name:string;detail:string};setup?:ReactNode;scenario?:string;protocols?:ProtocolLink[];initialMessage?:string;basePath?:string
 }) {
   const first=events.length ? 0 : -1
-  const [position,setPosition] = useState(first)
+  const initialIndex=initialMessage ? events.findIndex(event=>(event.id??event.label)===initialMessage || event.label===initialMessage) : -1
+  const [position,setPosition] = useState(initialIndex>=0?initialIndex:first)
   const [playing,setPlaying] = useState(false)
   const [speed,setSpeed] = useState(1)
   const [view,setView] = useState<'network'|'sequence'>('network')
@@ -29,6 +30,7 @@ export default function TracePlayer({actors,events,title='Trace replay',onSelect
   const sequenceList=useRef<HTMLOListElement>(null)
   const records=useRef<HTMLDivElement>(null)
   const detailsId=useId()
+  const initialScenario=useRef(scenario)
   const current=events[position]
   const phases=Array.from(new Set(events.flatMap(event=>event.phase?[event.phase]:[])))
   const hasPacketFields=events.some(event=>event.protocol)
@@ -37,9 +39,9 @@ export default function TracePlayer({actors,events,title='Trace replay',onSelect
 
   useLayoutEffect(()=>{
     setPlaying(false)
-    setPosition(first)
+    setPosition(initialScenario.current===scenario&&initialIndex>=0 ? initialIndex : first)
     setOverview(false)
-  },[first,scenario])
+  },[first,scenario,initialIndex])
 
   useEffect(()=>{
     if (!playing) return
@@ -71,6 +73,7 @@ export default function TracePlayer({actors,events,title='Trace replay',onSelect
   }
 
   const packetName = current ? actors[current.from]?.name+(current.from!==current.to?' → '+actors[current.to]?.name:'') : ''
+  const jumpHref=basePath&&current ? basePath+'?'+new URLSearchParams({case:scenario??'standard',message:current.id??current.label}) : undefined
   const selectedPhase = current?.phase
   const stage=selectedPhase ? phases.indexOf(selectedPhase)+1 : 0
   const chooseEvent=(index:number)=>{
@@ -152,7 +155,8 @@ export default function TracePlayer({actors,events,title='Trace replay',onSelect
       </aside>
       <section className="protocol-packet-flow" aria-label="Packet flow">
         <header className="protocol-packet-bar">
-          <h4>{hasPacketFields?'Packet flow':'Trace events'}</h4>
+          <div className="protocol-packet-title"><h4>{hasPacketFields?'Packet flow':'Trace events'}</h4>
+            {jumpHref && <a href={jumpHref}>Link to this message ↗</a>}</div>
           <div className="trace-transport" aria-label="Playback controls">
             <label>Speed <select value={speed} onChange={e=>setSpeed(Number(e.target.value))}>
               <option value={0.5}>0.5×</option><option value={1}>1×</option><option value={2}>2×</option>

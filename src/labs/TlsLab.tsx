@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { TraceStart } from './explorerRoutes'
 import TracePlayer, { type ProtocolLink, type TraceActor } from './TracePlayer'
 import { tlsTrace, type TlsCase } from './tlsTrace'
 
@@ -7,11 +8,11 @@ const actors: TraceActor[] = [
   {name:'shop.example',address:'203.0.113.80',kind:'server'},
 ]
 
-export default function TlsLab({protocols}:{protocols?:ProtocolLink[]}) {
-  const [scenario,setScenario] = useState<TlsCase>('valid')
+export default function TlsLab({protocols,start,basePath}:{protocols?:ProtocolLink[];start?:TraceStart;basePath?:string}) {
+  const [scenario,setScenario] = useState<TlsCase>(()=>start?.scenario==='hostname'||start?.scenario==='issuer'||start?.scenario==='expired' ? start.scenario : 'valid')
   const trace = tlsTrace(scenario)
   return <section className="protocol-trace tls-lab" aria-label="TLS connection lab">
-    <TracePlayer scenario={scenario} protocols={protocols} actors={actors} events={trace.events} title="TLS 1.3 connection"
+    <TracePlayer scenario={scenario} initialMessage={start?.message} basePath={basePath} protocols={protocols} actors={actors} events={trace.events} title="TLS 1.3 connection"
       setup={<label>Scenario <select value={scenario} onChange={e=>setScenario(e.target.value as TlsCase)}>
         <option value="valid">Valid certificate</option>
         <option value="hostname">Wrong hostname</option>

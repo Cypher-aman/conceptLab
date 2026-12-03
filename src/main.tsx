@@ -39,6 +39,7 @@ import GatewayLab from './labs/GatewayLab'
 import DiagnosticBench from './labs/DiagnosticBench'
 import { diagnosticModels } from './labs/diagnosticModels'
 import { followUps, lessonExercise } from './labs/lessonExercises'
+import { explorerTopics, labLink, type TraceStart } from './labs/explorerRoutes'
 import type { ProtocolLink } from './labs/TracePlayer'
 import TlsLab from './labs/TlsLab'
 import ProtocolTrace, { hasProtocolTrace } from './labs/ProtocolTrace'
@@ -147,16 +148,22 @@ function SearchBox() {
   )
 }
 function LessonRow({c,complete=false}:{c:Concept;complete?:boolean}) {
-  return <a className="lesson-card" href={lessonLink(c)}>
-    <LessonCover slug={c.slug}/>
-    <div className="lesson-card-copy"><small>{subjectName(c)}{complete && ' · Completed'}</small>
-      <h3>{c.title}</h3><p>{question(c) === c.title ? c.summary : question(c)}</p><span>Read lesson →</span></div>
-  </a>
+  const explorer=explorerTopics.find(item=>item.slug===c.slug)
+  return <article className="lesson-card">
+    <a href={lessonLink(c)} className="lesson-card-reading">
+      <LessonCover slug={c.slug}/>
+      <div className="lesson-card-copy"><small>{subjectName(c)}{complete && ' · Completed'}</small>
+        <h3>{c.title}</h3><p>{question(c) === c.title ? c.summary : question(c)}</p><span>Read lesson →</span></div>
+    </a>
+    <div className="lesson-card-lab">
+      <a href={labLink(c,explorer?{message:explorer.step}:undefined)}>{explorer?.label ?? 'Open '+instrument(c.slug).name.toLowerCase()} ↗</a>
+    </div>
+  </article>
 }
 function Home({last,completed}:{last:string;completed:string[]}) {
   const first = orderedConcepts[0]
   const resume = findConcept(last)
-  const featured = ['network-layers','troubleshooting','array-memory'].flatMap(slug => {
+  const featured = ['tls','join-network','array-memory'].flatMap(slug => {
     const lesson = orderedConcepts.find(c=>c.slug===slug)
     return lesson ? [lesson] : []
   })
@@ -167,7 +174,7 @@ function Home({last,completed}:{last:string;completed:string[]}) {
         <h1>See what happens<br className="wide-break"/> under the hood.</h1>
         <p>Follow a photo through a network, trace a slow request, or see how an array lives in memory. Read the lesson and try the experiment as you go.</p>
         <div className="hero-actions">{(resume || first) && <a className="primary" href={lessonLink(resume ?? first)}>{resume ? 'Continue reading' : 'Start learning'} →</a>}
-          <a href="#/subjects">Browse courses ↗</a></div>
+          <a href="#/playground">Open labs ↗</a></div>
         {resume && <small>Last opened · {resume.title}</small>}
       </div>
       <LessonCover slug="network-basics"/>
@@ -443,13 +450,12 @@ function Index({subject}:{subject?:string}) {
     </> : <p className="empty">The first lesson in this course is still in development.</p> : <CourseCards/>}
   </div>
 }
-const labLink = (lesson: Concept) => '#/playground/'+lesson.subjectId+'/'+lesson.slug
-
-function LessonInstrument({lesson:c,protocols}:{lesson:Concept;protocols?:ProtocolLink[]}) {
-  if (c.slug === 'tls') return <TlsLab protocols={protocols}/>
+function LessonInstrument({lesson:c,protocols,start}:{lesson:Concept;protocols?:ProtocolLink[];start?:TraceStart}) {
+  const basePath=protocols ? labLink(c) : undefined
+  if (c.slug === 'tls') return <TlsLab protocols={protocols} start={start} basePath={basePath}/>
   const bench=instrument(c.slug)
   return <>
-    {hasProtocolTrace(c.slug) && <ProtocolTrace slug={c.slug} protocols={protocols}/>}
+    {hasProtocolTrace(c.slug) && <ProtocolTrace slug={c.slug} protocols={protocols} start={start} basePath={basePath}/>}
     {c.slug === 'array-memory' ? <Lab id="array-memory"/> :
                 c.slug === 'network-boundaries' ? <GatewayLab/> :
                 c.slug === 'network-layers' ? <OsiPlayground/> :
@@ -463,12 +469,12 @@ function LessonInstrument({lesson:c,protocols}:{lesson:Concept;protocols?:Protoc
   </>
 }
 
-function LabWorkspace({lesson}:{lesson:Concept}) {
+function LabWorkspace({lesson,start}:{lesson:Concept;start:TraceStart}) {
   const exercise=lessonExercise(lesson.slug)
   const exploration=lesson.slug==='tls'||hasProtocolTrace(lesson.slug)
-  const protocols=exploration ? ['http','dns','tcp','tls'].flatMap(slug=>{
+  const protocols=exploration ? explorerTopics.flatMap(({slug,name})=>{
     const entry=concepts.find(c=>c.subjectId==='computer-networks'&&c.slug===slug)
-    return entry ? [{name:slug.toUpperCase(),href:labLink(entry),active:lesson.slug===slug}] : []
+    return entry ? [{name,href:labLink(entry),active:lesson.slug===slug}] : []
   }) : undefined
   return <section className={'lab-workspace'+(exploration?' protocol-workspace':'')}>
     <nav className="workspace-nav" aria-label="Lab navigation">
@@ -480,7 +486,7 @@ function LabWorkspace({lesson}:{lesson:Concept}) {
       <p>{instrument(lesson.slug).action}</p>
     </header>
     {exercise && <details className="lesson-grounding"><summary>Try a worked example</summary><p>{exercise[1]}</p></details>}
-    <div className="instrument-surface"><LessonInstrument lesson={lesson} protocols={protocols}/></div>
+    <div className="instrument-surface"><LessonInstrument lesson={lesson} protocols={protocols} start={start}/></div>
   </section>
 }
 
@@ -496,6 +502,11 @@ function Playground({ id }: { id?: string }) {
   return <section className="directory">
     <h1>Hands-on playgrounds</h1>
     <p className="lead">Pick a lab, change the inputs, and inspect what happens.</p>
+    <section className="explorer-directory"><h2>Protocol explorer</h2><p>Follow an exchange or jump directly to a message.</p>
+      <nav aria-label="Explore protocols">{explorerTopics.map(topic=><a key={topic.slug}
+        href={labLink({subjectId:'computer-networks',slug:topic.slug},{message:topic.step})}>
+        <b>{topic.name}</b><span>{topic.label} ↗</span></a>)}</nav>
+    </section>
     <div className="directory-controls"><label>Find a playground<input type="search" value={query} placeholder="Try TCP, memory, or routing" onChange={e=>setQuery(e.target.value)}/></label>
       <label>Subject<select value={subject} onChange={e=>setSubject(e.target.value)}><option value="">All subjects</option>
         {subjects.filter(s=>concepts.some(c=>c.subjectId===s.id)).map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select></label></div>
@@ -517,7 +528,9 @@ const nav = [
 ]
 function App() {
   const [route, setRoute] = useState(location.hash || '#/')
-  const [, page, subject, slug, anchor] = route.split('/')
+  const [path,query] = route.split('?',2)
+  const [, page, subject, slug, anchor] = path.split('/')
+  const traceParams=new URLSearchParams(query)
   const [bookmarks, setBookmarks] = useStored<string[]>('bookmarks', [])
   const [completed, setCompleted] = useStored<string[]>('completed', [])
   const [reading, setReading] = useStored<Record<string, number>>('reading', {})
@@ -563,7 +576,7 @@ function App() {
     view = <Lesson key={active.id} c={active} anchor={anchor} state={state} record={record} />
   else if (!page) view = <Home last={last} completed={completed} />
   else if (page === 'subjects') view = <Index subject={subject} />
-  else if (openLab) view = <LabWorkspace key={openLab.id} lesson={openLab}/>
+  else if (openLab) view = <LabWorkspace key={route} lesson={openLab} start={{scenario:traceParams.get('case')??undefined,message:traceParams.get('message')??undefined}}/>
   else if (page === 'playground') view = <Playground id={subject} />
   else if (page === 'map') view=<MapView mode={subject} item={slug} stop={anchor}/>
   else if (page === 'revision') {
