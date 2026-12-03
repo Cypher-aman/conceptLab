@@ -156,7 +156,7 @@ function LessonRow({c,complete=false}:{c:Concept;complete?:boolean}) {
         <h3>{c.title}</h3><p>{question(c) === c.title ? c.summary : question(c)}</p><span>Read lesson →</span></div>
     </a>
     <div className="lesson-card-lab">
-      <a href={labLink(c,explorer?{message:explorer.step}:undefined)}>{explorer?.label ?? 'Open '+instrument(c.slug).name.toLowerCase()} ↗</a>
+      <a href={labLink(c,explorer?{message:explorer.step,scenario:'scenario' in explorer ? explorer.scenario : undefined}:undefined)}>{explorer?.label ?? 'Open '+instrument(c.slug).name.toLowerCase()} ↗</a>
     </div>
   </article>
 }
@@ -504,7 +504,7 @@ function Playground({ id }: { id?: string }) {
     <p className="lead">Pick a lab, change the inputs, and inspect what happens.</p>
     <section className="explorer-directory"><h2>Protocol explorer</h2><p>Follow an exchange or jump directly to a message.</p>
       <nav aria-label="Explore protocols">{explorerTopics.map(topic=><a key={topic.slug}
-        href={labLink({subjectId:'computer-networks',slug:topic.slug},{message:topic.step})}>
+        href={labLink({subjectId:'computer-networks',slug:topic.slug},{message:topic.step,scenario:'scenario' in topic ? topic.scenario : undefined})}>
         <b>{topic.name}</b><span>{topic.label} ↗</span></a>)}</nav>
     </section>
     <div className="directory-controls"><label>Find a playground<input type="search" value={query} placeholder="Try TCP, memory, or routing" onChange={e=>setQuery(e.target.value)}/></label>

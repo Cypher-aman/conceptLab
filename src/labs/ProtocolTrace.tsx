@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { accessTraces } from './accessTraces'
 import { forwardingTraces } from './forwardingTraces'
 import { localTraces } from './localTraces'
 import type { TraceStart } from './explorerRoutes'
@@ -29,6 +30,7 @@ const scenarios:Record<string,{
   actors:TraceActor[]; title:string; options:[string,string]; events:(alternate:boolean)=>TraceEvent[]
 }> = {
   ...localTraces,
+  ...accessTraces,
   ...forwardingTraces,
   http:{actors:[browser,resolver,web],title:'Follow a page request',options:['Cold visit','Cached DNS and page'],events:cached=>[
     ...(cached?[event(0,0,'Read cached DNS answer','The browser already has the address, so there is no DNS packet for this visit.','shop.example → 203.0.113.80')]:lookup),

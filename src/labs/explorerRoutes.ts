@@ -11,6 +11,10 @@ export const explorerTopics = [
   {slug:'ip',name:'IPv4',step:'longest-prefix',label:'Inspect the route decision'},
   {slug:'forwarding-and-mtu',name:'MTU',step:'fragmentation-needed',label:'Inspect the ICMP size feedback'},
   {slug:'network-boundaries',name:'NAT',step:'nat-3',label:'Inspect the translated reply'},
+  {slug:'wireless-access',name:'Wi-Fi airtime',step:'retry-frame',scenario:'alternate',label:'Inspect a retried Wi-Fi frame'},
+  {slug:'wireless-mobility',name:'Wi-Fi roaming',step:'reassociate',label:'Inspect the move to another access point'},
+  {slug:'vlans-and-loops',name:'VLANs',step:'tagged-link',label:'Inspect a tagged trunk frame'},
+  {slug:'ipv6-neighbor-discovery',name:'IPv6 ND',step:'ra',label:'Inspect the router advertisement'},
 ] as const
 
 export type TraceStart = {scenario?:string;message?:string}
