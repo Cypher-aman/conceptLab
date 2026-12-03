@@ -346,7 +346,7 @@ function Lesson({
           {first && chapter(first)}
           {hasGuide && <section id="visual-guide" className="guide-surface reader-visual">
             <div className="reader-moment"><span>See it</span><h2>Follow what happens</h2></div>
-            {courseJourney && <CourseJourney slug={c.slug} />}
+            {hasCourseJourney(c.slug) && <CourseJourney slug={c.slug} />}
             {photoJourney && <PhotoJourney />}
             {networkJourney && <NetworkJourney slug={c.slug} />}
             {isTopic(c.slug) && <VisualLesson topic={c.slug} />}
