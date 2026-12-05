@@ -30,13 +30,16 @@ async function serve(url, request) {
   const slowServer = !fixed && problem === 'server' && asset === 'orders.json'
   const heavyBody = !fixed && problem === 'body' && asset === 'hero.svg'
   const reject = !fixed && problem === 'error' && asset === 'orders.json'
-  const version = '"conceptlab-' + asset + (heavyBody ? '-raw' : '-compact') + '"'
+  const currentFixture = url.searchParams.get('fixture') === 'v2'
+  const brand = currentFixture ? 'stackunfold' : 'conceptlab'
+  const version = `"${brand}-${asset}${heavyBody ? '-raw' : '-compact'}"`
   const mime = reject ? 'application/json' : resource[0]
   const code = reject ? 503 : 200
   const reusable = asset === 'hero.svg' || asset === 'shop.css'
   const wait = (profile === 'slow' ? 150 : 12) + (slowServer ? 780 : 0)
   await delay(wait)
-  const headers = {'Content-Type':mime,'ETag':version,'X-ConceptLab-Fixture':'service-worker'}
+  const fixtureHeader = currentFixture ? 'X-StackUnfold-Fixture' : 'X-ConceptLab-Fixture'
+  const headers = {'Content-Type':mime,'ETag':version,[fixtureHeader]:'service-worker'}
   if (reusable && request.headers.get('If-None-Match') === version) {
     return new Response(null,{status:304,headers})
   }

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-28 -72 766 564">
+  <style>@media (prefers-color-scheme: dark) { path { fill: #ffb291 } }</style>
+  <path fill="#a83c22" fill-rule="evenodd" d="
+    M0 420 260 60Q262 57 265 59L374 132 421 3Q422-1 426 1L557 43V4Q557 0 561 0H710V420Z
+    M178 416 374 138 278 416Z M444 416 557 48V416Z
+    M311 142a26 26 0 1 0-52 0 26 26 0 1 0 52 0
+    M498 81a25 25 0 1 0-50 0 25 25 0 1 0 50 0
+    M661 68a28 28 0 1 0-56 0 28 28 0 1 0 56 0"/>
+</svg>

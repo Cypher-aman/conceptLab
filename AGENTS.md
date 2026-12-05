@@ -1,4 +1,4 @@
-# ConceptLab Agent Instructions
+# StackUnfold Agent Instructions
 
 ## Mission
 

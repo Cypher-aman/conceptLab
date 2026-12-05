@@ -114,7 +114,7 @@ export default function BrowserLab({ initialProblem = 'server' }: { initialProbl
 
   function saveHar(){
     const url=URL.createObjectURL(new Blob([JSON.stringify(exportHar(entries),null,2)],{type:'application/json'}))
-    const link=document.createElement('a');link.href=url;link.download='conceptlab-network.har';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+    const link=document.createElement('a');link.href=url;link.download='stackunfold-network.har';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
   }
 
   const html=rendered.find(entry=>entry.type==='Document'&&entry.status===200)

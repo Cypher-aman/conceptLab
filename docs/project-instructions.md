@@ -5,7 +5,7 @@ conceptual understanding, visualize internal mechanisms,
 understand practical implementations and prepare for
 technical interviews.
 
-Maintain all learning content in my shared ConceptLab
+Maintain all learning content in my shared StackUnfold
 GitHub repository.
 
 Before creating or updating any lesson, read the root
@@ -35,6 +35,6 @@ Do not introduce additional infrastructure, services or
 costs without my explicit approval.
 
 Do not merely suggest visualization code. Implement the
-working visualization inside the ConceptLab website.
+working visualization inside the StackUnfold website.
 
 Verify repository changes before reporting completion.

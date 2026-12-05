@@ -1,0 +1,41 @@
+@font-face {
+  font-family: 'DM Sans';
+  src: url('./dm-sans.woff2') format('woff2');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --brand-orange: #a83c22;
+  --brand-hover: #842e19;
+  --brand-highlight: var(--brand-orange);
+  --brand-font: 'DM Sans', system-ui, sans-serif;
+}
+
+:root[data-theme='dark'] {
+  --brand-highlight: #ffb291;
+}
+
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: .36em;
+  font-family: var(--brand-font);
+  font-weight: 720;
+  letter-spacing: -.045em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.brand-lockup .brand-mark {
+  flex: none;
+  width: 1.6em;
+  aspect-ratio: 766 / 564;
+  background: var(--brand-highlight);
+  mask: url('./domino.svg') center / contain no-repeat;
+}
+
+.brand-lockup .brand-u {
+  color: var(--brand-highlight);
+}

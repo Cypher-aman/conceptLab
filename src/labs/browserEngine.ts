@@ -85,6 +85,7 @@ export function makeBrowserEngine() {
     const url = new URL(resource.name,root)
     url.search = new URLSearchParams({
       problem:options.problem,fixed:options.fixed?'1':'0',profile:options.profile,
+      fixture:'v2',
     }).toString()
     const cached = options.bypassCache ? undefined : cache.get(resource.name)
     const initial: Entry = {
@@ -104,8 +105,16 @@ export function makeBrowserEngine() {
       const block = options.blocking.trim()
       if (block && resource.name.toLowerCase().includes(block.toLowerCase())) throw new Error('Blocked by lab rule')
       const response = await fetch(url,{signal,cache:'no-store',credentials:'omit',headers:initial.requestHeaders})
-      if (!response.headers.has('X-ConceptLab-Fixture')) throw new Error('The lab endpoint was not activated. Reload the lesson and retry.')
-      update({headersAt:performance.now(),status:response.status,responseHeaders:Array.from(response.headers.entries())})
+      const header = 'x-stackunfold-fixture'
+      const legacyHeader = 'x-conceptlab-fixture'
+      if (!response.headers.has(header) && !response.headers.has(legacyHeader)) {
+        throw new Error('The lab endpoint was not activated. Reload the lesson and retry.')
+      }
+      const responseHeaders = Array.from(response.headers.entries(), ([name, value]): [string, string] => [
+        name === legacyHeader ? header : name,
+        value,
+      ])
+      update({headersAt:performance.now(),status:response.status,responseHeaders})
       if (response.status === 304) {
         update({body:cached?.body ?? '',ended:performance.now()})
         return state
@@ -137,7 +146,7 @@ export function makeBrowserEngine() {
 
 export function exportHar(entries: Entry[]) {
   const headers = (items: Entry['requestHeaders']) => items.map(([name,value])=>({name,value}))
-  return {log:{version:'1.2',creator:{name:'ConceptLab Network Lab',version:'1'},entries:entries.filter(e=>e.ended!==null).map(e=>{
+  return {log:{version:'1.2',creator:{name:'StackUnfold Network Lab',version:'1'},entries:entries.filter(e=>e.ended!==null).map(e=>{
     const time = e.ended! - e.started
     const wait = (e.headersAt ?? e.ended!) - e.started
     return {

@@ -1,4 +1,4 @@
-name: Deploy ConceptLab to GitHub Pages
+name: Deploy StackUnfold to GitHub Pages
 on:
   push:
     branches: [main]

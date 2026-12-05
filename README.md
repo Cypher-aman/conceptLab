@@ -1,4 +1,4 @@
-# ConceptLab
+# StackUnfold
 
 An interactive computer science curriculum with searchable lessons, a knowledge map and simulations.
 

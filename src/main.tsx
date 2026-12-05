@@ -78,11 +78,25 @@ const labs = Object.fromEntries(
     lazy(labModules[c.path.replace(/^src\//, './')]),
   ]),
 )
+const brandName = 'StackUnfold'
+const storagePrefix = 'stackunfold-'
+const legacyStoragePrefix = 'conceptlab-'
+
+function BrandLink({ className = '' }: { className?: string }) {
+  return (
+    <a className={`brand-lockup ${className}`} href="#/">
+      <span className="brand-mark" aria-hidden="true" />
+      <span>Stack<span className="brand-u">U</span>nfold</span>
+    </a>
+  )
+}
+
 function useStored<T>(key: string, initial: T) {
   const [value, set] = useState<T>(() => {
     try {
       return (
-        JSON.parse(localStorage.getItem('conceptlab-' + key) || 'null') ??
+        JSON.parse(localStorage.getItem(storagePrefix + key) ??
+          localStorage.getItem(legacyStoragePrefix + key) ?? 'null') ??
         initial
       )
     } catch {
@@ -91,7 +105,8 @@ function useStored<T>(key: string, initial: T) {
   })
   useEffect(() => {
     try {
-      localStorage.setItem('conceptlab-' + key, JSON.stringify(value))
+      localStorage.setItem(storagePrefix + key, JSON.stringify(value))
+      localStorage.removeItem(legacyStoragePrefix + key)
     } catch {
       /* Browser storage is optional. */
     }
@@ -574,11 +589,12 @@ function App() {
   }, [])
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#201713' : '#faf5ec')
   }, [dark])
   useEffect(() => {
     document.title =
       (active?.title ?? (openLab ? openLab.title+' lab' : undefined) ?? nav.find((n) => n[1] === page)?.[0] ?? 'Studio') +
-      ' · ConceptLab'
+      ' · ' + brandName
     if (page === 'subjects' && slug) document.getElementById(slug)?.scrollIntoView({block:'start'})
     else if (!anchor) window.scrollTo(0, 0)
     if (active) setLast(active.id)
@@ -685,12 +701,7 @@ function App() {
       </a>
       <div className="app-header editorial-header">
       <header className="mast">
-        <a className="wordmark" href="#/">
-          <span className="logo" aria-hidden="true">
-            C
-          </span>
-          ConceptLab
-        </a>
+        <BrandLink className="wordmark" />
         <nav className="top-nav" aria-label="Main navigation">
           {nav.map(([name,key])=><a key={key} href={'#/'+key}
             aria-current={page===key || (page==='lesson' && key==='subjects') ? 'page' : undefined}>{name}</a>)}
@@ -710,7 +721,7 @@ function App() {
           {view}
         </Suspense>
       </main>
-      <footer className="site-footer"><a href="#/">ConceptLab</a><nav aria-label="Footer">
+      <footer className="site-footer"><BrandLink /><nav aria-label="Footer">
         <a href="#/subjects">Courses</a><a href="#/map">Roadmap</a><a href="#/revision">Revision</a>
       </nav></footer>
     </>
