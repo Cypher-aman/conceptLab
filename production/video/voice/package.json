@@ -1,0 +1,12 @@
+{
+  "name": "conceptlab-video-voice",
+  "version": "1.0.0",
+  "description": "",
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "dependencies": {
+    "kokoro-js": "^1.2.1"
+  },
+  "private": true
+}

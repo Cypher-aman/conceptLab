@@ -1,0 +1,377 @@
+{
+  "version": 1,
+  "id": "binary-search-mini",
+  "title": "Find 16 in a sorted list",
+  "question": "How can you find a number without checking every slot?",
+  "takeaway": "Compare the middle value and use sorted order to rule out half of what remains.",
+  "sources": [
+    {
+      "title": "NIST Dictionary of Algorithms and Data Structures · Binary search",
+      "url": "https://xlinux.nist.gov/dads/HTML/binarySearch.html"
+    }
+  ],
+  "steps": [
+    {
+      "id": "middle",
+      "name": "Check the middle"
+    },
+    {
+      "id": "narrow",
+      "name": "Narrow the range"
+    },
+    {
+      "id": "repeat",
+      "name": "Repeat"
+    }
+  ],
+  "chapters": [
+    {
+      "role": "hook",
+      "title": "The task",
+      "cues": [
+        {
+          "id": "introduce",
+          "step": null,
+          "stage": "The question",
+          "action": "Find 16 in this sorted row",
+          "result": "We only need to test a few places.",
+          "shots": [
+            {
+              "at": 0,
+              "type": "hero",
+              "mood": "desk",
+              "camera": "close",
+              "title": "Look for 16",
+              "subject": "16"
+            },
+            {
+              "at": 0.44,
+              "type": "state",
+              "mood": "macro",
+              "camera": "close",
+              "title": "A sorted row",
+              "cells": [
+                2,
+                4,
+                7,
+                11,
+                16,
+                23,
+                31
+              ],
+              "active": [],
+              "removed": [],
+              "target": "Target: 16"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "You need to find sixteen in this sorted row."
+            },
+            {
+              "at": 0.44,
+              "narration": "Do you have to check every number?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "map",
+      "title": "The three moves",
+      "cues": [
+        {
+          "id": "show-map",
+          "step": null,
+          "stage": "The plan",
+          "action": "Three moves",
+          "result": "Check the middle, narrow the range, and repeat.",
+          "shots": [
+            {
+              "at": 0,
+              "type": "map",
+              "mood": "macro",
+              "camera": "wide",
+              "title": "A three-step search",
+              "subject": "Sorted input makes the shortcut possible."
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "Binary search checks the middle, rules out one side, and repeats. Sorted order is what makes that possible."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "explain",
+      "title": "Work through it",
+      "cues": [
+        {
+          "id": "middle",
+          "step": "middle",
+          "stage": "First comparison",
+          "action": "Compare 11 with 16",
+          "result": "Eleven is the middle value. Sixteen is larger.",
+          "shots": [
+            {
+              "at": 0,
+              "type": "state",
+              "mood": "macro",
+              "camera": "close",
+              "title": "Check the middle",
+              "cells": [
+                2,
+                4,
+                7,
+                11,
+                16,
+                23,
+                31
+              ],
+              "active": [
+                3
+              ],
+              "removed": [],
+              "target": "Target: 16"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "Start at the middle. It’s eleven. Sixteen is larger, so nothing to the left can be the answer."
+            }
+          ]
+        },
+        {
+          "id": "right",
+          "step": "narrow",
+          "stage": "Keep the right side",
+          "action": "Rule out 2 through 11",
+          "result": "The target can still be 16, 23, or 31.",
+          "shots": [
+            {
+              "at": 0,
+              "type": "state",
+              "mood": "macro",
+              "camera": "close",
+              "title": "Keep the larger values",
+              "cells": [
+                2,
+                4,
+                7,
+                11,
+                16,
+                23,
+                31
+              ],
+              "active": [
+                4,
+                5,
+                6
+              ],
+              "removed": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "target": "Target: 16"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "Cross out eleven and everything to its left. The only candidates left are sixteen, twenty-three, and thirty-one."
+            }
+          ]
+        },
+        {
+          "id": "again",
+          "step": "repeat",
+          "stage": "Second comparison",
+          "action": "Compare 23 with 16",
+          "result": "Sixteen is smaller. Keep the remaining value on the left.",
+          "shots": [
+            {
+              "at": 0,
+              "type": "state",
+              "mood": "macro",
+              "camera": "close",
+              "title": "Check the new middle",
+              "cells": [
+                2,
+                4,
+                7,
+                11,
+                16,
+                23,
+                31
+              ],
+              "active": [
+                5
+              ],
+              "removed": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "target": "Target: 16"
+            },
+            {
+              "at": 0.58,
+              "type": "state",
+              "mood": "macro",
+              "camera": "close",
+              "title": "Keep the smaller values",
+              "cells": [
+                2,
+                4,
+                7,
+                11,
+                16,
+                23,
+                31
+              ],
+              "active": [
+                4
+              ],
+              "removed": [
+                0,
+                1,
+                2,
+                3,
+                5,
+                6
+              ],
+              "target": "Target: 16"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "The middle of the remaining range is twenty-three."
+            },
+            {
+              "at": 0.58,
+              "narration": "Sixteen is smaller, so we can cross out twenty-three and thirty-one."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "payoff",
+      "title": "The result",
+      "cues": [
+        {
+          "id": "found",
+          "step": "repeat",
+          "stage": "The result",
+          "action": "16 found",
+          "result": "The search ends when the middle matches.",
+          "shots": [
+            {
+              "at": 0,
+              "type": "state",
+              "mood": "macro",
+              "camera": "close",
+              "title": "Found 16",
+              "cells": [
+                2,
+                4,
+                7,
+                11,
+                16,
+                23,
+                31
+              ],
+              "active": [
+                4
+              ],
+              "removed": [
+                0,
+                1,
+                2,
+                3,
+                5,
+                6
+              ],
+              "target": "Target: 16"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "We’re left with sixteen. It matches, so the search stops."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "recap",
+      "title": "What to remember",
+      "cues": [
+        {
+          "id": "takeaway",
+          "step": null,
+          "stage": "What to remember",
+          "action": "Use sorted order to discard a side",
+          "result": "Stop when you find the value or the range becomes empty.",
+          "shots": [
+            {
+              "at": 0,
+              "type": "recap",
+              "mood": "macro",
+              "camera": "wide",
+              "title": "The rule you can reuse",
+              "cards": [
+                {
+                  "title": "Compare",
+                  "detail": "Read the middle of the remaining range."
+                },
+                {
+                  "title": "Discard",
+                  "detail": "Use sorted order to remove one side."
+                },
+                {
+                  "title": "Stop",
+                  "detail": "A match ends the search. So does an empty range."
+                }
+              ]
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "Use sorted order to discard a side at each comparison. If the range becomes empty, the number wasn’t in the row."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "cue": "middle",
+      "at": 0.36,
+      "kind": "tap",
+      "gain": 0.045,
+      "pan": 0,
+      "note": 0
+    },
+    {
+      "cue": "found",
+      "at": 0.42,
+      "kind": "signal",
+      "gain": 0.06,
+      "pan": 0.2,
+      "note": 7
+    }
+  ]
+}

@@ -21,6 +21,10 @@ practical software engineering applications.
 8. Do not bypass limits through repeated tool calls.
 9. Request permission before exceeding the budget.
 
+## Production templates
+
+Start with [the production standards](production/README.md). For any video task, read [the video instructions](production/video/AGENTS.md) before drafting. Build with the checked-in template. Topic changes belong in the lesson data. A change to the template itself needs its own review.
+
 ## Content generation
 
 1. Follow the standardized lesson structure.

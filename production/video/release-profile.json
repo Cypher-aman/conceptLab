@@ -1,0 +1,18 @@
+{
+  "id": "ink-blueprint-v1",
+  "width": 1280,
+  "height": 720,
+  "fps": 24,
+  "openingFrames": 54,
+  "closingFrames": 66,
+  "voice": {
+    "name": "af_heart",
+    "speed": 0.92
+  },
+  "assetSha256": {
+    "stackunfold/dm-sans.woff2": "9fea608a947e67020c33cad9a6fe3d60c54119dfb8cff87768a8117a15ed7543",
+    "stackunfold/domino-outline.svg": "65c18ca48ba1b3f62d1f899d8365381c3d7c556886a994e4a7ae86cbafa0e4d5",
+    "stackunfold/domino.svg": "670ea07793a96e730603b7dd1dbbdb0fa6658408bd88a74ae2d8e81202a2e14f",
+    "stackunfold/ink-blueprint.png": "8583ad0d3b437aebda4749f873fe3c15efb30541d26539c1cd589be71b8376c5"
+  }
+}

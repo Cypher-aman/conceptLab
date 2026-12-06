@@ -1,0 +1,1108 @@
+{
+  "version": 1,
+  "id": "osi-one-photo",
+  "title": "One Photo, Seven Jobs",
+  "question": "What happens when you send a photo?",
+  "takeaway": "Follow one piece of data down the sender, across the network, and up the receiver.",
+  "sources": [
+    {
+      "title": "ITU-T X.200 OSI reference model",
+      "url": "https://www.itu.int/rec/T-REC-X.200"
+    },
+    {
+      "title": "RFC 9293 TCP",
+      "url": "https://www.rfc-editor.org/rfc/rfc9293.html"
+    },
+    {
+      "title": "RFC 791 IPv4 header fields",
+      "url": "https://www.rfc-editor.org/rfc/rfc791"
+    },
+    {
+      "title": "RFC 1812 IPv4 router forwarding and TTL",
+      "url": "https://www.rfc-editor.org/rfc/rfc1812"
+    },
+    {
+      "title": "RFC 5737 IPv4 addresses for documentation",
+      "url": "https://www.rfc-editor.org/rfc/rfc5737"
+    }
+  ],
+  "steps": [
+    {
+      "id": "layer-7",
+      "name": "7 · Application"
+    },
+    {
+      "id": "layer-6",
+      "name": "6 · Presentation"
+    },
+    {
+      "id": "layer-5",
+      "name": "5 · Session"
+    },
+    {
+      "id": "layer-4",
+      "name": "4 · Transport"
+    },
+    {
+      "id": "layer-3",
+      "name": "3 · Network"
+    },
+    {
+      "id": "layer-2",
+      "name": "2 · Data Link"
+    },
+    {
+      "id": "layer-1",
+      "name": "1 · Physical"
+    }
+  ],
+  "chapters": [
+    {
+      "role": "hook",
+      "title": "A photo on its way",
+      "cues": [
+        {
+          "id": "overview",
+          "step": null,
+          "stage": "Down the sender",
+          "action": "One photo · two trips",
+          "result": "Upload to the service. Download to the friend.",
+          "shots": [
+            {
+              "at": 0.0,
+              "type": "osi",
+              "variant": "desk",
+              "mood": "desk",
+              "camera": "close"
+            },
+            {
+              "at": 0.35,
+              "type": "osi",
+              "variant": "road",
+              "mood": "travel",
+              "camera": "wide",
+              "title": "One photo, two trips"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "You tap Send in WhatsApp, and a moment later your friend sees the photo. What did the network actually have to do?"
+            },
+            {
+              "at": 0.35,
+              "narration": "Your phone uploads an encrypted copy to the service. Then your friend's phone downloads it. Let's follow one small piece of that photo."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "map",
+      "title": "The seven OSI layers",
+      "cues": [
+        {
+          "id": "map",
+          "step": null,
+          "stage": "Down the sender",
+          "action": "Down → across → up",
+          "result": "The same seven jobs stay visible throughout.",
+          "shots": [
+            {
+              "at": 0.0,
+              "type": "osi",
+              "variant": "map",
+              "mood": "map",
+              "camera": "wide",
+              "title": "The seven jobs of networking"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "The OSI model divides the work into seven jobs. On your phone, the photo goes down through those jobs as it gets ready to travel.",
+              "spoken": "The O S I model divides the work into seven jobs. On your phone, the photo goes down through those jobs as it gets ready to travel."
+            },
+            {
+              "at": 0.334,
+              "narration": "Then it crosses the network, one hop at a time."
+            },
+            {
+              "at": 0.667,
+              "narration": "On your friend's phone, the process goes back up until the app can show the photo."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "explain",
+      "title": "7 - Application",
+      "cues": [
+        {
+          "id": "app",
+          "step": "layer-7",
+          "stage": "Down the sender",
+          "action": "The app knows what you asked for",
+          "result": "Send this photo to this chat.",
+          "shots": [
+            {
+              "at": 0.0,
+              "type": "osi",
+              "variant": "tap",
+              "mood": "desk",
+              "camera": "close"
+            },
+            {
+              "at": 0.41,
+              "type": "osi",
+              "variant": "chat",
+              "mood": "desk",
+              "camera": "close",
+              "title": "The tap becomes a request"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "When you tap Send, WhatsApp already knows which photo you picked and who you're sending it to."
+            },
+            {
+              "at": 0.41,
+              "narration": "That's the application layer's job. It turns the tap into a request. Underneath, the network just has bytes to carry."
+            },
+            {
+              "at": 0.72,
+              "narration": "In our example, the app's request identifies the photo and the chat. Those are meaningful to the app. A router can forward the data without knowing either one."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "explain",
+      "title": "6 - Presentation",
+      "cues": [
+        {
+          "id": "jpeg",
+          "step": "layer-6",
+          "stage": "Down the sender",
+          "action": "Choose a shared format",
+          "result": "JPEG bytes can be decoded into pixels.",
+          "shots": [
+            {
+              "at": 0.0,
+              "type": "osi",
+              "variant": "format",
+              "mood": "macro",
+              "camera": "close",
+              "title": "JPEG bytes become pixels"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "A screen shows pixels. To send the picture, the app needs a format it can store and read as bytes. In this example, that's JPEG.",
+              "spoken": "A screen shows pixels. To send the picture, the app needs a format it can store and read as bytes. In this example, that's jay-peg."
+            },
+            {
+              "at": 0.48,
+              "narration": "A decoder follows the rules of that format."
+            },
+            {
+              "at": 0.73,
+              "narration": "That's how it can turn the bytes back into pixels. The presentation layer is about how the data is represented."
+            }
+          ]
+        },
+        {
+          "id": "encrypt",
+          "step": "layer-6",
+          "stage": "Down the sender",
+          "action": "Protect the photo bytes",
+          "result": "The service handles an encrypted copy.",
+          "shots": [
+            {
+              "at": 0.0,
+              "type": "osi",
+              "variant": "encrypt",
+              "mood": "macro",
+              "camera": "close",
+              "title": "Protect the bytes"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "The app also needs to protect what's in the photo."
+            },
+            {
+              "at": 0.28,
+              "narration": "So the sending phone encrypts those bytes."
+            },
+            {
+              "at": 0.73,
+              "narration": "The service can carry the encrypted copy without being able to see the picture."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "explain",
+      "title": "5 - Session",
+      "cues": [
+        {
+          "id": "session",
+          "step": "layer-5",
+          "stage": "Down the sender",
+          "action": "Agree where to continue",
+          "result": "Both sides resume at an agreed point after an interruption.",
+          "shots": [
+            {
+              "at": 0.0,
+              "type": "osi",
+              "variant": "session",
+              "mood": "macro",
+              "camera": "wide",
+              "title": "The checkpoint example"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "Now imagine this exchange can resume if it gets interrupted. In this simplified example, both apps remember that part two made it through."
+            },
+            {
+              "at": 0.34,
+              "narration": "Then the connection drops. Both sides still remember where they left off."
+            },
+            {
+              "at": 0.67,
+              "narration": "When they reconnect, they can pick up at part three. Keeping track of the exchange like that is the session layer's job."
+            },
+            {
+              "at": 0.86,
+              "narration": "In a real app, this checkpoint could be stored against a transfer ID. That detail belongs to the app's design."
+            }
+          ]
+        },
+        {
+          "id": "roles",
+          "step": "layer-5",
+          "stage": "Down the sender",
+          "action": "Format and progress answer different questions",
+          "result": "Presentation: how do I read it? Session: where did we leave off?",
+          "shots": [
+            {
+              "at": 0.0,
+              "type": "osi",
+              "variant": "roles",
+              "mood": "macro",
+              "camera": "wide",
+              "title": "Two different questions"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "So we had two different problems. How do I read these bytes? That's the format."
+            },
+            {
+              "at": 0.5,
+              "narration": "Where did we leave off? That's the exchange. Real apps can handle both, but they're two different jobs."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "explain",
+      "title": "4 - Transport",
+      "cues": [
+        {
+          "id": "tcp",
+          "step": "layer-4",
+          "stage": "Down the sender",
+          "action": "Add a TCP header",
+          "result": "It identifies the connection and tracks the byte range.",
+          "shots": [
+            {
+              "at": 0.0,
+              "type": "osi",
+              "variant": "pack",
+              "mood": "macro",
+              "camera": "wide",
+              "title": "Wrap the bytes"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "Back to the photo. In this simplified upload, the transport layer uses TCP. It takes a range of those encrypted bytes and puts them in a segment.",
+              "spoken": "Back to the photo. In this simplified upload, the transport layer uses T C P. It takes a range of those encrypted bytes and puts them in a segment."
+            },
+            {
+              "at": 0.52,
+              "narration": "The extra information tells the receiver which connection they're on and where they fit in the byte stream."
+            },
+            {
+              "at": 0.76,
+              "narration": "Here, the source port identifies the phone's side of this connection, and the destination port is four four three. The relative sequence number is zero in our diagram, so these five hundred payload bytes cover positions zero through four ninety-nine."
+            }
+          ]
+        },
+        {
+          "id": "loss",
+          "step": "layer-4",
+          "stage": "Down the sender",
+          "action": "Bytes 500 to 999 go missing",
+          "result": "The receiver gets a later range, but still expects byte 500.",
+          "shots": [
+            {
+              "at": 0.0,
+              "type": "osi",
+              "variant": "reliability",
+              "mood": "macro",
+              "camera": "wide",
+              "title": "A range of bytes goes missing"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "Say the first batch of bytes makes it through."
+            },
+            {
+              "at": 0.25,
+              "narration": "The next batch gets lost on the way."
+            },
+            {
+              "at": 0.5,
+              "narration": "A later batch arrives, but the receiver still has a gap."
+            },
+            {
+              "at": 0.75,
+              "narration": "So it tells the sender, I'm still waiting for byte five hundred. That's what the acknowledgment means."
+            }
+          ]
+        },
+        {
+          "id": "retry",
+          "step": "layer-4",
+          "stage": "Down the sender",
+          "action": "TCP resends the missing bytes",
+          "result": "The receiver fills the gap and delivers the stream in order.",
+          "shots": [
+            {
+              "at": 0.0,
+              "type": "osi",
+              "variant": "reliability",
+              "mood": "macro",
+              "camera": "wide",
+              "title": "The sender fills the gap"
+            },
+            {
+              "at": 0.61,
+              "type": "osi",
+              "variant": "retryContrast",
+              "mood": "macro",
+              "camera": "wide",
+              "title": "Retransmit a piece or resume a conversation"
+            }
+          ],
+          "focus": [
+            {
+              "at": 0,
+              "step": "layer-4"
+            },
+            {
+              "at": 0.81,
+              "step": "layer-5"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "When the retry timer runs out, the sender resends the missing range."
+            },
+            {
+              "at": 0.244,
+              "narration": "Now the bytes are in order. The receiver can acknowledge the next byte it expects."
+            },
+            {
+              "at": 0.61,
+              "narration": "That's TCP recovering lost bytes on this connection.",
+              "spoken": "That's T C P recovering lost bytes on this connection."
+            },
+            {
+              "at": 0.81,
+              "narration": "The earlier checkpoint was about which part of the exchange to resume, even after reconnecting."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "explain",
+      "title": "3 - Network",
+      "cues": [
+        {
+          "id": "ip",
+          "step": "layer-3",
+          "stage": "Down the sender",
+          "action": "Add the destination IP",
+          "result": "This packet is addressed to the service.",
+          "shots": [
+            {
+              "at": 0.0,
+              "type": "osi",
+              "variant": "pack",
+              "mood": "macro",
+              "camera": "wide",
+              "title": "Address the packet"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "The phone puts the TCP segment inside an IP packet. Now we have somewhere to send it.",
+              "spoken": "The phone puts the T C P segment inside an I P packet. Now we have somewhere to send it."
+            },
+            {
+              "at": 0.52,
+              "narration": "The destination address is the service's. Routers use that address to work out where to forward the packet."
+            },
+            {
+              "at": 0.76,
+              "narration": "Notice how we now have two kinds of addresses. The IP addresses identify where the packet goes. The TCP ports tell the endpoints which connection the bytes are for.",
+              "spoken": "Notice how we now have two kinds of addresses. The I P addresses identify where the packet goes. The T C P ports tell the endpoints which connection the bytes are for."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "explain",
+      "title": "2 - Data Link",
+      "cues": [
+        {
+          "id": "frame",
+          "step": "layer-2",
+          "stage": "Down the sender",
+          "action": "Add the next device’s link address",
+          "result": "The frame goes to the home router. The IP packet inside goes to the service.",
+          "shots": [
+            {
+              "at": 0.0,
+              "type": "osi",
+              "variant": "pack",
+              "mood": "macro",
+              "camera": "wide",
+              "title": "Address this link"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "But the phone's first stop is just the home router. So it adds one more wrapper, the frame for this local link."
+            },
+            {
+              "at": 0.57,
+              "narration": "The frame says who gets it on this hop. The packet inside says where it's going overall."
+            },
+            {
+              "at": 0.8,
+              "narration": "The radio on this hop needs a local recipient. In this simplified frame view, the router's hardware address is the receiver. The service's IP address stays inside the packet.",
+              "spoken": "The radio on this hop needs a local recipient. In this simplified frame view, the router's hardware address is the receiver. The service's I P address stays inside the packet."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "explain",
+      "title": "1 - Physical",
+      "cues": [
+        {
+          "id": "media",
+          "step": "layer-1",
+          "stage": "Across the network",
+          "action": "Different media, same job",
+          "result": "Copper: electrical signals. Fiber: light. Wi-Fi: radio.",
+          "shots": [
+            {
+              "at": 0.0,
+              "type": "osi",
+              "variant": "media",
+              "mood": "travel",
+              "camera": "wide",
+              "title": "Three ways to carry a signal"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "To leave the phone, the bits have to become something that can travel. On copper, that can be an electrical signal."
+            },
+            {
+              "at": 0.334,
+              "narration": "On fiber, it's light."
+            },
+            {
+              "at": 0.667,
+              "narration": "On Wi-Fi, it's radio. Turning bits into signals, and signals back into bits, is the physical layer's job."
+            }
+          ]
+        },
+        {
+          "id": "signal",
+          "step": "layer-1",
+          "stage": "Across the network",
+          "action": "Send the frame as a signal",
+          "result": "First hop: Wi-Fi radio. The dot marks the transmission.",
+          "shots": [
+            {
+              "at": 0.0,
+              "type": "osi",
+              "variant": "signal",
+              "mood": "travel",
+              "camera": "wide",
+              "title": "Bits become a radio signal"
+            },
+            {
+              "at": 0.61,
+              "type": "osi",
+              "variant": "road",
+              "mood": "travel",
+              "camera": "wide",
+              "title": "The first hop"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "This time the first hop is Wi-Fi, so the phone's hardware encodes the frame's bits into a radio signal."
+            },
+            {
+              "at": 0.61,
+              "narration": "The signal travels through the air to the home router. The router reads it and recovers the bits."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "explain",
+      "title": "Across the network",
+      "cues": [
+        {
+          "id": "reframe",
+          "step": "layer-2",
+          "stage": "Across the network",
+          "action": "Replace the local frame",
+          "result": "The next hop changes. The packet still targets the service.",
+          "shots": [
+            {
+              "at": 0.0,
+              "type": "osi",
+              "variant": "pack",
+              "mood": "macro",
+              "camera": "wide",
+              "title": "At the router"
+            },
+            {
+              "at": 0.7,
+              "type": "osi",
+              "variant": "road",
+              "mood": "travel",
+              "camera": "wide",
+              "title": "Across the network"
+            }
+          ],
+          "focus": [
+            {
+              "at": 0,
+              "step": "layer-2"
+            },
+            {
+              "at": 0.211,
+              "step": "layer-3"
+            },
+            {
+              "at": 0.47,
+              "step": "layer-2"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "At the router, that first local frame has done its job. It comes off."
+            },
+            {
+              "at": 0.211,
+              "narration": "The router reads the packet's destination IP and chooses the next hop.",
+              "spoken": "The router reads the packet's destination I P and chooses the next hop."
+            },
+            {
+              "at": 0.35,
+              "narration": "The destination stays the same. One IP field does change. The router reduces the time to live from sixty-four to sixty-three.",
+              "spoken": "The destination stays the same. One I P field does change. The router reduces the time to live from sixty-four to sixty-three."
+            },
+            {
+              "at": 0.47,
+              "narration": "Then it puts the packet in a new frame, addressed for that next hop."
+            },
+            {
+              "at": 0.7,
+              "narration": "The local address changed. The packet is still headed for the service."
+            }
+          ]
+        },
+        {
+          "id": "service",
+          "step": "layer-7",
+          "stage": "Across the network",
+          "action": "The upload ends at the service",
+          "result": "The service has the encrypted photo bytes.",
+          "shots": [
+            {
+              "at": 0.0,
+              "type": "osi",
+              "variant": "pack",
+              "mood": "macro",
+              "camera": "wide",
+              "title": "At the service"
+            },
+            {
+              "at": 0.66,
+              "type": "osi",
+              "variant": "road",
+              "mood": "travel",
+              "camera": "wide",
+              "title": "Across the network"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "At the far end, the service removes the wrappers it needed for delivery."
+            },
+            {
+              "at": 0.5,
+              "narration": "What it has left is still encrypted."
+            },
+            {
+              "at": 0.66,
+              "narration": "The upload is complete. Your friend's phone can now ask for the copy."
+            }
+          ]
+        },
+        {
+          "id": "fetch",
+          "step": "layer-7",
+          "stage": "Across the network",
+          "action": "Your friend starts a separate download",
+          "result": "First the request goes left. Then the encrypted copy comes back.",
+          "shots": [
+            {
+              "at": 0.0,
+              "type": "osi",
+              "variant": "road",
+              "mood": "travel",
+              "camera": "wide",
+              "title": "A separate download"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "Your friend's phone sends its own request to the service."
+            },
+            {
+              "at": 0.52,
+              "narration": "The service replies with the encrypted copy. Let's follow a piece of that reply into your friend's phone."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "payoff",
+      "title": "Back up on your friend’s phone",
+      "cues": [
+        {
+          "id": "rx1",
+          "step": "layer-1",
+          "stage": "Up the receiver",
+          "action": "Recover the bits",
+          "result": "Physical: signal → bits.",
+          "shots": [
+            {
+              "at": 0.0,
+              "type": "osi",
+              "variant": "signal",
+              "mood": "travel",
+              "camera": "wide",
+              "title": "Recover bits from the signal"
+            },
+            {
+              "at": 0.55,
+              "type": "osi",
+              "variant": "pack",
+              "mood": "macro",
+              "camera": "wide",
+              "title": "Recover the bits"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "On the receiving end, the hardware reads the signal."
+            },
+            {
+              "at": 0.55,
+              "narration": "That gives the phone its bits back."
+            }
+          ]
+        },
+        {
+          "id": "rx2",
+          "step": "layer-2",
+          "stage": "Up the receiver",
+          "action": "Open the local frame",
+          "result": "Data Link: frame → IP packet.",
+          "shots": [
+            {
+              "at": 0.0,
+              "type": "osi",
+              "variant": "pack",
+              "mood": "macro",
+              "camera": "wide",
+              "title": "Remove the local frame"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "The phone removes the local frame and takes out the IP packet.",
+              "spoken": "The phone removes the local frame and takes out the I P packet."
+            }
+          ]
+        },
+        {
+          "id": "rx3",
+          "step": "layer-3",
+          "stage": "Up the receiver",
+          "action": "Open the packet",
+          "result": "Network: IP packet → transport segment.",
+          "shots": [
+            {
+              "at": 0.0,
+              "type": "osi",
+              "variant": "pack",
+              "mood": "macro",
+              "camera": "wide",
+              "title": "Remove the IP header"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "The IP header has done its job, too. The phone can pass along the segment it was carrying.",
+              "spoken": "The I P header has done its job, too. The phone can pass along the segment it was carrying."
+            }
+          ]
+        },
+        {
+          "id": "rx4",
+          "step": "layer-4",
+          "stage": "Up the receiver",
+          "action": "Put the bytes back in order",
+          "result": "Transport hands the encrypted bytes to the app.",
+          "shots": [
+            {
+              "at": 0.0,
+              "type": "osi",
+              "variant": "pack",
+              "mood": "macro",
+              "camera": "wide",
+              "title": "Reassemble the byte stream"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "TCP puts the bytes back in order.",
+              "spoken": "T C P puts the bytes back in order."
+            },
+            {
+              "at": 0.54,
+              "narration": "This download uses its own connection, so its ports and sequence numbers are separate from the upload."
+            }
+          ]
+        },
+        {
+          "id": "rx5",
+          "step": "layer-5",
+          "stage": "Up the receiver",
+          "action": "Continue the exchange",
+          "result": "The downloaded copy belongs to the ongoing exchange.",
+          "shots": [
+            {
+              "at": 0.0,
+              "type": "osi",
+              "variant": "session",
+              "mood": "macro",
+              "camera": "wide",
+              "title": "Match the ongoing exchange"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "The app fits those bytes into the exchange that's already in progress, so it knows which photo they belong to."
+            }
+          ]
+        },
+        {
+          "id": "rx6",
+          "step": "layer-6",
+          "stage": "Up the receiver",
+          "action": "Decrypt, then decode",
+          "result": "Presentation: encrypted bytes → JPEG → pixels.",
+          "shots": [
+            {
+              "at": 0.0,
+              "type": "osi",
+              "variant": "encrypt",
+              "mood": "macro",
+              "camera": "close",
+              "title": "Open the encrypted photo"
+            },
+            {
+              "at": 0.46,
+              "type": "osi",
+              "variant": "format",
+              "mood": "macro",
+              "camera": "close",
+              "title": "JPEG bytes become pixels"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "It decrypts the photo bytes."
+            },
+            {
+              "at": 0.46,
+              "narration": "Then it reads the JPEG data and turns it back into pixels.",
+              "spoken": "Then it reads the jay-peg data and turns it back into pixels."
+            }
+          ]
+        },
+        {
+          "id": "rx7",
+          "step": "layer-7",
+          "stage": "Up the receiver",
+          "action": "Show the photo in the chat",
+          "result": "Application: your friend sees the picture.",
+          "shots": [
+            {
+              "at": 0.0,
+              "type": "osi",
+              "variant": "arrive",
+              "mood": "receiver",
+              "camera": "close"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "And there it is, in your friend's chat."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "recap",
+      "title": "One picture, seven jobs",
+      "cues": [
+        {
+          "id": "recap",
+          "step": null,
+          "stage": "Up the receiver",
+          "action": "Track the three handoffs",
+          "result": "Build down · cross the network · open up.",
+          "shots": [
+            {
+              "at": 0.0,
+              "type": "osi",
+              "variant": "recap",
+              "mood": "desk",
+              "camera": "wide",
+              "title": "Follow the same piece"
+            },
+            {
+              "at": 0.74,
+              "type": "osi",
+              "variant": "arrive",
+              "mood": "receiver",
+              "camera": "close"
+            }
+          ],
+          "beats": [
+            {
+              "at": 0,
+              "narration": "Here's the whole trip in one picture. Your phone prepares the photo and wraps it with the information needed for delivery."
+            },
+            {
+              "at": 0.334,
+              "narration": "Across the network, each hop uses its own local frame."
+            },
+            {
+              "at": 0.667,
+              "narration": "Your friend's phone opens the wrappers."
+            },
+            {
+              "at": 0.74,
+              "narration": "And the app can show the photo you sent."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "openingTitle": "The OSI Model",
+  "effects": [
+    {
+      "cue": "app",
+      "at": 0.1312,
+      "kind": "tap",
+      "gain": 0.085,
+      "pan": -0.28,
+      "note": 0
+    },
+    {
+      "cue": "jpeg",
+      "at": 0.602,
+      "kind": "signal",
+      "gain": 0.059,
+      "pan": 0.28,
+      "note": 4
+    },
+    {
+      "cue": "encrypt",
+      "at": 0.602,
+      "kind": "tap",
+      "gain": 0.069,
+      "pan": 0.14,
+      "note": 0
+    },
+    {
+      "cue": "session",
+      "at": 0.34,
+      "kind": "loss",
+      "gain": 0.044,
+      "pan": 0,
+      "note": 0
+    },
+    {
+      "cue": "session",
+      "at": 0.67,
+      "kind": "signal",
+      "gain": 0.063,
+      "pan": 0.26,
+      "note": 4
+    },
+    {
+      "cue": "tcp",
+      "at": 0,
+      "kind": "tap",
+      "gain": 0.057,
+      "pan": 0,
+      "note": 0
+    },
+    {
+      "cue": "loss",
+      "at": 0.484,
+      "kind": "loss",
+      "gain": 0.064,
+      "pan": -0.12,
+      "note": 0
+    },
+    {
+      "cue": "retry",
+      "at": 0.244,
+      "kind": "signal",
+      "gain": 0.058,
+      "pan": 0.16,
+      "note": 7
+    },
+    {
+      "cue": "ip",
+      "at": 0,
+      "kind": "tap",
+      "gain": 0.053,
+      "pan": 0,
+      "note": 0
+    },
+    {
+      "cue": "frame",
+      "at": 0,
+      "kind": "tap",
+      "gain": 0.06,
+      "pan": 0,
+      "note": 0
+    },
+    {
+      "cue": "signal",
+      "at": 0.9727,
+      "kind": "signal",
+      "gain": 0.059,
+      "pan": 0.32,
+      "note": 4
+    },
+    {
+      "cue": "reframe",
+      "at": 0.211,
+      "kind": "tap",
+      "gain": 0.059,
+      "pan": 0.08,
+      "note": 0
+    },
+    {
+      "cue": "reframe",
+      "at": 0.35,
+      "kind": "tap",
+      "gain": 0.045,
+      "pan": 0.08,
+      "note": 0
+    },
+    {
+      "cue": "reframe",
+      "at": 0.47,
+      "kind": "tap",
+      "gain": 0.064,
+      "pan": 0.23,
+      "note": 0
+    },
+    {
+      "cue": "fetch",
+      "at": 0.94,
+      "kind": "signal",
+      "gain": 0.07,
+      "pan": 0.32,
+      "note": 4
+    },
+    {
+      "cue": "rx7",
+      "at": 0.62,
+      "kind": "chime",
+      "gain": 0.075,
+      "pan": 0.23,
+      "note": 7
+    }
+  ]
+}
