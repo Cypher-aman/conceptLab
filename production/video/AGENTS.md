@@ -13,6 +13,18 @@ Apply these rules whenever you create or revise a lesson for this kit. Treat the
 9. Resolve the opening question on screen. End with the transferable idea. Review the picture and speech together at each handoff, then render with the release checks.
 10. When revising, preserve approved wording, timing, and scenes outside the requested change as far as the edit allows. Reuse cached beat audio when the spoken text is identical.
 
+## Script and performance gate
+
+Write the film script independently. Use the written lesson as a fact source only. Start with a recognizable action and follow one person, request, or object through the consequences. Read the script as spoken dialogue before generating audio. Rewrite paragraphs that sound like documentation, headings, or definitions in sequence.
+
+For each beat, write what is true before the line, the exact spoken trigger, the visual action, and the state after it. Give every consequential shift its own cue even when the camera holds. Keep the old state visible while a payload travels. Show it arrive before updating the receiving node or declaring success. Do the same for the failure and cleanup.
+
+Review the complete export with sound at normal speed. Then inspect before and after each key handoff against the spoken trigger. Audio-presence checks and contact sheets can support this review. If full playback with sound was unavailable, disclose that in delivery.
+
+## Mandatory preflight and release
+
+Run the [editorial review](EDITORIAL-REVIEW.md) before recording or rendering. Use one normal end-to-end run to establish the actors, data, and relevant mechanisms before the detailed failure explanation. A cold open can pose the question. Release only the exact export that was reviewed with sound at normal speed.
+
 ## Reference files
 
 Read the reference in this order before authoring a new topic.

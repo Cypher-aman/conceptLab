@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Working StackUnfold lesson illustrations, animations, and interactives for design review.">
+<title>Visual gallery · StackUnfold</title>
+<link rel="icon" href="./assets/domino.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=IBM+Plex+Mono:wght@400;500&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/visual-gallery.css">
+<script type="module" src="./assets/visual-gallery.js"></script>
+</head>
+<body>
+<header class="mast"><div class="wrap"><a class="brand" href="../"><img src="./assets/domino.svg" alt="" width="29" height="29">Stack<span>Unfold</span></a><a class="back" href="../">StackUnfold</a></div></header>
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <p class="eyebrow">StackUnfold design review</p>
+      <h1>Lesson visual <em>gallery</em></h1>
+      <p>Compare working examples from the Qwen lessons alongside new ideas. Shortlist the ones worth keeping for future lessons.</p>
+    </div>
+    <nav class="gallery-view" aria-label="Gallery view">
+      <a href="?view=all" id="all-view" aria-current="page">All examples</a>
+      <a href="./" id="approved-view">Approved set</a>
+    </nav>
+    <div class="tabs" aria-label="Visual categories">
+      <a href="#illustrations">Illustrations</a><a href="#interactions">Interactions</a><a href="#reading">Code &amp; reading</a>
+    </div>
+  </div>
+  <div class="review-bar">
+    <span id="shortlist-count" aria-live="polite">0 shortlisted</span>
+    <label><input type="checkbox" id="only-saved"> Show shortlist only</label>
+  </div>
+  <p id="empty-list" hidden>Shortlist an example to see it here.</p>
+  <section id="illustrations"><h2>Illustrations</h2><p>Show the evidence first, then make the mechanism visible.</p><div class="specimens"></div></section>
+  <section id="interactions"><h2>Interactions</h2><p>Give the reader one thing to inspect, change, or replay.</p><div class="specimens"></div></section>
+  <section id="reading"><h2>Code &amp; reading</h2><p>Keep exact values, implementation, and useful context close to the story.</p><div class="specimens"></div></section>
+  <noscript><p>Enable JavaScript to load the examples and use the shortlist.</p></noscript>
+</main>
+<footer class="wrap"><a href="../">Back to StackUnfold</a></footer>
+</body>
+</html>

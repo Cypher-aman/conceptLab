@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Belt That Cannot Skip — HTTP/2 vs HTTP/3 · StackUnfold</title>
+<meta name="description" content="A quiet lecture on head-of-line blocking: two images, one connection, one lost packet — why HTTP/2 stalls both and HTTP/3 keeps one loading.">
+<meta name="theme-color" content="#FAF6ED">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='4' y='16' width='20' height='7' rx='3' fill='%237C9B77'/%3E%3Crect x='6' y='9' width='16' height='7' rx='3' fill='%23E9BE7A'/%3E%3Crect x='8' y='2' width='12' height='7' rx='3' fill='%23C05B3C'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500;1,9..144,600&family=Nunito+Sans:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+--paper:#FAF6ED;--card:#FFFDF7;--card2:#F3ECDD;--ink:#3A342C;--mut:#7C7466;--dim:#A79D8C;
+--line:#E8E0D0;--line2:#D8CDB8;--terra:#C05B3C;--sage:#7C9B77;--butter:#E9BE7A;--blue:#6E93B4;
+--plum:#9C82B8;--rose:#C9808F;--gold:#C29A4A;--btn-ink:#FFF9EE;
+--shadow:0 12px 32px rgba(90,75,50,.10);--shadow2:0 6px 18px rgba(90,75,50,.08);--grain:.05;
+--disp:'Fraunces',Georgia,serif;--sans:'Nunito Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;--nav:60px}
+[data-theme="dark"]{
+--paper:#242019;--card:#2C2720;--card2:#332D25;--ink:#F0E8D8;--mut:#B7AD9C;--dim:#8C8272;
+--line:#3E382E;--line2:#4E463A;--terra:#E08A6C;--sage:#9DBB96;--butter:#E8C285;--blue:#93B4D0;
+--plum:#B79ED0;--rose:#D99AA6;--gold:#D9AE5F;--btn-ink:#2A1F16;
+--shadow:0 12px 32px rgba(0,0,0,.35);--shadow2:0 6px 18px rgba(0,0,0,.3);--grain:.07}
+*{box-sizing:border-box}h1,h2,h3,h4,p,figure{margin:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.7 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;transition:background .35s,color .35s}
+body::after{content:'';position:fixed;inset:0;z-index:3;pointer-events:none;opacity:var(--grain);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E")}
+::selection{background:var(--butter);color:#3A342C}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--card2)}
+::-webkit-scrollbar-thumb{background:var(--terra);border-radius:8px;border:3px solid var(--card2)}
+::-webkit-scrollbar-thumb:hover{background:var(--gold)}
+:focus-visible{outline:2px solid var(--terra);outline-offset:2px;border-radius:4px}
+a{color:inherit}button{font-family:inherit;color:inherit}
+h1{font:600 clamp(1.9rem,4.2vw,3.1rem)/1.16 var(--disp);letter-spacing:-.015em}
+h2{font:600 clamp(1.45rem,2.6vw,2.05rem)/1.2 var(--disp)}
+h1 em,h2 em{font-style:italic;color:var(--terra);text-decoration:underline wavy var(--butter) 2px;text-underline-offset:7px}
+.kick{font:600 10px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 11.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:12px 18px;border:1.5px solid var(--line2);color:var(--ink);background:var(--card);border-radius:999px;cursor:pointer;transition:.18s;text-decoration:none;white-space:nowrap;box-shadow:var(--shadow2)}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--dim)}
+.btn.solid{background:var(--terra);color:var(--btn-ink);border-color:var(--terra)}
+.btn.solid:hover{filter:brightness(1.06)}
+.btn.tiny{padding:8px 13px;font-size:10px;box-shadow:none}
+.btn:disabled{opacity:.4;pointer-events:none}
+.panel{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:18px;box-shadow:var(--shadow2)}
+.tape::before{content:'';position:absolute;top:-11px;left:26px;width:76px;height:22px;background:var(--butter);opacity:.65;border-radius:2px;transform:rotate(-3deg);box-shadow:0 2px 4px rgba(90,75,50,.12);z-index:2}
+.chip{font:600 9px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);border:1.5px solid var(--line2);padding:4px 10px;border-radius:999px;background:var(--card2);display:inline-block;text-decoration:none}
+a.chip:hover{border-color:var(--terra);color:var(--terra)}
+[data-rv]{opacity:0;transform:translateY(22px);transition:opacity .7s ease var(--d,0ms),transform .7s cubic-bezier(.2,.7,.2,1) var(--d,0ms)}
+[data-rv].in{opacity:1;transform:none}
+#nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:14px;height:var(--nav);padding:0 20px;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1.5px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand svg{width:25px;height:25px;flex:none}
+.brand b{font:600 18px var(--disp)}
+.brand b i{color:var(--terra);font-style:italic}
+.navcrumb{font:600 9.5px var(--mono);letter-spacing:.16em;color:var(--dim);text-transform:uppercase;border-left:1.5px solid var(--line2);padding-left:14px;white-space:nowrap}
+.navlinks{display:flex;gap:2px;margin-left:auto}
+.navlink{font:700 10px var(--mono);letter-spacing:.12em;color:var(--mut);text-decoration:none;padding:7px 11px;border-radius:999px;text-transform:uppercase}
+.navlink:hover{color:var(--ink);background:var(--card2)}
+.navlink.on{color:var(--terra);background:var(--card2)}
+.navdoor{font:700 10px var(--mono);letter-spacing:.1em;color:var(--terra);text-decoration:none;border:1.5px solid var(--terra);border-radius:999px;padding:7px 13px;text-transform:uppercase;white-space:nowrap}
+.navdoor:hover{background:var(--terra);color:var(--btn-ink)}
+.iconbtn{display:flex;align-items:center;justify-content:center;width:37px;height:37px;font-size:15px;color:var(--mut);border:1.5px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer;flex:none}
+.iconbtn:hover{border-color:var(--line2);color:var(--ink)}
+#readbar{position:fixed;top:var(--nav);left:0;height:3px;background:linear-gradient(90deg,var(--terra),var(--gold),var(--sage));z-index:51;width:0;border-radius:0 3px 3px 0}
+#rail{position:fixed;left:18px;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+#rail::before{content:'';position:absolute;left:5px;top:8px;bottom:8px;width:1.5px;background:var(--line2)}
+.rdot{position:relative;display:flex;align-items:center;gap:9px;background:none;border:none;cursor:pointer;padding:0;color:var(--dim);text-decoration:none}
+.rdot i{width:11px;height:11px;border-radius:50%;border:2px solid var(--line2);background:var(--paper);transition:.2s;flex:none}
+.rdot span{font:600 8.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;opacity:0;transform:translateX(4px);transition:.2s}
+.rdot:hover span,.rdot.on span{opacity:.9;transform:none}
+.rdot.on i{background:var(--terra);border-color:var(--terra)}
+#railPct{font:600 9px var(--mono);color:var(--terra);letter-spacing:.1em;margin-top:4px}
+main{position:relative;z-index:1;padding-top:var(--nav)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+.article{max-width:720px;margin:0 auto;position:relative}
+.lsec{position:relative;padding:52px 0 8px;scroll-margin-top:calc(var(--nav) + 18px)}
+.lsecnum{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--terra);color:var(--btn-ink);font:600 13px var(--mono);margin-bottom:14px}
+.lsec h2{margin-bottom:16px}
+.prose{font:400 18.5px/1.85 var(--disp)}
+.prose p{margin-bottom:18px}
+.prose code,.inlinecode{font:500 14px var(--mono);background:var(--card2);border:1.5px solid var(--line);padding:2px 7px;border-radius:7px;white-space:nowrap}
+.drop::first-letter{font:600 56px/.9 var(--disp);float:left;padding:6px 10px 0 0;color:var(--terra)}
+.term{font:inherit;color:inherit;background:none;border:none;border-bottom:2px dotted var(--terra);cursor:help;padding:0}
+.termpop{position:fixed;z-index:90;background:var(--card);color:var(--ink);border:1.5px solid var(--line2);border-radius:14px;padding:13px 15px;font:400 13px/1.65 var(--sans);box-shadow:var(--shadow);max-width:300px}
+.termpop b{display:block;font:600 9px var(--mono);letter-spacing:.16em;color:var(--terra);text-transform:uppercase;margin-bottom:6px}
+.mnote{position:absolute;left:calc(100% + 34px);width:212px;font:400 12.5px/1.7 var(--sans);color:var(--mut);border-left:3px solid var(--butter);padding-left:14px}
+.mnote span{display:block;font:600 8px var(--mono);letter-spacing:.18em;color:var(--gold);margin-bottom:6px;text-transform:uppercase}
+.fig{margin:28px 0}
+.figcap{display:flex;justify-content:space-between;gap:10px;align-items:center;font:600 9px var(--mono);letter-spacing:.16em;color:var(--dim);text-transform:uppercase;padding:11px 16px;border-bottom:1.5px solid var(--line);background:var(--card2);border-radius:16px 16px 0 0}
+.figcap b{color:var(--terra)}
+.figbody{padding:18px}
+.vizcap{font:600 11px/1.65 var(--mono);color:var(--mut);border:1.5px dashed var(--line2);border-radius:12px;padding:10px 14px;margin-top:14px;background:var(--card2);min-height:40px}
+.vizcap b{color:var(--terra)}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center;padding:64px 0 30px}
+.hero .lede{font:400 17px/1.75 var(--sans);color:var(--mut);margin:20px 0 22px;max-width:54ch}
+.herometa{display:flex;gap:8px;flex-wrap:wrap}
+.heroviz{position:relative}
+.race{padding:20px;transform:rotate(1deg)}
+.racehead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px;flex-wrap:wrap}
+.racetitle{font:700 13px var(--sans)}
+.racesub{font:500 9px var(--mono);color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+.losschip{font:700 9px var(--mono);letter-spacing:.1em;color:var(--rose);border:1.5px solid var(--rose);border-radius:999px;padding:5px 11px;background:var(--card);text-transform:uppercase}
+.prow{border:1.5px solid var(--line);border-radius:13px;padding:12px;background:var(--card2);margin-bottom:10px}
+.prow.h3{border-color:var(--sage);background:color-mix(in srgb,var(--sage) 8%,var(--card2))}
+.prowhead{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.pname{font:700 10px var(--mono);letter-spacing:.12em;color:var(--ink)}
+.pverdict{margin-left:auto;font:700 8.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:3px 9px;border:1.5px solid var(--rose);color:var(--rose)}
+.prow.h3 .pverdict{border-color:var(--sage);color:var(--sage)}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.img{display:flex;gap:8px;align-items:center}
+.thumb{width:30px;height:30px;border-radius:7px;border:1.5px solid var(--line2);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+.imgmeta{flex:1;min-width:0}
+.imgname{font:600 9px var(--mono);color:var(--mut);display:block;margin-bottom:3px}
+.bar{height:7px;border-radius:5px;background:var(--card);border:1.5px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:4px}
+.bar i.done{background:var(--sage)}
+.pct{font:600 8px var(--mono);color:var(--dim);margin-top:2px;display:block}
+.racefoot{font:500 9px/1.7 var(--mono);color:var(--dim);margin-top:4px}
+.upstamp{position:absolute;right:-12px;top:-14px;font:700 9px var(--mono);letter-spacing:.16em;color:var(--plum);border:2px solid var(--plum);border-radius:999px;padding:7px 13px;transform:rotate(7deg);background:var(--card);text-transform:uppercase;box-shadow:var(--shadow2)}
+.belticon{position:absolute;left:-22px;bottom:-26px;width:116px}
+.mote{position:absolute;font:600 9px var(--mono);color:var(--dim);opacity:.55;animation:drift 7s ease-in-out infinite}
+@keyframes drift{50%{transform:translateY(-12px)}}
+.heroq{font:600 italic 15px/1.6 var(--disp);color:var(--mut);border-left:3px solid var(--terra);padding-left:14px;margin-top:22px}
+.scene{width:100%;height:auto;display:block}
+.scene .sc-label{font:600 9px var(--mono);fill:var(--mut);letter-spacing:.08em}
+.scene .sc-small{font:500 8px var(--mono);fill:var(--dim)}
+.scene .sc-box{fill:var(--card);stroke:var(--line2);stroke-width:2}
+.scene .sc-belt{stroke:var(--line2);stroke-width:2;stroke-dasharray:7 5}
+.scene .sc-ok{fill:color-mix(in srgb,var(--sage) 22%,var(--card));stroke:var(--sage);stroke-width:1.8}
+.scene .sc-gap{fill:none;stroke:var(--rose);stroke-width:1.8;stroke-dasharray:4 4}
+.scene .sc-held{fill:color-mix(in srgb,var(--gold) 20%,var(--card));stroke:var(--gold);stroke-width:1.8}
+.defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin:24px 0}
+.def{padding:20px;border-radius:16px;border:2px solid;transition:.2s}
+.def:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.def.seq{border-color:var(--rose);background:color-mix(in srgb,var(--rose) 8%,var(--card))}
+.def.sid{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,var(--card))}
+.def.off{border-color:var(--sage);background:color-mix(in srgb,var(--sage) 8%,var(--card))}
+.def .num{font:600 20px var(--mono);display:block;margin-bottom:6px}
+.def.seq .num{color:var(--rose)}.def.sid .num{color:var(--blue)}.def.off .num{color:var(--sage)}
+.def h3{font:600 17px var(--disp);margin-bottom:6px}
+.def p{font:400 13px/1.65 var(--sans);color:var(--mut)}
+.pkgrid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;align-items:start}
+.pksvg{width:100%;height:auto;display:block}
+.pkband{font:600 8.5px var(--mono);fill:var(--dim);letter-spacing:.16em}
+.pkfield{cursor:pointer}
+.pkfield rect{fill:var(--card2);stroke:var(--line2);stroke-width:1.5;transition:.15s}
+.pkfield text{font:600 10px var(--mono);fill:var(--mut)}
+.pkfield .bits{font:500 7.5px var(--mono);fill:var(--dim)}
+.pkfield:hover rect{stroke:var(--terra)}
+.pkfield.sel rect{fill:color-mix(in srgb,var(--butter) 30%,var(--card));stroke:var(--terra);stroke-width:2.5}
+.pkfield.sel text{fill:var(--ink)}
+.pkfield.hl-seq rect{fill:color-mix(in srgb,var(--rose) 17%,var(--card));stroke:var(--rose)}
+.pkfield.hl-off rect{fill:color-mix(in srgb,var(--sage) 18%,var(--card));stroke:var(--sage)}
+.pkfield.enc rect{stroke-dasharray:5 4}
+.pkdetail{border:1.5px solid var(--line);border-radius:14px;padding:14px;background:var(--card2)}
+.pkdetail h4{font:600 16px var(--disp);margin-bottom:4px}
+.pkdetail .bits{font:600 9px var(--mono);color:var(--dim);letter-spacing:.12em;text-transform:uppercase}
+.pkdetail p{font:400 12.5px/1.65 var(--sans);color:var(--mut);margin:8px 0}
+.pkdetail .story{font:600 11px var(--mono);color:var(--terra);border-top:1.5px dashed var(--line2);padding-top:8px}
+.seg{display:inline-flex;border:1.5px solid var(--line2);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{font:700 9.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:8px 14px;background:none;border:none;cursor:pointer;color:var(--mut)}
+.seg button.on{background:var(--terra);color:var(--btn-ink)}
+.compare{margin-top:16px;display:flex;flex-direction:column;gap:11px}
+.crow{border:1.5px solid var(--line);border-radius:14px;padding:13px;background:var(--card2);transition:.3s}
+.crow.stalled{border-color:var(--rose);background:color-mix(in srgb,var(--rose) 7%,var(--card2))}
+.crow.flowing{border-color:var(--sage);background:color-mix(in srgb,var(--sage) 8%,var(--card2))}
+.chead{display:flex;align-items:center;gap:9px;margin-bottom:10px;flex-wrap:wrap}
+.ckind{font:700 10px var(--mono);letter-spacing:.12em;color:var(--ink)}
+.cstack{font:500 8.5px var(--mono);color:var(--dim);letter-spacing:.06em}
+.cverdict{margin-left:auto;font:700 8.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:4px 10px;border:1.5px solid var(--sage);color:var(--sage)}
+.crow.stalled .cverdict{border-color:var(--rose);color:var(--rose)}
+.cimgs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cimg .cn{font:600 9px var(--mono);color:var(--mut);display:flex;justify-content:space-between;margin-bottom:4px}
+.cbar{height:10px;border-radius:6px;background:var(--card);border:1.5px solid var(--line);overflow:hidden}
+.cbar i{display:block;height:100%;width:100%;background:var(--sage);border-radius:5px;transition:width .45s cubic-bezier(.3,.8,.3,1),background .3s}
+.cbar i.part{background:var(--gold)}
+.cbar i.stuck{background:var(--rose)}
+.ladrows{display:flex;flex-direction:column;gap:6px}
+.ladrow{display:grid;grid-template-columns:60px 1fr auto;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--card2);cursor:pointer;transition:.2s}
+.ladrow:hover{border-color:var(--line2)}
+.ladrow.now{border-color:var(--terra);background:color-mix(in srgb,var(--terra) 7%,var(--card));box-shadow:var(--shadow2)}
+.ladrow.lostrow{border-style:dashed;border-color:var(--rose);background:color-mix(in srgb,var(--rose) 6%,var(--card))}
+.ladrow.fixrow{border-color:var(--sage);background:color-mix(in srgb,var(--sage) 7%,var(--card))}
+.ladtime{font:600 8.5px var(--mono);color:var(--dim)}
+.ladmain{min-width:0}
+.ladchip{display:inline-block;font:700 9px var(--mono);border-radius:999px;padding:3px 9px;color:var(--btn-ink);margin-bottom:3px}
+.ladchip.d{background:var(--blue)}.ladchip.a{background:var(--sage)}.ladchip.p{background:var(--gold)}.ladchip.l{background:var(--rose)}.ladchip.local{background:var(--plum)}
+.ladcap{font:400 11.5px/1.5 var(--sans);color:var(--mut)}
+.ladled{font:600 8.5px var(--mono);color:var(--dim);text-align:right;white-space:nowrap}
+.ladled .h2{display:block;color:var(--rose)}
+.ladled .h3{display:block;color:var(--sage)}
+.ladled .even{display:block;color:var(--dim)}
+.fixes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:22px 0}
+.fix{border:1.5px solid var(--line);border-radius:14px;padding:16px;background:var(--card2)}
+.fix b{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--card);border:1.5px solid var(--line2);font:600 11px var(--mono);color:var(--terra);margin-bottom:9px}
+.fix h4{font:600 15px var(--disp);margin-bottom:5px}
+.fix p{font:400 12.5px/1.65 var(--sans);color:var(--mut)}
+.fix .tag{display:inline-block;margin-top:8px;font:600 8px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:3px 8px;border:1.5px solid}
+.fix .tag.root{color:var(--sage);border-color:var(--sage)}
+.fix .tag.work{color:var(--gold);border-color:var(--gold)}
+.fix .tag.reduce{color:var(--plum);border-color:var(--plum)}
+.gotcha{border:2px solid var(--gold);border-radius:16px;padding:18px 20px;background:color-mix(in srgb,var(--gold) 9%,var(--card));margin:22px 0}
+.gotcha .kick{color:var(--gold);display:block;margin-bottom:8px}
+.gotcha p{font:400 13.5px/1.75 var(--sans);color:var(--mut);margin-bottom:10px}
+.gotcha p:last-child{margin-bottom:0}
+.gotcha p b{color:var(--ink)}
+.axes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0}
+.axis{padding:22px;border-radius:16px;border:2px solid}
+.axis.a{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 7%,var(--card))}
+.axis.w{border-color:var(--sage);background:color-mix(in srgb,var(--sage) 8%,var(--card))}
+.axis h3{font:600 21px var(--disp);margin-bottom:6px}
+.axis.a h3{color:var(--blue)}.axis.w h3{color:var(--sage)}
+.axis p{font:400 13.5px/1.7 var(--sans);color:var(--mut)}
+.matrix{width:100%;border-collapse:separate;border-spacing:6px;margin:18px 0}
+.matrix th{font:600 8.5px var(--mono);letter-spacing:.12em;color:var(--dim);text-transform:uppercase;padding:6px;text-align:left}
+.matrix td{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--card2);font:400 12px/1.55 var(--sans);color:var(--mut);vertical-align:top}
+.matrix td b{display:block;font:700 11px var(--mono);letter-spacing:.05em;margin-bottom:4px;text-transform:uppercase}
+.matrix td.ok b{color:var(--sage)}.matrix td.pause b{color:var(--gold)}.matrix td.loss b{color:var(--rose)}.matrix td.probe b{color:var(--plum)}
+.quiz{padding:24px;margin:28px 0}
+.q{margin-bottom:20px}
+.qt{font:700 14.5px/1.55 var(--sans);margin-bottom:10px}
+.qas{display:grid;gap:8px}
+.qa{display:flex;gap:10px;align-items:flex-start;text-align:left;font:400 13px/1.55 var(--sans);color:var(--ink);background:var(--card2);border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;cursor:pointer}
+.qa span{font:600 10px var(--mono);color:var(--mut);border:1.5px solid var(--line2);border-radius:8px;padding:2px 7px;flex:none;background:var(--card)}
+.qa:hover{border-color:var(--line2)}
+.qa.good{border-color:var(--sage);background:color-mix(in srgb,var(--sage) 12%,var(--card))}
+.qa.good span{color:var(--sage);border-color:var(--sage)}
+.qa.bad{border-color:var(--rose);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.qx{font:400 12px/1.65 var(--sans);color:var(--mut);border-left:3px solid var(--sage);padding-left:12px;margin-top:8px}
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:22px 0}
+.door{padding:24px;display:flex;flex-direction:column;gap:10px;cursor:pointer;text-align:left;transition:.2s;border-width:2px}
+.door:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.door.play{border-color:var(--blue)}
+.door.lab{border-color:var(--plum)}
+.door .dicon{font-size:28px}
+.door h3{font:600 20px var(--disp)}
+.door p{font:400 13px/1.65 var(--sans);color:var(--mut);flex:1}
+.door .route{font:500 9px var(--mono);color:var(--dim);letter-spacing:.04em}
+.door .go{font:700 10px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.door.play .go{color:var(--blue)}.door.lab .go{color:var(--plum)}
+.doornote{font:400 13px/1.7 var(--sans);color:var(--mut);border-left:3px solid var(--line2);padding-left:14px;margin-top:6px}
+#doorOverlay{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:color-mix(in srgb,var(--paper) 72%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:20px}
+#doorOverlay.open{display:grid}
+.doorpanel{width:min(560px,94vw);padding:30px;text-align:center}
+.doorpanel .dicon{font-size:40px;display:block;margin-bottom:10px}
+.doorpanel h2{margin-bottom:10px}
+.doorpanel .inside{font:400 13.5px/1.8 var(--sans);color:var(--mut);text-align:left;margin:16px 0;padding:0;list-style:none}
+.doorpanel .inside li{display:flex;gap:10px;margin-bottom:6px}
+.doorpanel .inside li::before{content:'✳';color:var(--terra)}
+.doorpanel .route{font:500 10px var(--mono);color:var(--dim);background:var(--card2);border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;display:inline-block;margin-bottom:18px}
+.doorpanel .btnrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.doorpanel .fine{font:400 11.5px/1.6 var(--sans);color:var(--dim);margin-top:16px}
+.recap{display:flex;flex-direction:column;gap:8px;margin:14px 0 0;padding:0}
+.recap li{font:600 14px/1.65 var(--sans);color:var(--mut);list-style:none;display:flex;gap:10px}
+.recap li::before{content:'✳';color:var(--terra)}
+#footer{border-top:1.5px solid var(--line);margin-top:60px;background:var(--card);position:relative;z-index:1}
+.fstatus{padding:16px 20px;display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between;font:500 9px var(--mono);letter-spacing:.14em;color:var(--dim);text-transform:uppercase;max-width:1180px;margin:0 auto}
+.fstatus .ok{color:var(--sage)}
+.fstatus a{color:var(--mut);text-decoration:none}.fstatus a:hover{color:var(--terra)}
+#toasts{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:95;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{font:600 11px var(--mono);color:var(--ink);background:var(--card);border:1.5px solid var(--line2);border-radius:999px;padding:11px 18px;opacity:0;transform:translateY(8px);transition:.3s;box-shadow:var(--shadow);max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:none}
+.toast.ok{border-color:var(--sage);color:var(--sage)}
+.toast.warn{border-color:var(--gold);color:var(--gold)}
+.errnote{font:500 11px/1.6 var(--mono);color:var(--rose);border:1.5px dashed var(--rose);border-radius:12px;padding:12px;margin:10px 0}
+@media(max-width:1240px){#rail{display:none}.mnote{position:static;width:auto;margin:16px 0}}
+@media(max-width:980px){.hero{grid-template-columns:1fr;padding-top:44px}.pkgrid{grid-template-columns:1fr}.navlinks{display:none}}
+@media(max-width:640px){.wrap{padding:0 18px}.axes,.doors{grid-template-columns:1fr}.matrix{font-size:11px}.navcrumb{display:none}.ladrow{grid-template-columns:46px 1fr}.ladled{display:none}.cimgs,.imgs{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}[data-rv]{opacity:1;transform:none}}
+.doors a{text-decoration:none}
+[data-rv]{opacity:1;transform:none}
+.pkfield:focus-visible,.ladrow:focus-visible{outline:2px solid var(--terra);outline-offset:3px}
+</style>
+</head>
+<body>
+
+<header id="nav">
+  <a class="brand" href="../" aria-label="StackUnfold">
+    <svg viewBox="0 0 28 28"><rect x="4" y="16" width="20" height="7" rx="3" fill="var(--sage)"/><rect x="6" y="9" width="16" height="7" rx="3" fill="var(--butter)"/><rect x="8" y="2" width="12" height="7" rx="3" fill="var(--terra)"/></svg>
+    <b>Stack<i>Unfold</i></b>
+  </a>
+  <span class="navcrumb">Field note · Head-of-line blocking</span>
+  <nav class="navlinks" aria-label="Sections">
+    <a class="navlink" href="#s1">The belt</a>
+    <a class="navlink" href="#s2">Two numbers</a>
+    <a class="navlink" href="#s3">Clean vs lossy</a>
+    <a class="navlink" href="#s4">The hostage</a>
+    <a class="navlink" href="#s5">Takeaway</a>
+  </nav>
+  <a class="navdoor" href="#doors">Hands-on ↗</a>
+  <button class="iconbtn" id="themeBtn" aria-label="Toggle evening mode">☾</button>
+</header>
+<div id="readbar"></div>
+
+<nav id="rail" aria-label="Reading progress">
+  <a class="rdot" href="#s1"><i></i><span>The belt</span></a>
+  <a class="rdot" href="#s2"><i></i><span>Two numbers</span></a>
+  <a class="rdot" href="#s3"><i></i><span>Clean vs lossy</span></a>
+  <a class="rdot" href="#s4"><i></i><span>The hostage</span></a>
+  <a class="rdot" href="#s5"><i></i><span>Takeaway</span></a>
+  <a class="rdot" href="#quiz"><i></i><span>Checkpoint</span></a>
+  <a class="rdot" href="#doors"><i></i><span>Hands-on</span></a>
+  <span id="railPct">0%</span>
+</nav>
+
+<main id="top">
+<div class="wrap">
+
+  <section class="hero">
+    <div>
+      <div class="kick" style="color:var(--terra)" data-rv>Computer Networks · a quiet lecture on a subtle stall</div>
+      <h1 data-rv style="--d:60ms">Two images, one connection, one lost packet. Why does HTTP/2 stall <em>both</em> while HTTP/3 keeps one loading?</h1>
+      <p class="lede" data-rv style="--d:120ms">The lost packet carried part of <b>cat.jpg</b>. Every packet belonging to <b>dog.jpg</b> arrived safely — it is sitting in the receiver’s memory right now. And yet, over HTTP/2, the browser cannot touch it.</p>
+      <div class="herometa" data-rv style="--d:180ms">
+        <span class="chip">9 min read</span><span class="chip">5 sections</span><span class="chip">4 figures</span><span class="chip">1 checkpoint</span><a class="chip" href="#doors">2 hands-on rooms ↗</a>
+      </div>
+      <p class="heroq" data-rv style="--d:240ms">Multiplexing was supposed to fix exactly this. It did — at the layer above. The trouble is the layer below, which has never heard of your streams. The machines live in their own rooms; doors at the end.</p>
+    </div>
+    <div class="heroviz" data-rv style="--d:150ms">
+      <span class="mote" style="left:-10px;top:2px">P4 lost</span>
+      <span class="mote" style="right:2px;bottom:82px;animation-delay:1.4s">byte 3600</span>
+      <span class="mote" style="left:24%;bottom:-18px;animation-delay:2.6s">stream 3</span>
+      <div class="panel tape race">
+        <div class="racehead">
+          <div><div class="racetitle">20 ms after the loss</div><div class="racesub">cat.jpg + dog.jpg · one connection</div></div>
+          <span class="losschip">P4 lost</span>
+        </div>
+        <div class="prow">
+          <div class="prowhead"><span class="pname">HTTP/2 · TCP</span><span class="pverdict">both stalled</span></div>
+          <div class="imgs">
+            <div class="img"><div class="thumb">🐈</div><div class="imgmeta"><span class="imgname">cat.jpg</span><div class="bar"><i style="width:67%"></i></div><span class="pct">2400 / 3600 B</span></div></div>
+            <div class="img"><div class="thumb">🐕</div><div class="imgmeta"><span class="imgname">dog.jpg</span><div class="bar"><i style="width:33%"></i></div><span class="pct">1200 / 3600 B · held</span></div></div>
+          </div>
+        </div>
+        <div class="prow h3">
+          <div class="prowhead"><span class="pname">HTTP/3 · QUIC</span><span class="pverdict">dog rendered ✓</span></div>
+          <div class="imgs">
+            <div class="img"><div class="thumb">🐈</div><div class="imgmeta"><span class="imgname">cat.jpg</span><div class="bar"><i style="width:67%"></i></div><span class="pct">2400 / 3600 B</span></div></div>
+            <div class="img"><div class="thumb">🐕</div><div class="imgmeta"><span class="imgname">dog.jpg</span><div class="bar"><i class="done" style="width:100%"></i></div><span class="pct">3600 / 3600 B ✓</span></div></div>
+          </div>
+        </div>
+        <div class="racefoot">Illustrative timing · dog.jpg is readable 40 ms earlier over HTTP/3</div>
+        <div class="upstamp">Same loss ✓</div>
+      </div>
+      <svg class="belticon" viewBox="0 0 116 66" aria-hidden="true">
+        <line x1="6" y1="46" x2="110" y2="46" stroke="var(--line2)" stroke-width="2" stroke-dasharray="6 4"/>
+        <rect x="8" y="22" width="20" height="20" rx="4" fill="var(--card)" stroke="var(--sage)" stroke-width="2"/>
+        <rect x="32" y="22" width="20" height="20" rx="4" fill="var(--card)" stroke="var(--sage)" stroke-width="2"/>
+        <rect x="56" y="22" width="20" height="20" rx="4" fill="none" stroke="var(--rose)" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="66" y="37" font-family="IBM Plex Mono,monospace" font-size="11" fill="var(--rose)" text-anchor="middle">✕</text>
+        <rect x="80" y="22" width="20" height="20" rx="4" fill="var(--card)" stroke="var(--gold)" stroke-width="2"/>
+        <text x="90" y="37" font-family="IBM Plex Mono,monospace" font-size="9" fill="var(--gold)" text-anchor="middle">🔒</text>
+        <text x="8" y="60" font-family="IBM Plex Mono,monospace" font-size="7.5" fill="var(--dim)">the belt may not skip</text>
+      </svg>
+    </div>
+  </section>
+
+  <div class="article">
+
+    <section class="lsec" id="s1">
+      <span class="lsecnum">1</span>
+      <h2 data-rv>The belt that <em>cannot skip a number</em></h2>
+      <aside class="mnote" style="top:110px"><span>Margin note</span>In-order delivery is a <b>feature</b>, not a defect. It is what lets a program treat a socket as a simple stream of bytes. The cost only becomes visible when you multiplex unrelated things over that one stream.</aside>
+      <div class="prose">
+        <p class="drop" data-rv>Picture the transport layer as a <b>conveyor belt</b> running from the network into your application. Crates ride the belt, each stamped with a number. At the end stands the application, and it follows one unbending rule: <b>take the next number, in order, never skip.</b> If crate 4 has not arrived, crates 5 and 6 sit on the belt and wait — even though they are perfectly intact.</p>
+        <p data-rv>That is TCP. One belt, one number line, for the entire connection. And it does not matter what is <i>inside</i> the crates. Crate 4 holds the tail of cat.jpg. Crates 5 and 6 hold the rest of dog.jpg. The belt has no idea. It only knows that 4 is missing.</p>
+        <p data-rv>QUIC — the transport under HTTP/3 — builds <b>a separate belt for each stream</b>. Each belt has its own numbers and its own gaps. Both belts still use the same connection. A hole in the cat.jpg belt cannot hold up the dog.jpg belt, because they were never the same belt.</p>
+      </div>
+      <figure class="fig panel" data-rv>
+        <figcaption class="figcap"><span>Fig. 1 — one belt versus two</span><b>P4 lost</b></figcaption>
+        <div class="figbody">
+          <svg class="scene" viewBox="0 0 680 316" role="img" aria-label="HTTP/2 uses one TCP belt where a gap at crate 4 holds crates 5 and 6; HTTP/3 uses one QUIC belt per stream so dog.jpg completes">
+            <text class="sc-label" x="12" y="20">HTTP/2 · ONE TCP BYTE STREAM · numbers 0–7199</text>
+            <line class="sc-belt" x1="12" y1="86" x2="330" y2="86"/>
+            <g>
+              <rect class="sc-ok" x="12" y="44" width="44" height="38" rx="7"/><text class="sc-small" x="34" y="60" text-anchor="middle" fill="var(--sage)">P1</text><text class="sc-small" x="34" y="73" text-anchor="middle">cat</text>
+              <rect class="sc-ok" x="64" y="44" width="44" height="38" rx="7"/><text class="sc-small" x="86" y="60" text-anchor="middle" fill="var(--sage)">P2</text><text class="sc-small" x="86" y="73" text-anchor="middle">dog</text>
+              <rect class="sc-ok" x="116" y="44" width="44" height="38" rx="7"/><text class="sc-small" x="138" y="60" text-anchor="middle" fill="var(--sage)">P3</text><text class="sc-small" x="138" y="73" text-anchor="middle">cat</text>
+              <rect class="sc-gap" x="168" y="44" width="44" height="38" rx="7"/><text x="190" y="68" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="15" fill="var(--rose)">✕</text>
+              <rect class="sc-held" x="220" y="44" width="44" height="38" rx="7"/><text class="sc-small" x="242" y="60" text-anchor="middle" fill="var(--gold)">P5</text><text class="sc-small" x="242" y="73" text-anchor="middle">dog 🔒</text>
+              <rect class="sc-held" x="272" y="44" width="44" height="38" rx="7"/><text class="sc-small" x="294" y="60" text-anchor="middle" fill="var(--gold)">P6</text><text class="sc-small" x="294" y="73" text-anchor="middle">dog 🔒</text>
+            </g>
+            <text class="sc-small" x="190" y="34" text-anchor="middle" fill="var(--rose)">byte 3600 missing</text>
+            <path class="sc-belt" d="M330 63 H 384" stroke="var(--rose)"/>
+            <path d="M384 63 l-9 -4 v8 z" fill="var(--rose)"/>
+            <rect class="sc-box" x="390" y="34" width="278" height="58" rx="11" stroke="var(--rose)"/>
+            <text class="sc-label" x="529" y="56" text-anchor="middle" fill="var(--rose)">APPLICATION · BLOCKED</text>
+            <text class="sc-small" x="529" y="74" text-anchor="middle">cat 2/3 · dog 1/3 — dog’s bytes are here, but held</text>
+            <text class="sc-small" x="12" y="112">TCP hands over bytes 0–3599 only. Everything after the gap waits, whatever it contains.</text>
+
+            <line x1="12" y1="132" x2="668" y2="132" stroke="var(--line)" stroke-width="1.5"/>
+
+            <text class="sc-label" x="12" y="158">HTTP/3 · QUIC · ONE BELT PER STREAM</text>
+            <text class="sc-small" x="12" y="182" fill="var(--blue)">stream 0 · cat.jpg</text>
+            <line class="sc-belt" x1="12" y1="222" x2="200" y2="222"/>
+            <rect class="sc-ok" x="12" y="190" width="44" height="30" rx="6"/><text class="sc-small" x="34" y="209" text-anchor="middle" fill="var(--sage)">P1</text>
+            <rect class="sc-ok" x="64" y="190" width="44" height="30" rx="6"/><text class="sc-small" x="86" y="209" text-anchor="middle" fill="var(--sage)">P3</text>
+            <rect class="sc-gap" x="116" y="190" width="44" height="30" rx="6"/><text x="138" y="210" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="13" fill="var(--rose)">✕</text>
+            <text class="sc-small" x="172" y="209" fill="var(--rose)">waits for its own bytes</text>
+
+            <text class="sc-small" x="12" y="252" fill="var(--blue)">stream 4 · dog.jpg</text>
+            <line class="sc-belt" x1="12" y1="292" x2="200" y2="292" stroke="var(--sage)"/>
+            <rect class="sc-ok" x="12" y="260" width="44" height="30" rx="6"/><text class="sc-small" x="34" y="279" text-anchor="middle" fill="var(--sage)">P2</text>
+            <rect class="sc-ok" x="64" y="260" width="44" height="30" rx="6"/><text class="sc-small" x="86" y="279" text-anchor="middle" fill="var(--sage)">P5</text>
+            <rect class="sc-ok" x="116" y="260" width="44" height="30" rx="6"/><text class="sc-small" x="138" y="279" text-anchor="middle" fill="var(--sage)">P6</text>
+            <text class="sc-small" x="172" y="279" fill="var(--sage)">complete ✓</text>
+
+            <path class="sc-belt" d="M330 240 H 384" stroke="var(--sage)"/>
+            <path d="M384 240 l-9 -4 v8 z" fill="var(--sage)"/>
+            <rect class="sc-box" x="390" y="196" width="278" height="88" rx="11" stroke="var(--sage)"/>
+            <text class="sc-label" x="529" y="220" text-anchor="middle" fill="var(--sage)">APPLICATION · PARTLY FED</text>
+            <text class="sc-small" x="529" y="240" text-anchor="middle">dog.jpg 3/3 → handed over and rendered ✓</text>
+            <text class="sc-small" x="529" y="258" text-anchor="middle">cat.jpg 2/3 → waits for its own retransmit</text>
+            <text class="sc-small" x="529" y="274" text-anchor="middle" fill="var(--sage)">a gap on one belt cannot hold the other</text>
+          </svg>
+          <div class="vizcap">Same six pieces of image data, same loss. TCP’s single number line makes dog.jpg a <b>hostage</b> of cat.jpg’s gap. QUIC’s per-stream belts do not.</div>
+        </div>
+      </figure>
+    </section>
+
+    <section class="lsec" id="s2">
+      <span class="lsecnum">2</span>
+      <h2 data-rv>Two numbers, and <em>who gets to read them</em></h2>
+      <aside class="mnote" style="top:120px"><span>Margin note</span>HTTP/2 stream IDs live inside the <b>TLS-encrypted</b> payload. TCP cannot see them even in principle. It is not that TCP ignores your streams — it has no access to the idea of a stream at all.</aside>
+      <div class="prose">
+        <p data-rv>Both protocols know about streams. The decisive difference is <b>which layer knows</b>, and therefore which layer can act on it when something goes missing.</p>
+      </div>
+      <div class="defs">
+        <div class="def seq" data-rv><span class="num">seq 3600</span><h3>TCP’s one number line</h3><p>Counts <b>bytes</b> across the whole connection. TCP uses these positions to put received bytes in order.</p></div>
+        <div class="def sid" data-rv style="--d:70ms"><span class="num">stream 1 / 3</span><h3>Which image</h3><p>An HTTP/2 <button class="term" data-term="stream">stream</button> ID. Real, useful — and sealed inside encryption where the transport cannot read it.</p></div>
+        <div class="def off" data-rv style="--d:140ms"><span class="num">s4 · offset 1200</span><h3>QUIC’s second number</h3><p>Every QUIC <button class="term" data-term="offset">STREAM frame</button> carries its stream ID <i>and</i> its own offset — visible to the transport itself.</p></div>
+      </div>
+      <div class="prose">
+        <p data-rv>Read those together. HTTP/2 has two numbering systems stacked on top of each other, and the lower one — the one doing loss recovery — is blind to the upper one. QUIC has two numbering systems <b>in the same layer</b>: a packet number for detecting loss, and a per-stream offset for ordering. That co-location is the entire trick.</p>
+        <p data-rv>Click any field below. Dashed borders mark bytes the transport cannot read.</p>
+      </div>
+      <figure class="fig panel" data-rv>
+        <figcaption class="figcap"><span>Fig. 2 — what the transport can see</span><b>click a field</b></figcaption>
+        <div class="figbody">
+          <div class="pkgrid">
+            <svg class="pksvg" viewBox="0 0 460 268" role="img" aria-label="HTTP/2 packet layers versus HTTP/3 packet layers, with TCP sequence and QUIC stream offset highlighted">
+              <text class="pkband" x="4" y="12">HTTP/2 · PACKET 5 · CARRIES dog.jpg</text>
+              <g class="pkfield" data-f="ip"><rect x="4" y="18" width="452" height="30" rx="7"/><text x="230" y="37" text-anchor="middle">IP · src → dst</text></g>
+              <g class="pkfield hl-seq" data-f="tcpseq"><rect x="4" y="52" width="222" height="34" rx="7"/><text x="115" y="68" text-anchor="middle">TCP sequence</text><text class="bits" x="115" y="79" text-anchor="middle">4800 · one line for all streams</text></g>
+              <g class="pkfield" data-f="tcpack"><rect x="234" y="52" width="222" height="34" rx="7"/><text x="345" y="68" text-anchor="middle">TCP ack / flags</text><text class="bits" x="345" y="79" text-anchor="middle">loss recovery lives here</text></g>
+              <g class="pkfield enc" data-f="tls"><rect x="4" y="90" width="452" height="30" rx="7"/><text x="230" y="109" text-anchor="middle">TLS record · encrypted — opaque to TCP</text></g>
+              <g class="pkfield enc" data-f="h2frame"><rect x="4" y="124" width="452" height="34" rx="7"/><text x="230" y="140" text-anchor="middle">HTTP/2 DATA frame · stream 3</text><text class="bits" x="230" y="151" text-anchor="middle">inside the encryption · TCP never sees this</text></g>
+
+              <text class="pkband" x="4" y="184">HTTP/3 · PACKET 5 · CARRIES dog.jpg</text>
+              <g class="pkfield" data-f="udp"><rect x="4" y="190" width="222" height="30" rx="7"/><text x="115" y="209" text-anchor="middle">IP · UDP</text></g>
+              <g class="pkfield" data-f="qpn"><rect x="234" y="190" width="222" height="30" rx="7"/><text x="345" y="209" text-anchor="middle">QUIC packet number 5</text></g>
+              <g class="pkfield hl-off" data-f="qframe"><rect x="4" y="224" width="452" height="38" rx="7"/><text x="230" y="241" text-anchor="middle">QUIC STREAM frame · id 4 · offset 1200 · len 1200</text><text class="bits" x="230" y="253" text-anchor="middle">read by the transport itself — ordering per stream</text></g>
+            </svg>
+            <div class="pkdetail" id="pkDetail">
+              <h4>TCP sequence</h4><span class="bits">4800 · one line for all streams</span>
+              <p>The only ordering TCP has. Loss recovery consults this number and nothing else.</p>
+              <div class="story">In our story: byte 3600 is missing, so 4800 cannot be delivered.</div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <section class="lsec" id="s3">
+      <span class="lsecnum">3</span>
+      <h2 data-rv>With no loss, <em>both images finish</em></h2>
+      <aside class="mnote" style="top:130px"><span>Margin note</span>This can be hard to reproduce on a clean local link. On a link with effectively zero loss, Both versions can finish the images without waiting for repair. This comparison holds everything else steady to isolate the effect of loss.</aside>
+      <div class="prose">
+        <p data-rv>Before blaming HTTP/2, give it its due. Multiplexing genuinely solved the problem it was designed for: with HTTP/1.1, a slow response blocked every response queued behind it <i>at the application layer</i>. HTTP/2 removed that queue. Frames from many streams interleave freely, and on a healthy connection this works beautifully.</p>
+        <p data-rv>Flip the network below. With no loss, both protocols finish both images and nothing distinguishes them. Add a single lost packet and they diverge — not because one is faster, but because only one of them can deliver around a hole.</p>
+      </div>
+      <figure class="fig panel" data-rv>
+        <figcaption class="figcap"><span>Fig. 3 — same workload, two networks</span><b>flip the network</b></figcaption>
+        <div class="figbody">
+          <div class="seg" id="netSeg">
+            <button data-m="clean" class="on">Clean network · no loss</button>
+            <button data-m="loss">One packet lost · P4</button>
+          </div>
+          <div class="compare">
+            <div class="crow flowing" id="rowH2">
+              <div class="chead"><span class="ckind">HTTP/2</span><span class="cstack">TCP · one byte stream</span><span class="cverdict" id="vH2">both rendered ✓</span></div>
+              <div class="cimgs">
+                <div class="cimg"><span class="cn"><span>cat.jpg · stream 1</span><span id="pH2c">3600 / 3600 B</span></span><div class="cbar"><i id="bH2c"></i></div></div>
+                <div class="cimg"><span class="cn"><span>dog.jpg · stream 3</span><span id="pH2d">3600 / 3600 B</span></span><div class="cbar"><i id="bH2d"></i></div></div>
+              </div>
+            </div>
+            <div class="crow flowing" id="rowH3">
+              <div class="chead"><span class="ckind">HTTP/3</span><span class="cstack">QUIC · one belt per stream</span><span class="cverdict" id="vH3">both rendered ✓</span></div>
+              <div class="cimgs">
+                <div class="cimg"><span class="cn"><span>cat.jpg · stream 0</span><span id="pH3c">3600 / 3600 B</span></span><div class="cbar"><i id="bH3c"></i></div></div>
+                <div class="cimg"><span class="cn"><span>dog.jpg · stream 4</span><span id="pH3d">3600 / 3600 B</span></span><div class="cbar"><i id="bH3d"></i></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="vizcap" id="netCap" aria-live="polite">No loss: every crate arrives in order, TCP’s rule costs nothing, and <b>both image bodies are readable</b>. HTTP/2’s multiplexing is doing exactly what it promised.</div>
+        </div>
+      </figure>
+      <div class="prose">
+        <p data-rv>Notice what the lossy state does <b>not</b> say. It does not say HTTP/3 sent fewer bytes, or used a faster wire, or avoided the retransmission. Both protocols retransmit the same missing data and both finish cat.jpg at the same moment. The only difference is <b>what the application is allowed to see in the meantime</b>.</p>
+      </div>
+    </section>
+
+    <section class="lsec" id="s4">
+      <span class="lsecnum">4</span>
+      <h2 data-rv>The hostage: <em>bytes that arrived but may not be read</em></h2>
+      <aside class="mnote" style="top:130px"><span>Margin note</span>QUIC still blocks <b>within</b> a stream, and a packet carrying frames for two streams blocks both. The win is <i>scoped</i> blocking, not immunity. Anyone selling HTTP/3 as “no head-of-line blocking at all” is overselling it.</aside>
+      <div class="prose">
+        <p data-rv>Now the whole sequence. Watch the two right-hand columns: they track what each protocol has actually handed to the application. The same pieces of image data reach the laptop. What the browser can read is different.</p>
+      </div>
+      <figure class="fig panel" data-rv>
+        <figcaption class="figcap"><span>Fig. 4 — the story, in nine moves</span><b>click a step to linger</b></figcaption>
+        <div class="figbody">
+          <p class="vizcap">Illustrative trace with connections open and response headers already read. The byte counts track image data. Wire headers, framing and encryption overhead are omitted. Repair timing is an example.</p>
+          <div class="ladrows" id="ladRows">
+            <div class="ladrow" data-cap="The browser requests both images on one connection. HTTP/2 opens stream 1 for cat.jpg and stream 3 for dog.jpg. Multiplexing is working: no queueing at the application layer.">
+              <span class="ladtime">0 ms →</span>
+              <div class="ladmain"><span class="ladchip d">GET cat.jpg · stream 1 &nbsp;|&nbsp; GET dog.jpg · stream 3</span><div class="ladcap">Two streams, one connection.</div></div>
+              <span class="ladled"><span class="even">H2 · 0/3 · 0/3</span><span class="even">H3 · 0/3 · 0/3</span></span>
+            </div>
+            <div class="ladrow" data-cap="The server interleaves six 1200-byte packets so neither image waits for the other to finish. This is the multiplexing HTTP/2 was built for, and it is genuinely working.">
+              <span class="ladtime">0 ms ⟳</span>
+              <div class="ladmain"><span class="ladchip local">Server interleaves P1 cat · P2 dog · P3 cat · P4 cat · P5 dog · P6 dog</span><div class="ladcap">Frames from both streams share the wire.</div></div>
+              <span class="ladled"><span class="even">H2 · 0/3 · 0/3</span><span class="even">H3 · 0/3 · 0/3</span></span>
+            </div>
+            <div class="ladrow" data-cap="TCP stamps the payload as one continuous byte range 0–7199. The HTTP/2 stream IDs are inside the TLS record, so TCP has no idea which bytes belong to which image.">
+              <span class="ladtime">0 ms ⟳</span>
+              <div class="ladmain"><span class="ladchip local">TCP numbers bytes 0–7199 · stream IDs sealed inside TLS</span><div class="ladcap">One number line. The transport is stream-blind.</div></div>
+              <span class="ladled"><span class="even">H2 · 0/3 · 0/3</span><span class="even">H3 · 0/3 · 0/3</span></span>
+            </div>
+            <div class="ladrow lostrow" data-cap="Packet 4, carrying cat.jpg bytes 3600–4799, is dropped somewhere on the path. Every other packet survives. This single loss is the whole experiment.">
+              <span class="ladtime">10 ms ✕</span>
+              <div class="ladmain"><span class="ladchip l">P4 lost in transit · cat.jpg bytes 3600–4799</span><div class="ladcap">One hole. Everything else is fine.</div></div>
+              <span class="ladled"><span class="even">H2 · 0/3 · 0/3</span><span class="even">H3 · 0/3 · 0/3</span></span>
+            </div>
+            <div class="ladrow" data-cap="P1, P2, P3, P5 and P6 all reach the receiver at 20 ms. dog.jpg is now complete in memory under both protocols. The bytes exist. The question is who may read them.">
+              <span class="ladtime">20 ms ←</span>
+              <div class="ladmain"><span class="ladchip d">P1 P2 P3 P5 P6 arrive · dog.jpg complete in memory</span><div class="ladcap">All of dog.jpg has physically arrived.</div></div>
+              <span class="ladled"><span class="even">H2 · buffered</span><span class="even">H3 · buffered</span></span>
+            </div>
+            <div class="ladrow lostrow" data-cap="TCP delivers the contiguous prefix 0–3599 and stops. Byte 3600 is missing, so 4800 onward may not be handed over — even though those bytes are dog.jpg and are sitting right there.">
+              <span class="ladtime">20 ms ⟳</span>
+              <div class="ladmain"><span class="ladchip l">TCP in-order rule: deliver 0–3599, hold 4800–7199</span><div class="ladcap">dog.jpg becomes a hostage of cat.jpg’s gap.</div></div>
+              <span class="ladled"><span class="h2">H2 · cat 2/3 · dog 1/3</span><span class="h3">H3 · cat 2/3 · dog 3/3 ✓</span></span>
+            </div>
+            <div class="ladrow lostrow" data-cap="The HTTP/2 layer sits above the socket. It cannot reach into the kernel's receive buffer to pull out the stream-3 bytes it knows are there. Both images stall, and no error is reported.">
+              <span class="ladtime">20 ms ⟳</span>
+              <div class="ladmain"><span class="ladchip l">HTTP/2 cannot reach past its own socket</span><div class="ladcap">Both images stalled. Nothing logged as wrong.</div></div>
+              <span class="ladled"><span class="h2">H2 · stalled ✕</span><span class="h3">H3 · dog painted ✓</span></span>
+            </div>
+            <div class="ladrow" data-cap="The missing bytes are retransmitted and arrive at 60 ms — one 40 ms round trip later. TCP releases the whole held range at once, and HTTP/2 finishes both images together.">
+              <span class="ladtime">60 ms ✓</span>
+              <div class="ladmain"><span class="ladchip a">Retransmit arrives → TCP releases 3600–7199</span><div class="ladcap">Both protocols finish cat.jpg at the same instant.</div></div>
+              <span class="ladled"><span class="h2">H2 · cat 3/3 · dog 3/3</span><span class="h3">H3 · cat 3/3 · dog 3/3</span></span>
+            </div>
+            <div class="ladrow fixrow" data-cap="In this example both repairs finish at 60 ms. HTTP/3 has already handed dog.jpg to the browser at 20 ms. Actual repair timing depends on the connection.">
+              <span class="ladtime">result ✓</span>
+              <div class="ladmain"><span class="ladchip a">dog.jpg available 40 ms earlier on HTTP/3</span><div class="ladcap">Same work. Earlier delivery. That is the whole win.</div></div>
+              <span class="ladled"><span class="h2">H2 · dog @ 60 ms</span><span class="h3">H3 · dog @ 20 ms</span></span>
+            </div>
+          </div>
+          <div class="vizcap" id="ladCap" aria-live="polite"><b>The decisive moment is 20 ms:</b> dog.jpg has fully arrived under both protocols. Only one of them is permitted to hand it over.</div>
+        </div>
+      </figure>
+      <div class="prose">
+        <p data-rv>Three things genuinely help, and only the first addresses the mechanism. The others reduce how often you meet it, or route around it at a cost.</p>
+      </div>
+      <div class="fixes">
+        <div class="fix" data-rv><b>1</b><h4>Move streams into the transport</h4><p>QUIC puts stream identity in the same layer as loss recovery, so a gap blocks only the streams it touched. This is the actual answer.</p><span class="tag root">HTTP/3</span></div>
+        <div class="fix" data-rv style="--d:70ms"><b>2</b><h4>Open more connections</h4><p>Sharding across several TCP connections narrows each blast radius — but they now compete in congestion control and each costs a handshake.</p><span class="tag work">workaround, with costs</span></div>
+        <div class="fix" data-rv style="--d:140ms"><b>3</b><h4>Meet loss less often</h4><p>Smaller objects, fewer bytes, better congestion control and pacing. None of this removes head-of-line blocking; it lowers how often it bites.</p><span class="tag reduce">reduce exposure</span></div>
+      </div>
+      <div class="gotcha" data-rv>
+        <span class="kick">⚠ Two things people get wrong about HTTP/3</span>
+        <p><b>It is not faster because UDP is faster.</b> UDP does <i>less</i>, not more. QUIC supplies reliability, ordering, congestion control and loss recovery on top of UDP. The gain is architectural — loss recovery that knows about streams — plus a combined transport-and-crypto handshake.</p>
+        <p><b>QUIC is not immune to head-of-line blocking.</b> A lost packet still blocks every stream whose frames it carried. If one packet holds frames for both cat.jpg and dog.jpg, both wait. Both streams still share a sending budget, which can shrink after the loss even when only one stream has missing bytes.</p>
+      </div>
+    </section>
+
+    <section class="lsec" id="s5">
+      <span class="lsecnum">5</span>
+      <h2 data-rv>The takeaway: <em>independence must live where loss is handled</em></h2>
+      <div class="prose">
+        <p data-rv><b>Multiplexing above an ordered byte stream is a promise the transport can break.</b> Independent streams need independent loss recovery, and only the layer that detects loss can provide it. Everything else follows from where you put that knowledge.</p>
+      </div>
+      <div class="axes">
+        <div class="axis a" data-rv><h3>Where streams are known</h3><p>Application layer only (HTTP/2 over TCP), or the transport itself (HTTP/3 over QUIC). Determines who can act on a gap.</p></div>
+        <div class="axis w" data-rv style="--d:90ms"><h3>What gets delivered</h3><p>One contiguous byte prefix, or every stream whose own bytes are complete. Determines what the app may render during loss.</p></div>
+      </div>
+      <table class="matrix" data-rv>
+        <tr><th></th><th>No packet lost</th><th>One packet lost</th></tr>
+        <tr><th>One ordered byte stream below<br>(HTTP/2 · TCP)</th><td class="ok"><b>Both flow</b>Multiplexing works exactly as designed. Both image bodies reach the browser.</td><td class="loss"><b>Transport HOL blocking</b>Every stream behind the gap waits, regardless of who owns the bytes.</td></tr>
+        <tr><th>Independent streams below<br>(HTTP/3 · QUIC)</th><td class="ok"><b>Both flow</b>Same outcome in this example.</td><td class="probe"><b>Scoped blocking</b>Only streams whose frames were in the lost packet wait. Others render.</td></tr>
+      </table>
+      <div class="prose">
+        <p data-rv>The left column is why this is hard to see. Both images finish without waiting for a repair. The difference becomes visible as soon as a packet leaves a gap.</p>
+        <p data-rv>You will practice reading packet traces and predicting which images can render in the lab — a separate room, linked below. Here, keep the shape: <b>one number line or several, and who is allowed to read them.</b></p>
+      </div>
+    </section>
+
+    <section class="lsec" id="quiz">
+      <span class="lsecnum">✓</span>
+      <h2 data-rv>Checkpoint — <em>three quiet questions</em></h2>
+      <div class="quiz panel" id="quizBox" data-rv>
+        <div class="q" data-q="0">
+          <p class="qt">Every packet belonging to dog.jpg arrived. Why can HTTP/2 not render it?</p>
+          <div class="qas">
+            <button class="qa" data-ok="0"><span>A</span>dog.jpg’s packets were also lost, further along the stream</button>
+            <button class="qa" data-ok="1"><span>B</span>TCP must deliver bytes in order, and the missing byte belongs to cat.jpg</button>
+            <button class="qa" data-ok="0"><span>C</span>The server gave cat.jpg higher priority than dog.jpg</button>
+          </div>
+          <p class="qx" hidden>TCP hands over a contiguous prefix and stops at the first hole. dog.jpg’s bytes are in the receive buffer but sit after byte 3600, which is missing. Priority is irrelevant — the transport never saw the stream IDs.</p>
+        </div>
+        <div class="q" data-q="1">
+          <p class="qt">Where do HTTP/2 stream IDs live, and why does that matter?</p>
+          <div class="qas">
+            <button class="qa" data-ok="0"><span>A</span>In the TCP header, where TCP chooses to ignore them</button>
+            <button class="qa" data-ok="0"><span>B</span>In the IP header, so routers can prioritise them</button>
+            <button class="qa" data-ok="1"><span>C</span>Inside the TLS-encrypted payload, so TCP cannot see them at all</button>
+          </div>
+          <p class="qx" hidden>Stream IDs are part of the HTTP/2 framing, which is inside TLS. TCP has no access to them even in principle — it is not choosing to ignore streams, it has no concept of them. QUIC moves that identity into the transport itself.</p>
+        </div>
+        <div class="q" data-q="2">
+          <p class="qt">A single QUIC packet carrying frames for <i>both</i> streams is lost. What happens?</p>
+          <div class="qas">
+            <button class="qa" data-ok="1"><span>A</span>Both streams wait for those frames; packets touching neither still deliver</button>
+            <button class="qa" data-ok="0"><span>B</span>Nothing blocks — QUIC has eliminated head-of-line blocking</button>
+            <button class="qa" data-ok="0"><span>C</span>The whole connection resets and both images restart</button>
+          </div>
+          <p class="qx" hidden>QUIC scopes blocking to the streams a lost packet actually carried. Two streams in one packet means two streams blocked. The win is scoping, not immunity — and the connection is never reset over a single loss.</p>
+        </div>
+        <button class="btn solid" id="quizDone" disabled style="width:100%">Mark lecture unfolded ✓</button>
+      </div>
+    </section>
+
+    <section class="lsec" id="doors">
+      <span class="lsecnum">↗</span>
+      <h2 data-rv>Continue hands-on — <em>in its own room</em></h2>
+      <div class="prose">
+        <p data-rv>Try the same cat and dog download in the playground, or diagnose a trace in the lab.</p>
+      </div>
+      <div class="doors">
+        <a class="panel door play" aria-disabled="true" title="Practice is separate from this reference lesson" data-rv>
+          <span class="dicon" aria-hidden="true">🎞️</span>
+          <h3>The Belt Bench</h3>
+          <p>Choose a protocol, drop a cat.jpg packet or a packet carrying both images, then resend the missing bytes.</p>
+          <span class="go">Open the playground</span>
+        </a>
+        <a class="panel door lab" aria-disabled="true" title="Practice is separate from this reference lesson" data-rv>
+          <span class="dicon" aria-hidden="true">⚗️</span>
+          <h3>Whose stream is stuck?</h3>
+          <p>Read three packet traces. Use the arrivals and browser state to explain which images can move forward.</p>
+          <span class="go">Open the lab</span>
+        </a>
+      </div>
+
+    </section>
+
+    <section class="lsec" id="recap">
+      <div class="panel" style="padding:22px" data-rv>
+        <div class="kick" style="color:var(--terra)">What you now know</div>
+        <ul class="recap">
+          <li>TCP delivers one contiguous byte prefix. A hole holds every byte after it, whatever stream those bytes belong to.</li>
+          <li>HTTP/2 stream IDs are sealed inside TLS, so the layer doing loss recovery cannot see them — multiplexing above cannot fix ordering below.</li>
+          <li>QUIC keeps stream identity and per-stream offsets in the transport, so loss blocks only the streams the packet actually carried.</li>
+          <li>Without a gap, both images can finish. The difference here is what the application can read while loss is being repaired.</li>
+        </ul>
+      </div>
+    </section>
+
+  </div>
+</div>
+</main>
+
+<footer id="footer">
+  <div class="fstatus">
+    <a href="https://www.rfc-editor.org/rfc/rfc9114.html#section-1.2">HTTP/3 specification</a>
+    <span class="ok">◉ All systems cozy</span>
+    <span>Field note · Head-of-line blocking · lecture only</span>
+    <a href="../">Lecture review</a>
+    <span>Made with care</span>
+  </div>
+</footer>
+
+
+<div id="toasts" aria-live="polite"></div>
+<noscript><div style="padding:20px;text-align:center;font-family:monospace">The lecture reads fine without JavaScript — the small figure interactions need it.</div></noscript>
+
+<script>
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function toast(msg,kind){var c=$('#toasts');var d=document.createElement('div');d.className='toast '+(kind||'');d.textContent=msg;c.appendChild(d);requestAnimationFrame(function(){d.classList.add('show')});setTimeout(function(){d.classList.remove('show');setTimeout(function(){d.remove()},300)},2600)}
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function safeInit(name,fn){try{fn()}catch(e){var m=document.getElementById(name);if(m){var d=document.createElement('div');d.className='errnote';d.textContent='This figure hit a snag: '+String(e&&e.message||e);m.appendChild(d)}if(window.console)console.error(name,e)}}
+var THEME=load('su_theme','light');
+function applyTheme(){document.documentElement.dataset.theme=THEME;var b=$('#themeBtn');if(b)b.textContent=THEME==='light'?'☾':'☀'}
+function initTheme(){applyTheme();$('#themeBtn').addEventListener('click',function(){THEME=THEME==='light'?'dark':'light';save('su_theme',THEME);applyTheme();toast(THEME==='light'?'Good morning ☀':'Evening mode ☾','ok')})}
+
+function initProgress(){
+ var secs=['s1','s2','s3','s4','s5','quiz','doors'];
+ var dots=$$('#rail .rdot'),links=$$('.navlink');
+ function onScroll(){
+  var h=document.documentElement;
+  var max=Math.max(1,h.scrollHeight-innerHeight);
+  var p=Math.min(1,Math.max(0,scrollY/max));
+  $('#readbar').style.width=(p*100)+'%';
+  var rp=$('#railPct');if(rp)rp.textContent=Math.round(p*100)+'%';
+  var act=0;
+  secs.forEach(function(id,i){var el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<innerHeight*0.4)act=i});
+  dots.forEach(function(d,i){d.classList.toggle('on',i===act)});
+  links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+secs[act])});
+ }
+ addEventListener('scroll',onScroll,{passive:true});onScroll();
+}
+var TERMS={
+ stream:'A logical, independent message channel inside one connection. HTTP/2 and HTTP/3 both have them; only HTTP/3 lets the transport see them.',
+ offset:'The byte position of a piece of data within one QUIC stream. Each stream numbers its own bytes from zero, independently of every other stream.',
+ quic:'The transport under HTTP/3. Runs over UDP and re-implements reliability, ordering, congestion control and per-stream loss recovery in user space.',
+ hol:'Head-of-line blocking: a gap at the front of a queue holds everything behind it, even items that are unrelated and already complete.',
+ inorder:'TCP guarantees the application reads bytes in the exact order sent. It delivers a contiguous prefix and stops at the first missing byte.'
+};
+var termPop=null;
+function closeTerm(){if(termPop){termPop.remove();termPop=null}}
+function initTerms(){
+ document.addEventListener('click',function(e){
+  var t=e.target.closest('.term');
+  if(!t){if(!e.target.closest('.termpop'))closeTerm();return}
+  closeTerm();
+  var d=document.createElement('div');d.className='termpop';
+  d.innerHTML='<b>'+esc(t.textContent)+'</b>'+esc(TERMS[t.dataset.term]||'');
+  document.body.appendChild(d);
+  var r=t.getBoundingClientRect(),w=Math.min(300,innerWidth-24);
+  d.style.width=w+'px';
+  var x=Math.min(Math.max(12,r.left),innerWidth-w-12);
+  var y=r.bottom+8;if(y+150>innerHeight)y=Math.max(12,r.top-8-d.offsetHeight);
+  d.style.left=x+'px';d.style.top=y+'px';
+  termPop=d;
+ });
+}
+var PKINFO={
+ ip:{n:'IP header',b:'src → dst',d:'Addresses the packet. Identical in both stacks and irrelevant to the stall — routing delivered everything correctly.',s:'Not our culprit: five of six packets arrived.'},
+ tcpseq:{n:'TCP sequence',b:'4800 · one line for all streams',d:'Counts bytes across the entire connection. TCP uses these positions to reassemble the byte stream.',s:'In our story: byte 3600 is missing, so 4800 may not be delivered.'},
+ tcpack:{n:'TCP ack / flags',b:'where loss recovery lives',d:'Acknowledgements and retransmission logic operate on the single byte line. They have no vocabulary for streams.',s:'Retransmits bytes 3600–4799 at 60 ms.'},
+ tls:{n:'TLS record',b:'encrypted · opaque to TCP',d:'Everything above this line is ciphertext to the transport. TCP cannot parse it, by design.',s:'The reason TCP cannot help even if it wanted to.'},
+ h2frame:{n:'HTTP/2 DATA frame',b:'stream 3 · inside the encryption',d:'Carries the stream ID that identifies dog.jpg. Real and useful — but sealed where the transport cannot read it.',s:'dog.jpg’s identity exists, one layer too high.'},
+ udp:{n:'IP · UDP',b:'datagrams, no ordering',d:'UDP provides no reliability or ordering. QUIC supplies both itself, in user space, with knowledge of streams.',s:'UDP is not faster — it simply does less.'},
+ qpn:{n:'QUIC packet number 5',b:'tracks packet transmissions',d:'QUIC uses increasing packet numbers to track received packets and detect loss. A retry carries the missing stream bytes in a new packet. Never used to order application data.',s:'Packet 4 is declared lost; packet 5 is fine.'},
+ qframe:{n:'QUIC STREAM frame',b:'id 4 · offset 1200 · len 1200',d:'Carries the stream identity and its own byte offset in the same layer that handles loss. This is what lets delivery skip a gap on another stream.',s:'In our story: stream 4 is complete and available to the browser at 20 ms.'}
+};
+function initPacket(){
+ var detail=$('#pkDetail');
+ function show(key){
+  var f=PKINFO[key];if(!f)return;
+  $$('.pkfield').forEach(function(g){g.classList.toggle('sel',g.dataset.f===key)});
+  detail.innerHTML='<h4>'+esc(f.n)+'</h4><span class="bits">'+esc(f.b)+'</span><p>'+esc(f.d)+'</p><div class="story">'+esc(f.s)+'</div>';
+ }
+ $$('.pkfield').forEach(function(g){
+  g.setAttribute('tabindex','0');
+  g.setAttribute('role','button');
+  g.setAttribute('aria-label',PKINFO[g.dataset.f].n);
+  g.addEventListener('keydown',function(e){
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();show(g.dataset.f)}
+  });
+  g.addEventListener('click',function(){show(g.dataset.f)});
+  g.addEventListener('mouseenter',function(){show(g.dataset.f)});
+ });
+ show('tcpseq');
+}
+function initNet(){
+ function bar(id,pct,cls){var el=$('#'+id);if(!el)return;el.style.width=pct+'%';el.className=cls||''}
+ function set(mode){
+  var loss=mode==='loss';
+  $$('#netSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.m===mode);b.setAttribute('aria-pressed',String(b.dataset.m===mode))});
+  var h2=$('#rowH2'),h3=$('#rowH3');
+  h2.className='crow '+(loss?'stalled':'flowing');
+  h3.className='crow flowing';
+  if(loss){
+   bar('bH2c',67,'part');bar('bH2d',33,'stuck');
+   $('#pH2c').textContent='2400 / 3600 B';$('#pH2d').textContent='1200 / 3600 B · held';
+   $('#vH2').textContent='both stalled ✕';
+   bar('bH3c',67,'part');bar('bH3d',100,'');
+   $('#pH3c').textContent='2400 / 3600 B';$('#pH3d').textContent='3600 / 3600 B ✓';
+   $('#vH3').textContent='dog rendered ✓';
+   $('#netCap').innerHTML='One loss: TCP holds dog.jpg’s arriving bytes behind cat.jpg’s gap. QUIC delivers stream 4 immediately. <b>Same image bytes arrive, but the browser gets them at different times.</b>';
+  }else{
+   bar('bH2c',100,'');bar('bH2d',100,'');
+   $('#pH2c').textContent='3600 / 3600 B';$('#pH2d').textContent='3600 / 3600 B';
+   $('#vH2').textContent='both rendered ✓';
+   bar('bH3c',100,'');bar('bH3d',100,'');
+   $('#pH3c').textContent='3600 / 3600 B';$('#pH3d').textContent='3600 / 3600 B';
+   $('#vH3').textContent='both rendered ✓';
+   $('#netCap').innerHTML='No loss: every crate arrives in order, TCP’s rule costs nothing, and <b>both image bodies are readable</b>. HTTP/2’s multiplexing is doing exactly what it promised.';
+  }
+ }
+ $('#netSeg').addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(b)set(b.dataset.m)});
+ set('clean');
+}
+function initLadder(){
+ var rows=$$('#ladRows .ladrow'),cap=$('#ladCap'),def=cap.innerHTML;
+ rows.forEach(function(r){
+  r.setAttribute('tabindex','0');
+  r.setAttribute('role','button');
+  r.addEventListener('keydown',function(e){
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();r.click()}
+  });
+  r.addEventListener('click',function(){
+   var was=r.classList.contains('now');
+   rows.forEach(function(x){x.classList.remove('now')});
+   if(was){cap.innerHTML=def;return}
+   r.classList.add('now');
+   cap.innerHTML='<b>Lingering:</b> '+esc(r.dataset.cap||'');
+  });
+ });
+ rows[5].classList.add('now');
+}
+function initQuiz(){
+ var box=$('#quizBox');
+ box.addEventListener('click',function(e){
+  var btn=e.target.closest('.qa');if(!btn)return;
+  var q=btn.closest('.q');if(q.classList.contains('solved'))return;
+  if(btn.dataset.ok==='1'){
+   q.classList.add('solved');btn.classList.add('good');
+   var ex=q.querySelector('.qx');if(ex)ex.hidden=false;
+   if($$('.q',box).every(function(x){return x.classList.contains('solved')}))$('#quizDone').disabled=false;
+  }else{btn.classList.add('bad');setTimeout(function(){btn.classList.remove('bad')},450);toast('Not quite — which layer knows about streams?','warn')}
+ });
+ $('#quizDone').addEventListener('click',function(){
+  this.textContent='UNFOLDED ✓';this.disabled=true;
+  save('su_hol_done',true);
+  toast('Lecture unfolded — independence must live where loss is handled ✓','ok');
+ });
+ if(load('su_hol_done',false))$('#quizDone').textContent='UNFOLDED ✓';
+}
+window.addEventListener('error',function(e){if(window.console)console.error(e.error||e.message)});
+initTheme();
+
+safeInit('quizBox',initProgress);
+safeInit('quizBox',initTerms);
+safeInit('pkDetail',initPacket);
+safeInit('netCap',initNet);
+safeInit('ladCap',initLadder);
+safeInit('quizBox',initQuiz);
+
+</script>
+</body>
+</html>

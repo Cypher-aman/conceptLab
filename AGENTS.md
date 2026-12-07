@@ -23,7 +23,7 @@ practical software engineering applications.
 
 ## Production templates
 
-Start with [the production standards](production/README.md). For any video task, read [the video instructions](production/video/AGENTS.md) before drafting. Build with the checked-in template. Topic changes belong in the lesson data. A change to the template itself needs its own review.
+Start with [the production standards](production/README.md). For any video task, read [the video instructions](production/video/AGENTS.md) before drafting. Build with the checked-in template. Topic changes belong in the lesson data. A change to the template itself needs its own review. For any lecture, read [the lesson authoring standard](production/lessons/AGENTS.md) and [approved visual guide](production/lessons/VISUALS.md). Complete the appropriate editorial and release checks before delivery.
 
 ## Content generation
 

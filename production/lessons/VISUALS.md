@@ -1,0 +1,27 @@
+# Approved lesson visuals
+
+The [working gallery](../../public/lesson-visuals/index.html) opens to the approved set. Serve it through the app at `/lesson-visuals/`. Use the anchors to locate the live examples. Choose the few patterns that answer different questions at the right point in the lesson.
+
+| Pattern | Use it when | Show in that element |
+| --- | --- | --- |
+| [Two slips, two ledger entries](../../public/lesson-visuals/index.html#request-ledger) | A request causes a record or side effect, and the link between them explains a surprising outcome. | The inputs, the record written for each, and the visible result such as the total charged. |
+| [One conveyor belt versus two](../../public/lesson-visuals/index.html#conveyor-belts) | Ordering or shared capacity is the hidden mechanism, and a familiar picture can expose the difference. | Use the same objects and disturbance on both sides. Map the analogy back to bytes, streams, and delivery. |
+| [Saved rota](../../public/lesson-visuals/index.html#rota) | A familiar artifact can establish an invariant and prove it was broken. | The evidence the user can see, the expected state, and the actual resulting state. |
+| [Network request waterfall](../../public/lesson-visuals/index.html#waterfall) | The reader must locate where time went in a request. | A shared time axis, named phases, durations, and the observable dominant delay. |
+| [HTTP request field inspector](../../public/lesson-visuals/index.html#request-inspector) | A header or body field changes a server decision. | Let the field itself be selected. Explain its exact value, who uses it, and the behavior it controls. |
+| [Packet and frame inspector](../../public/lesson-visuals/index.html#packet-inspector) | What a layer can read determines what it can do. | Draw the boundaries and expose selected field values, reader, meaning, and visibility. |
+| [One symptom, three possible causes](../../public/lesson-visuals/index.html#timeout-worlds) | The same user-visible symptom can come from different system states. | Keep the symptom fixed while the learner changes one hidden cause. Show what differs and why inference from the symptom is limited. |
+| [Clean link versus packet loss](../../public/lesson-visuals/index.html#packet-loss) | One condition makes two implementations behave differently. | Hold the workload fixed. Change the condition once and update matching outcomes together. |
+| [Shared refresh, two outcomes](../../public/lesson-visuals/index.html#refresh-outcome) | One shared operation can either fix the original problem or fail. | Diagram the normal handoff, then reveal the result of one choice for callers, stored state, cleanup, and retry. |
+| [Code linked to runtime state](../../public/lesson-visuals/index.html#code-trace) | A line is easy to read but the resulting state is hard to imagine. | Put actual lines beside the arrays, pointers, records, or other state they change. Include untouched or waiting values. |
+| [Byte buffer scrubber](../../public/lesson-visuals/index.html#byte-buffer) | A continuous quantity or sequence crosses a threshold that changes behavior. | Use one slider with units and meaningful boundaries. Make ready, missing, and held states explicit. |
+| [Three concepts side by side](../../public/lesson-visuals/index.html#term-cards) | Related terms are easy to conflate and have different jobs in the same example. | Give each item its concrete value and one clear job. |
+| [Margin note and glossary tap](../../public/lesson-visuals/index.html#margin-note) | A short definition or supporting distinction would interrupt the main paragraph. | Keep essential meaning in the paragraph. Place the optional precision beside the first relevant mention. |
+| [Stored record](../../public/lesson-visuals/index.html#stored-record) | The solution depends on what survives after one operation completes. | List exact fields, illustrative values, and the next decision each stored value supports. |
+| [Repair options](../../public/lesson-visuals/index.html#repair-options) | The reader must distinguish the root fix from safeguards and operating habits. | Lead with the recommended repair. Explain when each supporting option applies. |
+| [Runnable SQL with annotations](../../public/lesson-visuals/index.html#annotated-sql) | The actual sequence, transaction scope, or branch matters to the result. | Provide the real SQL, ordered statements, required setup, and conditions the app enforces. |
+| [Expandable setup](../../public/lesson-visuals/index.html#setup-disclosure) | Reproduction requires setup that attentive readers may want to run later. | Give a specific disclosure label and place complete setup behind it. Keep decisive facts in the visible lesson. |
+| [Small patch with an output](../../public/lesson-visuals/index.html#code-diff) | A localized edit repairs the behavior and the rest of the implementation is already established. | Show the replaced line, its replacement, and the concrete resulting state or output. |
+| [Command and observed output](../../public/lesson-visuals/index.html#command-output) | A learner needs evidence from a diagnostic command. | Show the command, representative or observed output, and the characters that justify the conclusion. |
+
+Use illustrations to make a specific causal claim visible. Reuse the design and interaction behavior and adapt the technical objects, values, and copy to the current lesson. Keep multiple primary buttons, choice grids with competing axes, and long clickable step ladders out of the reading surface.

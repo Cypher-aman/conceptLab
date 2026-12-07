@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Two doctors go off call. Follow the snapshots, SQL, and commits to see how write skew leaves a shift uncovered.">
+<meta name="theme-color" content="#FAF6ED">
+<title>The empty rota · Database isolation · StackUnfold</title>
+<link rel="icon" href="../assets/domino.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Nunito+Sans:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/http-stream-notes.css">
+<link rel="stylesheet" href="../assets/isolation-notes.css">
+</head>
+<body>
+<header id="nav">
+  <a class="brand" href="../" aria-label="StackUnfold"><img src="../assets/domino.svg" alt="" width="26" height="26"><b>Stack<i>Unfold</i></b></a>
+  <span class="navcrumb">Field note · Database isolation</span>
+  <nav class="navlinks" aria-label="Sections"><a class="navlink" href="#two-views">The rota</a><a class="navlink" href="#database">Inside the database</a><a class="navlink" href="#repair">The fix</a></nav>
+  <a class="navdoor" href="#practice">Hands-on</a>
+</header>
+<main id="top">
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <div class="kick iso-kick">Databases · Transaction isolation</div>
+      <h1>They both checked the rota. <em>Who’s on call now?</em></h1>
+      <p class="lede">At 6 p.m., Dr. Rao sees that Dr. Sen is on call and taps <b>Go off duty</b>. Across the hospital, Dr. Sen sees that Dr. Rao is on call and taps the same button. Both phones say <b>Saved</b>. The rota is empty.</p>
+      <p class="heroq">The app checked the right rule. Each check used a version of the rota that the other request was about to change.</p>
+    </div>
+    <figure class="heroviz panel tape iso-rota">
+      <figcaption class="iso-rota-head"><div><b>Ward 7 · Evening rota</b><span>Two requests at 6 p.m.</span></div><span class="iso-badge">Saved × 2</span></figcaption>
+      <div class="iso-rota-row"><b>Dr. Rao</b><span>Was on call</span><strong>Off duty</strong></div>
+      <div class="iso-rota-row"><b>Dr. Sen</b><span>Was on call</span><strong>Off duty</strong></div>
+      <div class="iso-rota-foot"><span>Required coverage · at least 1</span><b>On call now · 0</b></div>
+    </figure>
+  </section>
+
+  <article class="article">
+    <section class="lsec" id="two-views">
+      <h2>Two readings of <em>the same rota</em></h2>
+      <div class="prose">
+        <p class="drop">Start with both doctors on duty. The rule is simple. You can leave if someone <em>else</em> is still on call. When a doctor taps the button, the app opens a <strong>transaction</strong>, one unit of database work that checks the other doctor, changes the requesting doctor’s row if allowed, and saves the change.</p>
+        <p>Picture each request taking a photo of the rota before either edit has been saved. Rao’s photo shows Sen on call. Sen’s photo shows Rao on call. Both approve their own departure. The photos are two views of the <em>same</em> live rota. When the database saves the two edits, it changes one row for Rao and one for Sen.</p>
+      </div>
+      <aside class="mnote iso-margin"><span>Margin note</span>A <b>snapshot</b> is the set of row versions the database lets a transaction see. The rota photo is a way to picture that view.</aside>
+      <figure class="fig panel">
+        <figcaption class="figcap iso-caption"><b>What each request saw and changed</b></figcaption>
+        <div class="figbody">
+          <div class="iso-two">
+            <div class="iso-note"><b>Rao’s request</b><p>Reads <strong>Sen · on call</strong></p><p>Changes <strong>Rao · off duty</strong></p></div>
+            <div class="iso-note"><b>Sen’s request</b><p>Reads <strong>Rao · on call</strong></p><p>Changes <strong>Sen · off duty</strong></p></div>
+          </div>
+          <div class="iso-merge"><b>Both edits land on the live rota</b><span>Rao off + Sen off = <strong>0 on call</strong></span></div>
+        </div>
+      </figure>
+      <div class="prose"><p>This is <strong>write skew</strong>. Each transaction used a fact the other transaction changed. They wrote different rows, so there was no contest over which value to save in a single row.</p></div>
+    </section>
+
+    <section class="lsec" id="database">
+      <h2>What the database <em>actually read and wrote</em></h2>
+      <div class="prose">
+        <p>Use PostgreSQL’s <code>REPEATABLE READ</code> for this example. A transaction sees a stable snapshot taken when its first real statement starts. Here both doctors run their <code>SELECT</code> before either request commits, so both see the rota with two doctors on call.</p>
+        <p>Below is Rao’s entire transaction for the branch where the check returns <code>true</code>. Sen runs the same SQL with the names swapped. If the check returns <code>false</code>, the app skips the update and ends the transaction.</p>
+      </div>
+      <figure class="fig panel">
+        <figcaption class="figcap iso-caption"><b>Rao checks Sen, then updates Rao</b></figcaption>
+        <div class="figbody iso-sql">
+<pre><code>BEGIN ISOLATION LEVEL REPEATABLE READ;
+
+SELECT on_call FROM rota
+WHERE shift_id = 7 AND doctor = 'Sen';
+-- true: Sen is visible as on call in Rao's snapshot
+
+UPDATE rota SET on_call = false
+WHERE shift_id = 7 AND doctor = 'Rao';
+-- the app runs this only after a true check
+
+COMMIT;</code></pre>
+        </div>
+      </figure>
+      <div class="iso-log-table">
+        <table>
+          <caption>What the live rota shows while the requests run</caption>
+          <thead><tr><th scope="col">Event</th><th scope="col">What happened</th><th scope="col">Committed rota</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Both check</th><td>Rao reads Sen on. Sen reads Rao on.</td><td>Rao on · Sen on</td></tr>
+            <tr><th scope="row">Both edit</th><td>Each stages an off-duty edit to their own row.</td><td>Rao on · Sen on</td></tr>
+            <tr><th scope="row">Rao commits</th><td>Rao’s edit becomes visible. Sen’s check already passed.</td><td>Rao off · Sen on</td></tr>
+            <tr><th scope="row">Sen commits</th><td>Sen’s edit becomes visible.</td><td><strong>Rao off · Sen off</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="prose">
+        <p>If Rao checked Sen again before committing, Rao could still see Sen on call in that same snapshot. The read itself is working as specified. The missing guarantee is that the two transactions together should act as if they ran one at a time.</p>
+        <p>The table has one row per doctor per shift. A row-level check can validate a row’s own value. The coverage rule asks about <em>both</em> rows. For that, the two requests need to coordinate with each other somehow.</p>
+      </div>
+    </section>
+
+    <section class="lsec" id="repair">
+      <h2>Fix it by <em>locking the shift</em></h2>
+      <div class="prose">
+        <p>Give the evening shift one row in a <code>shifts</code> table. Before either request checks the rota, it locks that row with <code>SELECT … FOR UPDATE</code>. Both requests need <strong>the same lock, on shift 7</strong>. Whoever gets it first can check and leave. The other waits and checks the newly committed rota.</p>
+        <p>Here’s the PostgreSQL transaction for Rao. Run the same transaction in a second session with <code>'Sen'</code> in place of <code>'Rao'</code>. In the app, bind the shift and doctor as parameters.</p>
+      </div>
+      <figure class="fig panel">
+        <figcaption class="figcap iso-caption"><b>The transaction behind “Go off duty”</b></figcaption>
+        <div class="figbody iso-sql">
+<pre><code>BEGIN ISOLATION LEVEL READ COMMITTED;
+
+-- Lock the shared shift row before checking who can cover.
+SELECT id FROM shifts WHERE id = 7 FOR UPDATE;
+
+-- Leave only if someone else is on call in this shift.
+UPDATE rota AS me
+SET on_call = false
+WHERE me.shift_id = 7
+  AND me.doctor = 'Rao'
+  AND me.on_call
+  AND EXISTS (
+    SELECT 1 FROM rota AS cover
+    WHERE cover.shift_id = me.shift_id
+      AND cover.doctor &lt;&gt; me.doctor
+      AND cover.on_call
+  )
+RETURNING doctor;
+
+COMMIT;</code></pre>
+        </div>
+      </figure>
+      <div class="prose">
+        <p>Keep the lock and update as separate statements in the same transaction. Under <code>READ COMMITTED</code>, the <code>UPDATE</code> gets a fresh view after the lock is granted. All operations that can reduce coverage for a shift must acquire this same lock before making their decision.</p>
+      </div>
+      <div class="iso-log-table">
+        <table>
+          <caption>Both tap “Go off duty”. Rao gets the lock first.</caption>
+          <thead><tr><th scope="col">Request</th><th scope="col">What PostgreSQL does</th><th scope="col">What the app shows</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Rao</th><td>Locks shift 7. Finds Sen on call. Updates Rao, returns one row, and commits.</td><td>“You’re off duty.”</td></tr>
+            <tr><th scope="row">Sen</th><td>Waits for the shift lock. After Rao commits, finds no other doctor on call. The update returns zero rows.</td><td>“You’re the last doctor on call. Arrange coverage before going off duty.”</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="prose">
+        <p>The result is <strong>Rao off duty, Sen on call</strong>. Send the success message only once the commit succeeds. In this example both doctors start on call. In the real handler, zero updated rows can also mean the doctor was already off duty, so check their current state before choosing the message. If the shift lock query returns no row, stop and report that the shift doesn’t exist.</p>
+      </div>
+      <div class="iso-controls"><a class="iso-action" aria-disabled="true" title="Practice is separate from this reference lesson">Try the shift lock in the playground</a></div>
+      <details class="iso-setup">
+        <summary>Set up the same rota in a PostgreSQL scratch database</summary>
+        <div class="iso-sql">
+<pre><code>CREATE TABLE shifts (
+  id integer PRIMARY KEY
+);
+
+CREATE TABLE rota (
+  shift_id integer NOT NULL REFERENCES shifts(id),
+  doctor text NOT NULL,
+  on_call boolean NOT NULL,
+  PRIMARY KEY (shift_id, doctor)
+);
+
+INSERT INTO shifts (id) VALUES (7);
+INSERT INTO rota (shift_id, doctor, on_call)
+VALUES (7, 'Rao', true), (7, 'Sen', true);</code></pre>
+        </div>
+        <p>In session A, run Rao’s transaction through the update and pause before <code>COMMIT</code>. In session B, start Sen’s transaction. Its lock query waits. Commit session A, then resume session B. Sen’s update returns zero rows. In either session after both transactions end, run <code>SELECT doctor, on_call FROM rota WHERE shift_id = 7 ORDER BY doctor;</code> to verify that Sen is still on call.</p>
+      </details>
+      <div class="prose iso-alternative">
+        <h3>Using Serializable instead</h3>
+        <p>Run the original check and conditional update together under <code>SERIALIZABLE</code>. If PostgreSQL returns <code>40001</code>, roll back and start the transaction again from the coverage check with a fresh snapshot. Use a bounded retry and report failure if the attempts run out. If Rao has already left, Sen’s new check sees that and skips the update. Send “You’re off duty” only after a successful commit.</p>
+      </div>
+    </section>
+
+    <section class="lsec" id="practice">
+      <h2>Back at the <em>Ward 7 rota</em></h2>
+      <div class="doors">
+        <a class="panel door play iso-door" aria-disabled="true" title="Practice is separate from this reference lesson"><h3>Rota playground</h3><p>Open two transactions. Choose when each checks and commits, then inspect what each can see.</p><span class="go">Open playground</span></a>
+        <a class="panel door lab iso-door" aria-disabled="true" title="Practice is separate from this reference lesson"><h3>Read the overnight log</h3><p>Explain an empty rota, a rejected commit, and an ordinary refusal using the evidence in each trace.</p><span class="go">Open lab</span></a>
+      </div>
+      <p class="iso-source">Reference · <a href="https://www.postgresql.org/docs/current/transaction-iso.html">PostgreSQL transaction isolation</a> · <a href="https://www.postgresql.org/docs/current/mvcc-serialization-failure-handling.html">Serialization retries</a></p>
+    </section>
+  </article>
+</div>
+</main>
+</body>
+</html>

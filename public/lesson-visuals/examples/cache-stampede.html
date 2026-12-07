@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Follow one product cache key through expiry, a burst of duplicate database reads, and a practical fix.">
+<meta name="theme-color" content="#FAF6ED">
+<title>One blank shelf · Cache stampede · StackUnfold</title>
+<link rel="icon" href="../assets/domino.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Nunito+Sans:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/http-stream-notes.css">
+<link rel="stylesheet" href="../assets/cache-stampede.css">
+<link rel="stylesheet" href="../assets/lesson-visuals.css">
+</head>
+<body>
+<header id="nav">
+  <a class="brand" href="../" aria-label="StackUnfold"><img src="../assets/domino.svg" alt="" width="26" height="26"><b>Stack<i>Unfold</i></b></a>
+  <span class="navcrumb">Field note · Cache stampede</span>
+  <nav class="navlinks" aria-label="Sections"><a class="navlink" href="#expiry">The expiry</a><a class="navlink" href="#repair">The fix</a><a class="navlink" href="#limits">Failure cases</a></nav>
+  <a class="navdoor" href="#practice">Hands-on</a>
+</header>
+<main><div class="wrap">
+  <section class="hero">
+    <div>
+      <div class="kick cs-kick">System design · Caching</div>
+      <h1>Traffic stayed flat. <em>Why did the database spike?</em></h1>
+      <p class="lede">Trail Bottle is the shop’s most-viewed product. At noon, shoppers are still opening its page 50 times a second. One cached copy expires, and within 240 milliseconds the app starts 12 database reads for the very same bottle.</p>
+      <p class="heroq">A cache miss tells a request the copy is gone. It tells the request nothing about who is already fetching a new one.</p>
+    </div>
+    <figure class="heroviz panel tape cs-monitor">
+      <figcaption><b>Trail Bottle</b><span>One cache key · two equal windows</span></figcaption>
+      <div class="cs-monitor-row"><span></span><b>Before expiry</b><b>After expiry</b></div>
+      <div class="cs-monitor-row"><b>Page requests</b><strong>12</strong><strong>12</strong></div>
+      <div class="cs-monitor-row"><b>Database reads started</b><strong>0</strong><strong class="cs-hot">12</strong></div>
+      <p>Each window is 240 ms. Traffic stays at one request every 20 ms.</p>
+    </figure>
+  </section>
+
+  <article class="article">
+    <section class="lsec" id="expiry">
+      <h2>The shelf is empty for <em>240 milliseconds</em></h2>
+      <div class="prose">
+        <p class="drop">Think of the cache as a copy of the product card sitting on the counter. The original lives in the database. When somebody asks for the Trail Bottle page, the app hands over the copy. Its <strong>time to live</strong>, or TTL, says how long the app can keep using it. When the TTL ends, the next request finds no usable copy. That’s a <strong>cache miss</strong>.</p>
+        <p>At noon, shopper 1 finds the copy expired and asks the database for a new one. Twenty milliseconds later, shopper 2 sees the same empty spot. The first read is still running, so shopper 2 starts another. By the time the first read brings back the product card, 12 shoppers have started 12 reads.</p>
+      </div>
+      <aside class="mnote cs-margin"><span>Margin note</span>The TTL is the lifetime of the cached copy. The 240 ms here is how long the first database read takes.</aside>
+      <figure class="fig panel">
+        <figcaption class="figcap cs-caption"><b>While the first read is still running</b></figcaption>
+        <div class="figbody cs-timeline">
+          <div><time>0 ms</time><span><b>Shopper 1</b> finds the copy expired and starts DB read 1.</span></div>
+          <div><time>20 ms</time><span><b>Shopper 2</b> still sees a miss and starts DB read 2.</span></div>
+          <div><time>220 ms</time><span><b>Shopper 12</b> still sees a miss and starts DB read 12.</span></div>
+          <div><time>240 ms</time><span><b>Read 1 finishes.</b> The app stores the fresh copy. New arrivals can use it. The other reads already started.</span></div>
+        </div>
+      </figure>
+      <div class="prose">
+        <p>That burst of duplicate work is a <strong>cache stampede</strong>. The traffic graph counts page requests. The database graph counts how many of those requests got past the cache. At this rate, if the first read takes twice as long, roughly twice as many shoppers arrive while the copy is missing. Extra reads can also take up database connections and slow unrelated work.</p>
+      </div>
+    </section>
+
+    <section class="lsec" id="repair">
+      <h2>Let one request <em>bring back the copy</em></h2>
+      <div class="prose">
+        <p><strong>A refresh is the work of getting a new copy.</strong> For Trail Bottle, the app reads the product from the database and puts the returned product card in the cache with a new expiry. It starts on a miss in this example.</p>
+        <p>Keep a second list next to the cache. The cache holds <em>finished copies</em>. The second list holds <em>refreshes still running</em>. When shopper 1 finds a miss, the app registers a refresh under <code>product:trail-bottle</code> before letting the database call begin. Shopper 2 still sees a miss, but finds the refresh and waits for its result. This is <strong>request coalescing</strong>, sometimes called singleflight.</p>
+        <p>Replace the miss handler with this JavaScript reader. Create it once per app process, and pass in your existing database lookup as <code>loadProduct</code>. In the example, the cache and the refresh list are both in that process.</p>
+      </div>
+      <figure class="lesson-visual" id="shared-refresh">
+        <figcaption class="lesson-visual__heading">
+          <strong>Two shoppers wait on the same read</strong>
+          <p>While the cache entry is missing, both requests wait on Promise #1 for Trail Bottle.</p>
+        </figcaption>
+        <div class="lesson-visual__body">
+          <ol class="lesson-diagram" aria-label="How the two requests share one read">
+            <li class="lesson-diagram__group">
+              <div><b>Shopper 1</b><span>0 ms · starts the refresh</span></div>
+              <div><b>Shopper 2</b><span>20 ms · joins the refresh</span></div>
+            </li>
+            <li data-key-node><small>In-flight map</small><b>Promise #1</b><span>Both requests wait here for the same result.</span></li>
+            <li><small>Database</small><b>Read #1</b><span>Looks up Trail Bottle once.</span></li>
+          </ol>
+          <div class="lesson-compare">
+            <fieldset>
+              <legend>What happens when the read finishes?</legend>
+              <div class="lesson-compare__choices">
+                <label><input type="radio" name="refresh-outcome" data-compare-choice="first" checked> The product</label>
+                <label><input type="radio" name="refresh-outcome" data-compare-choice="second"> A timeout</label>
+              </div>
+            </fieldset>
+            <div class="lesson-compare__result" data-compare-panel="first">
+              <h3>Both shoppers get the product.</h3>
+              <p>The cache stores a fresh copy for 30 seconds. Promise #1 resolves with the product and is removed from the in-flight map.</p>
+            </div>
+            <div class="lesson-compare__result" data-compare-panel="second">
+              <h3>Both shoppers get the same error.</h3>
+              <p>The cache still has no fresh copy. Promise #1 rejects with the timeout and is removed, so a later request can start another read.</p>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fig panel">
+        <figcaption class="figcap cs-caption"><b>The code that gives the key one refresh</b></figcaption>
+        <div class="figbody cs-code">
+          <pre><code>function createProductReader(loadProduct, { coalesce = true, now = Date.now } = {}) {
+  const cache = new Map();
+  const inFlight = new Map();
+  const ttlMs = 30_000;
+
+  function getProduct(key) {
+    const hit = cache.get(key);
+    if (hit &amp;&amp; hit.expiresAt &gt; now()) return Promise.resolve(hit.value);
+
+    const existing = inFlight.get(key);
+    if (coalesce &amp;&amp; existing) return existing;
+
+    const refresh = Promise.resolve().then(async () =&gt; {
+      const value = await loadProduct(key);
+      cache.set(key, { value, expiresAt: now() + ttlMs });
+      return value;
+    }).finally(() =&gt; {
+      if (inFlight.get(key) === refresh) inFlight.delete(key);
+    });
+
+    if (coalesce) inFlight.set(key, refresh);
+    return refresh;
+  }
+
+  return getProduct;
+}</code></pre>
+        </div>
+      </figure>
+      <div class="prose">
+        <p><code>inFlight.set(key, refresh)</code> is the handoff. It runs synchronously, before the scheduled database call starts. Later misses return that same promise. On success, the app stores the new copy and its expiry before it releases the waiters. All 12 shoppers get the same product data.</p>
+        <p><a href="../assets/cache-stampede-demo.mjs" download>Download the Node.js example</a> and run <code>node cache-stampede-demo.mjs</code>. It starts 12 simultaneous misses to make the difference easy to reproduce. The playground uses the staggered arrivals from the lesson.</p>
+      </div>
+      <figure class="fig panel">
+        <figcaption class="figcap cs-caption"><b>Replay the same 240 milliseconds</b></figcaption>
+        <div class="figbody cs-pair">
+          <div><b>Each miss fetches</b><strong class="cs-hot">12 DB reads</strong><p>Shopper 2 starts their own read at 20 ms. With a 240 ms read, their result arrives at 260 ms.</p></div>
+          <div><b>Share one refresh</b><strong>1 DB read</strong><p>Shopper 2 joins at 20 ms and gets the same fresh copy as shopper 1 at 240 ms. The late arrivals in that window wait less.</p></div>
+        </div>
+      </figure>
+    </section>
+
+    <section class="lsec" id="limits">
+      <h2>If the one database read <em>times out</em></h2>
+      <div class="prose">
+        <p>Replay the same misses with one change. At 240 ms the database lookup rejects with a timeout instead of returning Trail Bottle. The line that stores the product never runs, so the cache still has no usable copy. All 12 callers are waiting on the same promise, so all 12 receive that timeout.</p>
+      </div>
+      <figure class="fig panel">
+        <figcaption class="figcap cs-caption"><b>After the timeout</b></figcaption>
+        <div class="figbody cs-timeline">
+          <div><time>Cache</time><span>No fresh Trail Bottle copy was written.</span></div>
+          <div><time>App</time><span><code>finally</code> removes the failed promise from <code>inFlight</code>. The request handler can translate the error to <code>503 Service Unavailable</code>. The JavaScript reader itself rejects the promise.</span></div>
+          <div><time>Next miss</time><span>After the app allows another attempt, the first new caller creates promise #2 and starts read #2. Arrivals behind it share promise #2.</span></div>
+        </div>
+      </figure>
+      <div class="prose">
+        <p>The reader clears the failed promise but does not retry by itself. In production, put a short cooldown or backoff in the request path so repeated misses don’t immediately hammer a failing database. The 240 ms timeout in this trace is an example deadline, not one configured by the demo.</p>
+        <h3>When the app runs in several processes</h3>
+        <p>Every process has its own in-flight map. Three processes can each start one read for the same key even when they share the cache. A shared per-key lease can choose one process to refresh. The others wait and recheck the shared cache. Bound the wait and make the release check ownership so an expired holder can’t clear a newer lease.</p>
+        <p>Spreading TTLs across different keys can keep many products from expiring together. For one popular key like Trail Bottle, callers still need a way to share the work when that key expires.</p>
+      </div>
+    </section>
+
+    <section class="lsec" id="practice">
+      <h2>Back at the <em>Trail Bottle page</em></h2>
+      <div class="doors">
+        <a class="panel door play cs-door" aria-disabled="true" title="Practice is separate from this reference lesson"><h3>Replay the expiry</h3><p>Keep traffic fixed, change the miss handler, and watch the reads and waiting shoppers.</p><span class="go">Open playground</span></a>
+        <a class="panel door lab cs-door" aria-disabled="true" title="Practice is separate from this reference lesson"><h3>Read the production trace</h3><p>Compare a burst of misses, a shared refresh, and a refresh that runs once on each process.</p><span class="go">Open lab</span></a>
+      </div>
+      <p class="cs-source">References · <a href="https://pkg.go.dev/golang.org/x/sync/singleflight">Duplicate call suppression</a> · <a href="https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala">Scaling Memcache at Facebook</a></p>
+    </section>
+  </article>
+</div></main>
+</body>
+</html>

@@ -12,7 +12,7 @@ Ink Blueprint v1 uses the checked-in [background artwork](public/stackunfold/ink
 
 For Codex or another coding agent, paste this instruction from the project folder:
 
-> Read AGENTS.md and use the StackUnfold Video Framework. Create a lesson about [topic] for [audience], using one concrete example. Write a lesson JSON in examples/, validate it, render the MP4, and review the key handoffs in the rendered file. Use the Ink Blueprint theme and standard narrator from the framework.
+> Read AGENTS.md and use the StackUnfold Video Framework. Create a lesson about [topic] for [audience], using one concrete example. Write a standalone film script and lesson JSON in examples/. Pass editorial preflight, render a candidate, and review the entire export with sound before releasing it. Use the Ink Blueprint theme and standard narrator from the framework.
 
 For manual authoring, copy `examples/binary-search-mini.json`, choose a new `id`, and edit the content. Run this before recording any audio:
 
@@ -35,14 +35,21 @@ bash bin/setup-model.sh
 
 The CPU-only voice uses Kokoro with the `af_heart` voice at speed `0.92`. Model weights download once from a pinned Hugging Face revision. Narration generation runs locally after setup. Set `CONCEPTLAB_KOKORO_MODEL` to use an existing local copy. Remotion normally provisions its supported browser. Set `REMOTION_BROWSER_EXECUTABLE` if you need to use one that is already installed.
 
-## Build the MP4
+## Build, review, and release
+
+Create the adjacent `<lesson>.review.json` using [the editorial review requirements](EDITORIAL-REVIEW.md). The build runs the locked asset, schema, and editorial checks before synthesizing speech.
 
 ```sh
-bash bin/build.sh examples/binary-search-mini.json
-bash bin/build.sh examples/osi-one-photo.json
+bash bin/build.sh examples/my-lesson.json
 ```
 
-The verified H.264/AAC result goes into `out/` with chapter markers, narration and synchronized sound effects. The build caches spoken beats by voice, speed, and text. Moving a visual marker reuses its recording. Editing a spoken beat records it again. Build work stays in `.work/`.
+Read the exact candidate at `.work/<lesson-id>/candidate.mp4` at normal speed with sound from start to finish. Record the playback evidence and the candidate file hash, then release it.
+
+```sh
+bash bin/release.sh my-lesson /absolute/path/to/playback-review.json
+```
+
+The released H.264/AAC file in `out/` includes chapters, narration, and synchronized sound effects. Beat audio is cached by voice, speed, and text.
 
 ## Reuse the lecture opening and closing
 
@@ -80,7 +87,7 @@ Use `LectureOpening` for the 2.25-second title card and `LectureClosing` for the
 
 ## What is enforced
 
-The validator checks the chapter order, complete step coverage, cue and shot references, scene variety, and visual input ranges. The renderer keeps a short title in the top-left, a small gray StackUnfold lockup in the top-right, and a compact step rail along the bottom. Orange marks the active step. The build checks the final file for a valid video track, chapters, no subtitle track, continuous timing, and recorded speech at every visual beat. It publishes a finished filename only after those checks pass.
+The validator checks the chapter order, complete step coverage, cue and shot references, scene variety, and visual input ranges. The renderer keeps a short title in the top-left, a small gray StackUnfold lockup in the top-right, and a compact step rail along the bottom. Orange marks the active step. The build checks the final file for a valid video track, chapters, no subtitle track, continuous timing, and recorded speech at every visual beat. The separate release command writes the finished filename after the playback review passes for the same candidate bytes.
 
 Technical accuracy, the quality of the story, and whether the visuals really clarify a concept still need editorial review. Use AGENTS.md to make that review repeatable.
 

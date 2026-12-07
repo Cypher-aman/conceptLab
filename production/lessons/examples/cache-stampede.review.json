@@ -1,0 +1,27 @@
+{
+  "sourceSha256": "01d5b9420d365cd8390f3eb754a9051ee57c9c3d4496632467e00f248a52d597",
+  "kind": "failure",
+  "audience": "Developers who have read a product page but may be new to cache expiry and shared promises.",
+  "verdict": "draft",
+  "blockers": [
+    "Complete the release browser checks for this copy."
+  ],
+  "evidence": {
+    "opening": "One cached copy expires, and within 240 milliseconds the app starts 12 database reads",
+    "normalPath": "When somebody asks for the Trail Bottle page, the app hands over the copy.",
+    "turningPoint": "The first read is still running, so shopper 2 starts another.",
+    "internals": "const existing = inFlight.get(key);",
+    "workedResult": "All 12 shoppers get the same product data.",
+    "boundary": "Three processes can each start one read for the same key",
+    "repair": "if (coalesce) inFlight.set(key, refresh);",
+    "repairFailure": "so all 12 receive that timeout."
+  },
+  "visuals": [
+    {
+      "id": "refresh-outcome",
+      "question": "What does each shopper get when the shared read succeeds or times out?",
+      "interactive": true
+    }
+  ],
+  "checks": {}
+}
