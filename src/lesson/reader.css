@@ -1,0 +1,232 @@
+/* Paper, ink and amber match the homepage. The existing lesson instruments set their own colors. */
+body:has(.editorial-lesson-main) {
+  --paper: #f4f3ef;
+  --sheet: #faf9f5;
+  --ink: #121214;
+  --muted: #61616a;
+  --line: #d4d1c9;
+  --accent: #a35a00;
+  --tint: #efebe2;
+  --lesson-practice: #e9eee9;
+}
+
+:root[data-theme='dark'] body:has(.editorial-lesson-main) {
+  --paper: #0d0d10;
+  --sheet: #17171b;
+  --ink: #f2efe9;
+  --muted: #a8a6ad;
+  --line: #363638;
+  --accent: #ffc36c;
+  --tint: #252017;
+  --lesson-practice: #1b2420;
+}
+
+.editorial-lesson-main {
+  --lesson-display: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  width: min(1120px, calc(100% - clamp(32px, 7vw, 96px)));
+  padding-top: 0;
+}
+
+.lesson-opening {
+  padding: clamp(34px, 7vw, 84px) 0 clamp(31px, 5vw, 58px);
+  text-align: center;
+}
+
+.lesson-opening nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 7px;
+  font-size: .8rem;
+  color: var(--muted);
+}
+
+.lesson-opening nav a:hover { text-decoration: underline; text-underline-offset: .2em; }
+
+.lesson-opening .lesson-kicker,
+.editorial-lesson-main .reader-moment > span {
+  font: 600 .68rem/1.4 var(--mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.lesson-opening .lesson-kicker { margin-top: 13px; }
+.lesson-opening h1 {
+  margin: 10px auto 0;
+  max-width: 19ch;
+  font: 730 clamp(2.5rem, 7.6vw, 6rem)/.98 var(--lesson-display);
+  letter-spacing: -.065em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.lesson-opening .lesson-deck {
+  max-width: 50ch;
+  margin: 17px auto 0;
+  color: var(--muted);
+  font-size: clamp(1rem, 2vw, 1.21rem);
+  line-height: 1.47;
+}
+
+.lesson-opening-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.editorial-lesson-main .lesson-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 8px 15px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 650;
+  font-size: .88rem;
+  text-decoration: none;
+  text-align: center;
+}
+
+.editorial-lesson-main .lesson-pill:hover { text-decoration: underline; text-underline-offset: .2em; }
+.editorial-lesson-main .lesson-pill-primary {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.editorial-lesson-main .lesson-pill-quiet { color: var(--muted); border-color: transparent; }
+.editorial-lesson-main .reader-layout {
+  grid-template-columns: minmax(148px, 190px) minmax(0, 1fr);
+  gap: clamp(21px, 5vw, 61px);
+  margin-top: 0;
+}
+
+.editorial-lesson-main .lesson-contents,
+.editorial-lesson-main .reader-flow {
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 19px;
+}
+
+.editorial-lesson-main .lesson-contents h2 {
+  font: 700 1.05rem/1.2 var(--lesson-display);
+}
+
+.editorial-lesson-main .lesson-contents nav a {
+  display: grid;
+  grid-template-columns: 21px minmax(0, 1fr);
+  gap: 7px;
+  align-items: baseline;
+  padding: 5px 0;
+  border: 0;
+  color: var(--ink);
+  font-size: .83rem;
+  line-height: 1.4;
+}
+
+.editorial-lesson-main .lesson-contents nav a span:first-child { font: 600 .66rem/1.3 var(--mono); color: var(--muted); }
+.editorial-lesson-main .lesson-contents nav a:hover,
+.editorial-lesson-main .lesson-contents nav a[aria-current] { color: var(--accent); background: transparent; }
+
+.lesson-reading-progress {
+  margin-top: 15px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.lesson-reading-progress > div { display: flex; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; font-size: .75rem; }
+.lesson-reading-progress progress {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  margin-top: 7px;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--line);
+  color: var(--accent);
+}
+.lesson-reading-progress progress::-webkit-progress-bar { background: var(--line); }
+.lesson-reading-progress progress::-webkit-progress-value { background: var(--accent); }
+.lesson-reading-progress progress::-moz-progress-bar { background: var(--accent); }
+
+.editorial-lesson-main .reader-flow .reader-moment h2,
+.editorial-lesson-main .reader-flow .chapter-heading h2,
+.editorial-lesson-main .reader-flow .reader-review h2 {
+  font: 690 clamp(1.5rem, 4vw, 2.65rem)/1.08 var(--lesson-display);
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+
+.editorial-lesson-main .reader-flow > * + * {
+  margin-top: clamp(23px, 4vw, 42px);
+}
+
+.editorial-lesson-main .reader-flow > :is(section, .reading-chapter) + :is(section, .reading-chapter) {
+  border-top: 1px solid var(--line);
+  padding-top: clamp(16px, 2.3vw, 24px);
+}
+
+.editorial-lesson-main :is(.reader-visual, .reader-lab) {
+  padding-inline: 0;
+  padding-bottom: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.editorial-lesson-main .reader-visual > :is(.visual-lesson, .photo-tree) {
+  background: var(--lesson-practice);
+}
+
+.lesson-film figure { margin: 14px 0 0; }
+.lesson-film video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  border-radius: 9px;
+  background: #15171b;
+}
+.lesson-film figcaption {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 13px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: .77rem;
+}
+
+.lesson-finish {
+  margin-top: clamp(29px, 5vw, 54px);
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px 32px;
+}
+.lesson-finish nav { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.lesson-finish nav a { display: grid; gap: 3px; font-size: .87rem; }
+.lesson-finish nav a span { font: 600 .65rem/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+
+@media (max-width: 720px) {
+  .editorial-lesson-main .reader-layout { display: block; }
+  .editorial-lesson-main .lesson-contents { padding-top: 11px; padding-bottom: 4px; }
+  .editorial-lesson-main .lesson-contents .mobile-contents { padding: 0; border: 0; background: none; }
+  .editorial-lesson-main .lesson-reading-progress { max-width: 320px; margin-top: 7px; padding-top: 4px; border: 0; }
+  .editorial-lesson-main .lesson-finish { align-items: flex-start; flex-direction: column; }
+}
+
+@media (pointer: coarse) {
+  .editorial-lesson-main .lesson-pill,
+  .editorial-lesson-main .lesson-contents nav a { min-height: 44px; }
+}

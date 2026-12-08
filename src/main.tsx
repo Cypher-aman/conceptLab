@@ -12,6 +12,7 @@ import { isTopic } from './stories/lessons'
 import { createPortal } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import {
+  Fragment,
   Suspense,
   useCallback,
   lazy,
@@ -55,6 +56,9 @@ import './style.css'
 import './playground.css'
 import './editorial.css'
 import { Home } from './home/Home'
+import { ReaderFinish, ReaderOpening, ReaderSidebar, type ReaderLink } from './lesson/ReaderChrome'
+import { findLessonFilm, ReaderFilm } from './lesson/ReaderFilm'
+import './lesson/reader.css'
 
 const LoadBalancerLab = lazy(() => import('./labs/LoadBalancerLab'))
 const PathMtuLab = lazy(() => import('./labs/TransportLimitsLab').then(module=>({default:module.PathMtuLab})))
@@ -260,14 +264,17 @@ function Lesson({
 }) {
   const article = useRef<HTMLElement>(null)
   const target = anchor || 'opening'
-  const bench = instrument(c.slug)
-  const exercise = lessonExercise(c.slug)
-  const advanced = networkCases[c.slug]
-  const photoJourney = c.slug === 'network-layers'
-  const networkJourney = hasNetworkJourney(c.slug)
-  const lessonLabs = getLessonLabs(c.slug)
-  const courseJourney = hasCourseJourney(c.slug)
-  const hasGuide = photoJourney || networkJourney || courseJourney || isTopic(c.slug)
+  const slug = c.slug
+  const bench = instrument(slug)
+  const exercise = lessonExercise(slug)
+  const advanced = networkCases[slug]
+  const photoJourney = slug === 'network-layers'
+  const networkJourney = hasNetworkJourney(slug)
+  const lessonLabs = getLessonLabs(slug)
+  const courseJourney = hasCourseJourney(slug)
+  const topicGuide = isTopic(slug)
+  const hasGuide = photoJourney || networkJourney || courseJourney || topicGuide
+  const film = findLessonFilm(c.id)
   useEffect(() => {
     if (!anchor || !article.current) return
     const root = article.current
@@ -322,107 +329,111 @@ function Lesson({
       {state.bookmarks.includes(key) ? '★ Saved' : '☆ Save'}
     </button>
   )
-  const moduleLessons = orderedConcepts.filter(lesson => lesson.subjectId === c.subjectId)
-  const modulePosition = moduleLessons.indexOf(c)
-  const chapter = (s: Concept['sections'][number]) => {
-    const View = sections[s.path]
-    return <section className="chapter reading-chapter" id={s.id} key={s.id}>
-      <div className="chapter-heading"><h2>{s.title}</h2>{saveButton(c.id+'/'+s.id,'Save '+s.title)}</div>
-      <div className="prose"><Suspense fallback={<p data-loading-section role="status">Loading section…</p>}><View/></Suspense></div>
-    </section>
+  const courseLessons = orderedConcepts.filter(lesson => lesson.subjectId === c.subjectId)
+  const coursePosition = courseLessons.findIndex(lesson => lesson.id === c.id)
+  const chapter = (section: Concept['sections'][number]) => {
+    const View = sections[section.path]
+    return {
+      id: section.id,
+      title: section.title,
+      content: (
+        <section className="chapter reading-chapter" id={section.id}>
+          <div className="chapter-heading"><h2>{section.title}</h2>{saveButton(c.id + '/' + section.id, 'Save ' + section.title)}</div>
+          <div className="prose"><Suspense fallback={<p data-loading-section role="status">Loading section…</p>}><View /></Suspense></div>
+        </section>
+      ),
+    }
   }
-  const [first,second,...remaining] = c.sections
+  const guide = {
+    id: 'visual-guide',
+    title: 'Visual walkthrough',
+    content: (
+      <section id="visual-guide" className="guide-surface reader-visual">
+        <div className="reader-moment"><span>Interactive</span><h2>Follow what happens</h2></div>
+        {courseJourney && <CourseJourney slug={slug} />}
+        {photoJourney && <PhotoJourney />}
+        {networkJourney && <NetworkJourney slug={c.slug} />}
+        {topicGuide && <VisualLesson topic={slug} />}
+      </section>
+    ),
+  }
+  const lab = {
+    id: 'play',
+    title: 'Hands-on lab',
+    content: (
+      <section id="play" className="reader-lab">
+        <div className="reader-moment">
+          <span>Practice</span><h2>Use the {bench.name.toLowerCase()}</h2>
+          <a className="open-workspace" href={labLink(c)}>Open full lab ↗</a>
+        </div>
+        <div className="instrument-surface"><LessonInstrument lesson={c} /></div>
+      </section>
+    ),
+  }
+  const workedCase = advanced ? {
+    id: 'worked-case',
+    title: 'Worked case',
+    content: <NetworkTextbook model={advanced} labHref={lessonLink(c, 'play')} />,
+  } : undefined
+
+  const [first, second, ...remaining] = c.sections
+  const mergeSort = c.slug === 'merge-sort'
+  const openingBlocks = film ? [
+    { id: 'video', title: 'Video', content: <ReaderFilm film={film} /> },
+    ...(hasGuide ? [guide] : []),
+    lab,
+    ...c.sections.map(chapter),
+    ...(workedCase ? [workedCase] : []),
+  ] : [
+    ...(first ? [chapter(first)] : []),
+    ...(hasGuide ? [guide] : []),
+    ...(second && !mergeSort ? [chapter(second)] : []),
+    ...(workedCase ? [workedCase] : []),
+    lab,
+    ...(second && mergeSort ? [chapter(second)] : []),
+    ...remaining.map(chapter),
+  ]
+  const links: ReaderLink[] = [
+    ...openingBlocks.map(({ id, title }) => ({ id, title })),
+    ...(c.visualizations.length ? [{ id: 'technical', title: 'Technical experiment' }] : []),
+    { id: 'recall', title: 'Review' },
+  ]
+
   return (
     <article ref={article} className="lesson-reader">
-      <header id="opening" className="reader-hero">
-        <div className="reader-hero-copy">
-          <nav aria-label="Breadcrumb"><a href="#/subjects">Courses</a><span aria-hidden="true"> / </span><a href={subjectLink(c.subjectId)}>{subjectName(c)}</a></nav>
-          <h1>{c.title}</h1>
-          <p>{exercise?.[0] ?? design[c.id]?.outcome ?? c.summary}</p>
-          <div className="hero-actions">{saveButton(c.id,'Save lesson')}<a href={lessonLink(c,'play')}>Jump to the lab ↓</a></div>
-        </div>
-        <LessonCover slug={c.slug}/>
-      </header>
+      <ReaderOpening
+        lesson={c}
+        subject={subjectName(c) ?? 'Course'}
+        summary={exercise?.[0] ?? design[c.id]?.outcome ?? c.summary}
+        coursePosition={coursePosition + 1}
+        courseTotal={courseLessons.length}
+        lead={film ? { id: 'video', title: 'Watch the video' } : undefined}
+        practice={hasGuide ? { id: 'visual-guide', title: 'Try the interactive' } : { id: 'play', title: 'Try the lab' }}
+        saved={state.bookmarks.includes(c.id)}
+        onSave={() => state.save(c.id)}
+      />
       <div className="reader-layout">
-        <aside className="reader-sidebar">
-          <details className="mobile-contents"><summary>On this page</summary>
-            <ReaderContents lesson={c} anchor={anchor} first={first} second={second} remaining={remaining} hasGuide={hasGuide}/>
-          </details>
-          <div className="desktop-contents"><h2>On this page</h2>
-            <ReaderContents lesson={c} anchor={anchor} first={first} second={second} remaining={remaining} hasGuide={hasGuide}/>
-          </div>
-        </aside>
+        <ReaderSidebar lesson={c} links={links} anchor={anchor ?? links[0]?.id} progress={state.reading[c.id] ?? 0} />
         <div id="notes" className="reader-flow">
-          {first && chapter(first)}
-          {hasGuide && <section id="visual-guide" className="guide-surface reader-visual">
-            <div className="reader-moment"><span>See it</span><h2>Follow what happens</h2></div>
-            {hasCourseJourney(c.slug) && <CourseJourney slug={c.slug} />}
-            {photoJourney && <PhotoJourney />}
-            {networkJourney && <NetworkJourney slug={c.slug} />}
-            {isTopic(c.slug) && <VisualLesson topic={c.slug} />}
-          </section>}
-          {second && c.slug!=='merge-sort' && chapter(second)}
-          {advanced && <NetworkTextbook model={advanced} labHref={lessonLink(c,'play')}/>}
-          <section id="play" className="reader-lab">
-            <div className="reader-moment">
-              <span>Try it</span><h2>Use the {bench.name.toLowerCase()}</h2>
-              <a className="open-workspace" href={labLink(c)}>Open full lab ↗</a>
-            </div>
-            <div className="instrument-surface">
-              <LessonInstrument lesson={c}/>
-            </div>
-          </section>
-          {second && c.slug==='merge-sort' && chapter(second)}
-          {remaining.map(chapter)}
-          {advanced && <NetworkDebrief model={advanced}/>}
+          {openingBlocks.map(({ id, content }) => <Fragment key={id}>{content}</Fragment>)}
+          {advanced && <NetworkDebrief model={advanced} />}
           {exercise && <section className="reader-review"><h2>Try a second case</h2><p>{followUps[c.slug]}</p></section>}
-          {lessonLabs && <details className="bench-help"><summary>Practice diagnosing a fault</summary><LessonLab cases={lessonLabs}/></details>}
+          {lessonLabs && <details className="bench-help"><summary>Practice diagnosing a fault</summary><LessonLab cases={lessonLabs} /></details>}
           {c.visualizations.length > 0 && <details className="bench-help" id="technical" key={anchor === 'technical' ? 'open' : 'closed'} open={anchor === 'technical'}>
-            <summary>Technical experiment</summary>{c.visualizations.map(id => <div key={id}><LabIntro brief={workbenchBriefs[c.slug]??traceBriefs[c.slug]}/><Lab id={id}/></div>)}
+            <summary>Technical experiment</summary>{c.visualizations.map(id => <div key={id}><LabIntro brief={workbenchBriefs[c.slug] ?? traceBriefs[c.slug]} /><Lab id={id} /></div>)}
           </details>}
-          <LessonConnections id={c.id}/>
-          <div id="recall"><Recall c={c}/></div>
+          <LessonConnections id={c.id} />
+          <div id="recall"><Recall c={c} /></div>
         </div>
       </div>
-      <div className="bench-finish"><button
-            className="primary"
-            aria-pressed={state.completed.includes(c.id)}
-            onClick={() => state.finish(c.id)}
-          >
-            {state.completed.includes(c.id)
-              ? '✓ Completed'
-              : 'Mark lesson complete'}
-          </button>
-          <footer className="adjacent">
-            {modulePosition > 0 && (
-              <a href={lessonLink(moduleLessons[modulePosition - 1])}>
-                ← {moduleLessons[modulePosition - 1].title}
-              </a>
-            )}
-            {modulePosition + 1 < moduleLessons.length && (
-              <a href={lessonLink(moduleLessons[modulePosition + 1])}>
-                {moduleLessons[modulePosition + 1].title} →
-              </a>
-            )}
-          </footer></div>
+      <ReaderFinish
+        previous={coursePosition > 0 ? courseLessons[coursePosition - 1] : undefined}
+        next={coursePosition >= 0 ? courseLessons[coursePosition + 1] : undefined}
+        completed={state.completed.includes(c.id)}
+        onFinish={() => state.finish(c.id)}
+      />
     </article>
   )
-}
-function ReaderContents({lesson,anchor,first,second,remaining,hasGuide}:{
-  lesson:Concept;anchor?:string;first?:Concept['sections'][number];second?:Concept['sections'][number];
-  remaining:Concept['sections'];hasGuide:boolean
-}) {
-  const item = (id:string,title:string) => <a key={id} href={lessonLink(lesson,id)} aria-current={anchor===id ? 'location' : undefined}>{title}</a>
-  return <nav aria-label="Lesson sections">
-    {first && item(first.id,first.title)}
-    {hasGuide && item('visual-guide','Visual walkthrough')}
-    {second && lesson.slug!=='merge-sort' && item(second.id,second.title)}
-    {networkCases[lesson.slug] && item('worked-case','Worked case')}
-    {item('play','Hands-on lab')}
-    {second && lesson.slug==='merge-sort' && item(second.id,second.title)}
-    {remaining.map(section=>item(section.id,section.title))}
-    {item('recall','Review')}
-  </nav>
 }
 function CourseCards({publishedOnly=false}:{publishedOnly?:boolean}) {
   return <div className="course-card-grid">{subjects.map(subject=>{
@@ -694,7 +705,7 @@ function App() {
           {!page && <a className="homepage-start" href="#lab">Start free</a>}
         </header>
       </div>
-      <main id="main" className={!page ? 'home-main' : undefined} tabIndex={-1}>
+      <main id="main" className={!page ? 'home-main' : active ? 'editorial-lesson-main' : undefined} tabIndex={-1}>
         <Suspense fallback={<p role="status">Opening lesson…</p>}>
           {view}
         </Suspense>
