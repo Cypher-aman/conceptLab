@@ -54,6 +54,7 @@ import { foundationBenches, instrument } from './labs/workspaces'
 import './style.css'
 import './playground.css'
 import './editorial.css'
+import { Home } from './home/Home'
 
 const LoadBalancerLab = lazy(() => import('./labs/LoadBalancerLab'))
 const PathMtuLab = lazy(() => import('./labs/TransportLimitsLab').then(module=>({default:module.PathMtuLab})))
@@ -68,6 +69,7 @@ const labModules = import.meta.glob<{ default: ComponentType }>([
   '!./Plate.tsx',
   '!./LessonCover.tsx',
   '!./main.tsx',
+  '!./home/**',
 ])
 const sections = Object.fromEntries(
   Object.entries(mdx).map(([path, load]) => [path.slice(3), lazy(load)]),
@@ -183,34 +185,6 @@ function LessonRow({c,complete=false}:{c:Concept;complete?:boolean}) {
       <a href={labLink(c)}>{'Open '+instrument(c.slug).name.toLowerCase()} ↗</a>
     </div>
   </article>
-}
-function Home({last,completed}:{last:string;completed:string[]}) {
-  const first = orderedConcepts[0]
-  const resume = findConcept(last)
-  const featured = ['tls','join-network','array-memory'].flatMap(slug => {
-    const lesson = orderedConcepts.find(c=>c.slug===slug)
-    return lesson ? [lesson] : []
-  })
-  return <>
-    <section className="editorial-hero">
-      <div className="hero-copy">
-        <p className="editorial-label">Interactive computer science lessons</p>
-        <h1>See what happens<br className="wide-break"/> under the hood.</h1>
-        <p>Follow a photo through a network, trace a slow request, or see how an array lives in memory. Read the lesson and try the experiment as you go.</p>
-        <div className="hero-actions">{(resume || first) && <a className="primary" href={lessonLink(resume ?? first)}>{resume ? 'Continue reading' : 'Start learning'} →</a>}
-          <a href="#/playground">Open labs ↗</a></div>
-        {resume && <small>Last opened · {resume.title}</small>}
-      </div>
-      <LessonCover slug="network-basics"/>
-    </section>
-    <section className="editorial-shelf">
-      <div className="shelf-heading"><h2>Explore a lesson</h2><a href="#/subjects">All courses →</a></div>
-      <div className="lesson-card-grid">{featured.map(c=><LessonRow key={c.id} c={c} complete={completed.includes(c.id)}/>)}</div>
-    </section>
-    <section className="editorial-shelf"><div className="shelf-heading"><h2>Pick a course</h2><a href="#/map">Open the roadmap →</a></div>
-      <CourseCards publishedOnly/>
-    </section>
-  </>
 }
 function Lab({ id }: { id: string }) {
   const View = labs[id]
@@ -596,9 +570,11 @@ function App() {
       (active?.title ?? (openLab ? openLab.title+' lab' : undefined) ?? nav.find((n) => n[1] === page)?.[0] ?? 'Studio') +
       ' · ' + brandName
     if (page === 'subjects' && slug) document.getElementById(slug)?.scrollIntoView({block:'start'})
-    else if (!anchor) window.scrollTo(0, 0)
+    else if (!page && !path.startsWith('#/')) {
+      document.getElementById(path.slice(1))?.scrollIntoView({ block: 'start' })
+    } else if (!anchor) window.scrollTo(0, 0)
     if (active) setLast(active.id)
-  }, [route, anchor, active, openLab, page, slug, setLast])
+  }, [route, path, anchor, active, openLab, page, slug, setLast])
   const record = useCallback(
     (id: string, p: number) =>
       setReading((previous) =>
@@ -616,7 +592,7 @@ function App() {
   let view: ReactNode
   if (active)
     view = <Lesson key={active.id} c={active} anchor={anchor} state={state} record={record} />
-  else if (!page) view = <Home last={last} completed={completed} />
+  else if (!page) view = <Home last={last} />
   else if (page === 'subjects') view = <Index subject={subject} />
   else if (openLab) view = <LabWorkspace key={route} lesson={openLab} start={{scenario:traceParams.get('case')??undefined,message:traceParams.get('message')??undefined}}/>
   else if (page === 'playground') view = <Playground id={subject} />
@@ -699,30 +675,32 @@ function App() {
       >
         Skip to content
       </a>
-      <div className="app-header editorial-header">
-      <header className="mast">
-        <BrandLink className="wordmark" />
-        <nav className="top-nav" aria-label="Main navigation">
-          {nav.map(([name,key])=><a key={key} href={'#/'+key}
-            aria-current={page===key || (page==='lesson' && key==='subjects') ? 'page' : undefined}>{name}</a>)}
-        </nav>
-        <SearchBox />
-        <button
-          className="theme"
-          aria-label={dark ? 'Use light theme' : 'Use dark theme'}
-          onClick={() => setDark(!dark)}
-        >
-          {dark ? '☀' : '◐'}
-        </button>
-      </header>
+      <div className={`app-header editorial-header${page ? '' : ' homepage-header'}`}>
+        <header className="mast">
+          <BrandLink className="wordmark" />
+          {page ? <>
+            <nav className="top-nav" aria-label="Main navigation">
+              {nav.map(([name, key]) => <a key={key} href={'#/' + key}
+                aria-current={page === key || (page === 'lesson' && key === 'subjects') ? 'page' : undefined}>{name}</a>)}
+            </nav>
+            <SearchBox />
+          </> : <nav className="top-nav" aria-label="Homepage navigation">
+            <a href="#lab">Lab</a><a href="#atlas">Atlas</a><a href="#courses">Courses</a>
+            <a href="#play">Playground</a><a href="#plans">Pricing</a>
+          </nav>}
+          <button className="theme" aria-label={dark ? 'Use light theme' : 'Use dark theme'} onClick={() => setDark(!dark)}>
+            {dark ? '☀' : '◐'}
+          </button>
+          {!page && <a className="homepage-start" href="#lab">Start free</a>}
+        </header>
       </div>
-      <main id="main" tabIndex={-1}>
+      <main id="main" className={!page ? 'home-main' : undefined} tabIndex={-1}>
         <Suspense fallback={<p role="status">Opening lesson…</p>}>
           {view}
         </Suspense>
       </main>
       <footer className="site-footer"><BrandLink /><nav aria-label="Footer">
-        <a href="#/subjects">Courses</a><a href="#/map">Roadmap</a><a href="#/revision">Revision</a>
+        <a href="#/subjects">Courses</a>{!page && <a href="#/playground">Labs</a>}<a href="#/map">Roadmap</a><a href="#/revision">Revision</a>
       </nav></footer>
     </>
   )
