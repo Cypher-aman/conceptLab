@@ -298,3 +298,6 @@ main.home-main {width:100%;max-width:none;padding:0}
   .homepage-header .mast {padding-inline:14px}
   .homepage-header .homepage-start {padding-inline:11px}
 }
+
+.homepage .course-catalog-link {margin-top:24px;text-align:center}
+.homepage .course-catalog-link a {color:var(--amb);font-weight:650;text-decoration:underline;text-underline-offset:.22em}

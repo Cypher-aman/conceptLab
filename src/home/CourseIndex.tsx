@@ -35,6 +35,7 @@ export function CourseIndex() {
           ))}
         </div>
         <p className="course-topics">{topics.map((topic, index) => <span key={topic}>{index > 0 && <> <i aria-hidden="true">/</i> </>}{topic}</span>)}</p>
+        <p className="course-catalog-link"><a href="#/subjects">Browse the course catalog ↗</a></p>
         <dialog ref={dialog} className="course-dialog" aria-labelledby="course-title">
           {active && <>
             <form method="dialog"><button className="btn o sm" autoFocus>Close</button></form>

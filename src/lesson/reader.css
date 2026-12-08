@@ -1,5 +1,5 @@
 /* Paper, ink and amber match the homepage. The existing lesson instruments set their own colors. */
-body:has(.editorial-lesson-main) {
+body:has(.editorial-lesson-main, .editorial-course-main) {
   --paper: #f4f3ef;
   --sheet: #faf9f5;
   --ink: #121214;
@@ -10,7 +10,7 @@ body:has(.editorial-lesson-main) {
   --lesson-practice: #e9eee9;
 }
 
-:root[data-theme='dark'] body:has(.editorial-lesson-main) {
+:root[data-theme='dark'] body:has(.editorial-lesson-main, .editorial-course-main) {
   --paper: #0d0d10;
   --sheet: #17171b;
   --ink: #f2efe9;

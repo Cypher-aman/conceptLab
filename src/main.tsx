@@ -27,10 +27,8 @@ import {
   concepts,
   findConcept,
   lessonLink,
-  modules,
   orderedConcepts,
   search,
-  subjectLink,
   subjects,
   type Concept,
 } from './curriculum'
@@ -59,6 +57,8 @@ import { Home } from './home/Home'
 import { ReaderFinish, ReaderOpening, ReaderSidebar, type ReaderLink } from './lesson/ReaderChrome'
 import { findLessonFilm, ReaderFilm } from './lesson/ReaderFilm'
 import './lesson/reader.css'
+import { CoursePages } from './course/CoursePages'
+import './course/courses.css'
 
 const LoadBalancerLab = lazy(() => import('./labs/LoadBalancerLab'))
 const PathMtuLab = lazy(() => import('./labs/TransportLimitsLab').then(module=>({default:module.PathMtuLab})))
@@ -124,7 +124,6 @@ function toggle(list: string[], item: string) {
 }
 const subjectName = (c: Concept) =>
   subjects.find((s) => s.id === c.subjectId)?.title
-const question = (c: Concept) => design[c.id]?.question ?? c.title
 
 function SearchBox() {
   const [query, set] = useState('')
@@ -177,18 +176,6 @@ function SearchBox() {
       )}
     </div>
   )
-}
-function LessonRow({c,complete=false}:{c:Concept;complete?:boolean}) {
-  return <article className="lesson-card">
-    <a href={lessonLink(c)} className="lesson-card-reading">
-      <LessonCover slug={c.slug}/>
-      <div className="lesson-card-copy"><small>{subjectName(c)}{complete && ' · Completed'}</small>
-        <h3>{c.title}</h3><p>{question(c) === c.title ? c.summary : question(c)}</p><span>Read lesson →</span></div>
-    </a>
-    <div className="lesson-card-lab">
-      <a href={labLink(c)}>{'Open '+instrument(c.slug).name.toLowerCase()} ↗</a>
-    </div>
-  </article>
 }
 function Lab({ id }: { id: string }) {
   const View = labs[id]
@@ -435,34 +422,6 @@ function Lesson({
     </article>
   )
 }
-function CourseCards({publishedOnly=false}:{publishedOnly?:boolean}) {
-  return <div className="course-card-grid">{subjects.map(subject=>{
-    const items=orderedConcepts.filter(c=>c.subjectId===subject.id)
-    if(publishedOnly&&!items.length)return null
-    return <a href={subjectLink(subject.id)} key={subject.id}><LessonCover slug={items[0]?.slug ?? 'array-memory'}/>
-      <div><small>{items.length ? items.length+' '+(items.length===1?'lesson':'lessons') : 'Coming soon'}</small>
-        <h3>{subject.title} <span aria-hidden="true">↗</span></h3><p>{subject.description}</p></div></a>
-  })}</div>
-}
-function Index({subject}:{subject?:string}) {
-  const selected=subjects.find(s=>s.id===subject)
-  const entries=orderedConcepts.filter(c=>c.subjectId===subject)
-  const groups=modules.filter(m=>m.subjectId===subject && entries.some(c=>c.moduleId===m.id))
-  return <div className="editorial-index">
-    <header className="editorial-page-heading">
-      {selected && <a href="#/subjects">← All courses</a>}
-      <h1>{selected?.title ?? 'Course library'}</h1>
-      <p>{selected?.description ?? 'Explore computer science through illustrated lessons and practical labs.'}</p>
-    </header>
-    {selected ? groups.length ? <>
-      <nav className="catalog-jumps" aria-label="Course modules">{groups.map(m=><a key={m.id} href={subjectLink(selected.id)+'/'+m.id}>{m.title}</a>)}</nav>
-      {groups.map(m=><section className="editorial-shelf" id={m.id} key={m.id}>
-        <div className="shelf-heading"><h2>{m.title}</h2></div>
-        <div className="lesson-card-grid">{entries.filter(c=>c.moduleId===m.id).map(c=><LessonRow key={c.id} c={c}/>)}</div>
-      </section>)}
-    </> : <p className="empty">The first lesson in this course is still in development.</p> : <CourseCards/>}
-  </div>
-}
 function LessonInstrument({lesson:c,protocols,start}:{lesson:Concept;protocols?:ProtocolLink[];start?:TraceStart}) {
   const basePath=start ? labLink(c) : undefined
   const slug=c.slug
@@ -577,15 +536,16 @@ function App() {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#201713' : '#faf5ec')
   }, [dark])
   useEffect(() => {
+    const courseTitle = page === 'subjects' ? subjects.find(item => item.id === subject)?.title : undefined
     document.title =
-      (active?.title ?? (openLab ? openLab.title+' lab' : undefined) ?? nav.find((n) => n[1] === page)?.[0] ?? 'Studio') +
+      (active?.title ?? (openLab ? openLab.title+' lab' : undefined) ?? courseTitle ?? nav.find((n) => n[1] === page)?.[0] ?? 'Studio') +
       ' · ' + brandName
     if (page === 'subjects' && slug) document.getElementById(slug)?.scrollIntoView({block:'start'})
     else if (!page && !path.startsWith('#/')) {
       document.getElementById(path.slice(1))?.scrollIntoView({ block: 'start' })
     } else if (!anchor) window.scrollTo(0, 0)
     if (active) setLast(active.id)
-  }, [route, path, anchor, active, openLab, page, slug, setLast])
+  }, [route, path, anchor, active, openLab, page, subject, slug, setLast])
   const record = useCallback(
     (id: string, p: number) =>
       setReading((previous) =>
@@ -604,7 +564,7 @@ function App() {
   if (active)
     view = <Lesson key={active.id} c={active} anchor={anchor} state={state} record={record} />
   else if (!page) view = <Home last={last} />
-  else if (page === 'subjects') view = <Index subject={subject} />
+  else if (page === 'subjects') view = <CoursePages subject={subject} activeModule={slug} activity={{ last, completed: new Set(completed), reading }} />
   else if (openLab) view = <LabWorkspace key={route} lesson={openLab} start={{scenario:traceParams.get('case')??undefined,message:traceParams.get('message')??undefined}}/>
   else if (page === 'playground') view = <Playground id={subject} />
   else if (page === 'map') view=<MapView mode={subject} item={slug} stop={anchor}/>
@@ -696,7 +656,7 @@ function App() {
             </nav>
             <SearchBox />
           </> : <nav className="top-nav" aria-label="Homepage navigation">
-            <a href="#lab">Lab</a><a href="#atlas">Atlas</a><a href="#courses">Courses</a>
+            <a href="#lab">Lab</a><a href="#atlas">Atlas</a><a href="#/subjects">Courses</a>
             <a href="#play">Playground</a><a href="#plans">Pricing</a>
           </nav>}
           <button className="theme" aria-label={dark ? 'Use light theme' : 'Use dark theme'} onClick={() => setDark(!dark)}>
@@ -705,7 +665,7 @@ function App() {
           {!page && <a className="homepage-start" href="#lab">Start free</a>}
         </header>
       </div>
-      <main id="main" className={!page ? 'home-main' : active ? 'editorial-lesson-main' : undefined} tabIndex={-1}>
+      <main id="main" className={!page ? 'home-main' : active ? 'editorial-lesson-main' : page === 'subjects' ? 'editorial-course-main' : undefined} tabIndex={-1}>
         <Suspense fallback={<p role="status">Opening lesson…</p>}>
           {view}
         </Suspense>
