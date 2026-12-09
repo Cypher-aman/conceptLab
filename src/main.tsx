@@ -347,11 +347,13 @@ function Lesson({
   }, [c.id, record])
   const saveButton = (key: string, label: string) => (
     <button
+      type="button"
+      className="lesson-section-save"
       aria-label={label}
       aria-pressed={state.bookmarks.includes(key)}
       onClick={() => state.save(key)}
     >
-      {state.bookmarks.includes(key) ? '★ Saved' : '☆ Save'}
+      <span aria-hidden="true">{state.bookmarks.includes(key) ? '★' : '☆'}</span>
     </button>
   )
   const courseLessons = orderedConcepts.filter(lesson => lesson.subjectId === c.subjectId)

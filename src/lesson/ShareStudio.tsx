@@ -31,6 +31,7 @@ export function ShareStudio({ lesson, subject, draft, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const previousFocus = useRef<HTMLElement | null>(null)
+  const [panel, setPanel] = useState<'content' | 'style' | 'identity' | 'export'>('content')
   const [text, setText] = useState(draft.text)
   const [format, setFormat] = useState<Format>('LinkedIn')
   const [theme, setTheme] = useState<'paper' | 'night' | 'signal' | 'press'>('paper')
@@ -221,9 +222,20 @@ export function ShareStudio({ lesson, subject, draft, onClose }: Props) {
             <button type="button" key={item} aria-pressed={format === item} onClick={() => setFormat(item)}>{item}</button>)}
         </div>
         <div className="share-canvas"><canvas ref={canvas} aria-label="Share card preview" /></div>
-        <p className="share-dimensions">{formats[format][0]} × {formats[format][1]} px</p>
+        <div className="share-preview-footer">
+          <p className="share-dimensions">{formats[format][0]} × {formats[format][1]} px · {resolution}× export</p>
+          <button type="button" className="share-download" onClick={download} disabled={!text.trim()}>Download PNG ↓</button>
+        </div>
       </div>
-      <div className="share-controls">
+      <div className="share-control-area">
+        <div className="share-tabs" role="group" aria-label="Share settings">
+          {(['content', 'style', 'identity', 'export'] as const).map(item => (
+            <button type="button" key={item} aria-pressed={panel === item} onClick={() => setPanel(item)}>
+              {item === 'identity' ? 'Attribution' : item[0].toUpperCase() + item.slice(1)}
+            </button>
+          ))}
+        </div>
+        <div className="share-controls" hidden={panel !== 'content'}>
         <fieldset><legend>Content</legend><div className="share-options">
           {(['highlight', 'section', 'lesson'] as const).map(item => <button key={item} type="button" aria-pressed={mode === item}
             onClick={() => {
@@ -242,6 +254,8 @@ export function ShareStudio({ lesson, subject, draft, onClose }: Props) {
         <div className="share-options"><button type="button" onClick={() => setText(value => value.length > 220 ? value.slice(0, 217).trimEnd() + '…' : value)}>Trim to 220</button>
           <button type="button" onClick={() => setText(mode === 'lesson' ? lesson.summary : lesson.sections.find(s => s.id === section)?.summary ?? lesson.summary)}>Use key line</button></div>
         <p className="share-hint">{text.length} characters</p>
+        </div>
+        <div className="share-controls" hidden={panel !== 'style'}>
         <fieldset><legend>Card style</legend><div className="share-options">
           {(['paper', 'night', 'signal', 'press'] as const).map(item => <button key={item} type="button" aria-pressed={theme === item} onClick={() => setTheme(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}
         </div></fieldset>
@@ -253,6 +267,8 @@ export function ShareStudio({ lesson, subject, draft, onClose }: Props) {
           {([['Quote mark', quote, setQuote], ['Section tag', tag, setTag], ['Meta strip', meta, setMeta], ['Outline', outline, setOutline], ['Grain', grain, setGrain], ['Grid', grid, setGrid]] as const).map(([label, value, change]) =>
             <label className="share-check" key={label}><input type="checkbox" checked={value} onChange={event => change(event.target.checked)} />{label}</label>)}
         </fieldset>
+        </div>
+        <div className="share-controls" hidden={panel !== 'identity'}>
         <label className="share-check"><input type="checkbox" checked={showName} onChange={event => setShowName(event.target.checked)} /> Include my name</label>
         {showName && <><label>Display name<input value={name} maxLength={28} onChange={event => setName(event.target.value)} placeholder="Your name" /></label>
           <label>Handle<input value={handle} maxLength={35} onChange={event => setHandle(event.target.value)} placeholder="@handle" /></label>
@@ -266,6 +282,8 @@ export function ShareStudio({ lesson, subject, draft, onClose }: Props) {
           }} /></label>
           {photo && <button type="button" onClick={() => setPhoto(undefined)}>Remove photo</button>}
         </>}
+        </div>
+        <div className="share-controls" hidden={panel !== 'export'}>
         <fieldset><legend>StackUnfold mark</legend>
           <div className="share-options">{(['left', 'right'] as const).map(item => <button key={item} type="button" aria-pressed={corner === item} onClick={() => setCorner(item)}>Bottom {item}</button>)}</div>
           <label>Presence <input type="range" min=".2" max="1" step=".05" value={presence} onChange={event => setPresence(Number(event.target.value))} /></label>
@@ -279,7 +297,6 @@ export function ShareStudio({ lesson, subject, draft, onClose }: Props) {
             catch { setStatus('Copy the link from the caption below.') }
           }}>Copy link</button>
           <button type="button" onClick={copyImage}>Copy image</button>
-          <button type="button" className="share-primary" onClick={download} disabled={!text.trim()}>Download PNG</button>
           <button type="button" onClick={async () => {
             try {
               if (!navigator.share) { setStatus('Sharing is unavailable. Download the PNG instead.'); return }
@@ -304,7 +321,8 @@ export function ShareStudio({ lesson, subject, draft, onClose }: Props) {
           }}>Reset design</button>
         </div>
         <p className="share-hint" role="status">{status}</p>
-        <label>Caption and lesson link<textarea readOnly value={caption} rows={4} onFocus={event => event.target.select()} /></label>
+        <label>Caption and lesson link<textarea readOnly value={caption} rows={3} onFocus={event => event.target.select()} /></label>
+        </div>
       </div>
     </div>
   </dialog>
