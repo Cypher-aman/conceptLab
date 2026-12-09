@@ -220,11 +220,16 @@ export function ShareStudio({ lesson, subject, draft, onClose }: Props) {
     </header>
     <div className="share-studio-layout">
       <div className="share-preview">
-        <label className="share-format">Format
-          <select value={format} onChange={event => setFormat(event.target.value as Format)}>
-            {(Object.keys(formats) as Format[]).map(item => <option key={item} value={item}>{item}</option>)}
-          </select>
-        </label>
+        <fieldset className="share-format"><legend>Format</legend>
+          <div className="share-format-list">
+            {(Object.keys(formats) as Format[]).map(item => (
+              <label key={item} className="share-format-choice">
+                <input type="radio" name="share-format" value={item} checked={format === item} onChange={() => setFormat(item)} />
+                <span>{item}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <div className="share-canvas"><canvas ref={canvas} aria-label="Share card preview" /></div>
         <div className="share-preview-footer">
           <p className="share-dimensions">{formats[format][0]} × {formats[format][1]} px · {resolution}× export</p>
@@ -240,17 +245,21 @@ export function ShareStudio({ lesson, subject, draft, onClose }: Props) {
           ))}
         </div>
         <div className="share-controls" hidden={panel !== 'content'}>
-        <label>Share
-          <select value={mode} onChange={event => {
-            const item = event.target.value as 'highlight' | 'section' | 'lesson'
-            setMode(item)
-            if (item === 'lesson') setText(lesson.summary)
-            else if (item === 'highlight') setText(draft.label === 'Selected text' ? draft.text : lesson.sections.find(s => s.id === section)?.summary ?? '')
-            else setText(document.getElementById(section)?.querySelector('.prose p')?.textContent?.trim() ?? lesson.sections.find(s => s.id === section)?.summary ?? '')
-          }}>
-            <option value="highlight">Highlighted text</option><option value="section">Section</option><option value="lesson">Lesson summary</option>
-          </select>
-        </label>
+        <fieldset className="share-source"><legend>Share</legend>
+          <div className="share-source-list">
+            {(['highlight', 'section', 'lesson'] as const).map(item => (
+              <label key={item}>
+                <input type="radio" name="share-mode" value={item} checked={mode === item} onChange={() => {
+                  setMode(item)
+                  if (item === 'lesson') setText(lesson.summary)
+                  else if (item === 'highlight') setText(draft.label === 'Selected text' ? draft.text : lesson.sections.find(s => s.id === section)?.summary ?? '')
+                  else setText(document.getElementById(section)?.querySelector('.prose p')?.textContent?.trim() ?? lesson.sections.find(s => s.id === section)?.summary ?? '')
+                }} />
+                <span>{item === 'highlight' ? 'Highlight' : item === 'section' ? 'Section' : 'Lesson'}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         {mode !== 'lesson' && <label>Section<select value={section} onChange={event => {
           const id = event.target.value
           setSection(id)
@@ -262,14 +271,26 @@ export function ShareStudio({ lesson, subject, draft, onClose }: Props) {
         <p className="share-hint">{text.length} characters</p>
         </div>
         <div className="share-controls" hidden={panel !== 'style'}>
-        <label>Card theme<select value={theme} onChange={event => setTheme(event.target.value as typeof theme)}>
-          <option value="paper">Paper</option><option value="night">Night</option><option value="signal">Signal</option><option value="press">Press</option>
-        </select></label>
+        <fieldset className="share-themes"><legend>Card theme</legend>
+          <div className="share-theme-list">
+            {(['paper', 'night', 'signal', 'press'] as const).map(item => (
+              <label key={item}>
+                <input type="radio" name="share-theme" value={item} checked={theme === item} onChange={() => setTheme(item)} />
+                <span className={`share-theme-swatch share-theme-${item}`} aria-hidden="true" />
+                <span>{item[0].toUpperCase() + item.slice(1)}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <label>Accent<input type="color" value={accent} onChange={event => setAccent(event.target.value)} /></label>
         <fieldset><legend>Typography and layout</legend>
           <label>Text size <input type="range" min=".7" max="1.35" step=".05" value={fontSize} onChange={event => setFontSize(Number(event.target.value))} /></label>
           <label>Margin <input type="range" min="40" max="120" step="2" value={padding} onChange={event => setPadding(Number(event.target.value))} /></label>
-          <label>Text alignment<select value={alignment} onChange={event => setAlignment(event.target.value as 'left' | 'center')}><option value="left">Left</option><option value="center">Center</option></select></label>
+          <fieldset className="share-alignment"><legend>Text alignment</legend>
+            <div className="share-source-list">
+              {(['left', 'center'] as const).map(item => <label key={item}><input type="radio" name="share-alignment" checked={alignment === item} onChange={() => setAlignment(item)} /><span>{item === 'left' ? 'Left' : 'Center'}</span></label>)}
+            </div>
+          </fieldset>
           {([['Quote mark', quote, setQuote], ['Section tag', tag, setTag], ['Meta strip', meta, setMeta], ['Outline', outline, setOutline], ['Grain', grain, setGrain], ['Grid', grid, setGrid]] as const).map(([label, value, change]) =>
             <label className="share-check" key={label}><input type="checkbox" checked={value} onChange={event => change(event.target.checked)} />{label}</label>)}
         </fieldset>

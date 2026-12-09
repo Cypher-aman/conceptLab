@@ -201,3 +201,71 @@
 .share-controls .share-actions button:hover { text-decoration: underline; text-underline-offset: .2em; }
 .share-controls .share-options, .share-controls .share-actions { gap: 8px 18px; }
 .share-controls fieldset label:not(.share-check) { margin: 9px 0; }
+
+/* Native radio controls make quick choices visible and leave the action prominent. */
+.share-studio .share-format,
+.share-studio .share-source,
+.share-studio .share-themes,
+.share-studio .share-alignment { display: block; margin: 0; padding: 0; border: 0; }
+.share-studio :is(.share-format, .share-source, .share-themes, .share-alignment) legend {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: .76rem;
+  font-weight: 650;
+}
+.share-format-list, .share-source-list, .share-theme-list { display: flex; flex-wrap: wrap; gap: 7px; }
+.share-studio :is(.share-format-list, .share-source-list, .share-theme-list) label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--ink);
+  font-size: .8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.share-studio :is(.share-format-list, .share-source-list, .share-theme-list) input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.share-format-choice span, .share-source-list label span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 35px;
+  padding: 6px 11px;
+  border-radius: 6px;
+  background: var(--sheet);
+  color: var(--muted);
+  font-size: .8rem;
+}
+.share-format-choice input:checked + span,
+.share-source-list input:checked + span {
+  background: var(--ink);
+  color: var(--paper);
+}
+.share-studio :is(.share-format-list, .share-source-list, .share-theme-list) input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.share-theme-list { gap: 13px; }
+.share-theme-list label { flex-direction: column; align-items: flex-start; }
+.share-theme-swatch {
+  display: block;
+  width: 45px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.share-theme-paper { background: #f4f3ef; }
+.share-theme-night { background: #151e1a; }
+.share-theme-signal { background: #0a1520; }
+.share-theme-press { background: #171310; }
+.share-theme-list input:checked + .share-theme-swatch { outline: 2px solid var(--accent); outline-offset: 2px; }
+.share-studio .share-alignment { margin: 10px 0; }
+@media (pointer: coarse) {
+  .share-format-choice span, .share-source-list label span { min-height: 44px; }
+}
