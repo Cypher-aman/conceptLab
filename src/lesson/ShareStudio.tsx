@@ -115,7 +115,10 @@ export function ShareStudio({ lesson, subject, draft, onClose }: Props) {
     ctx.fillStyle = ink
     const titleLines = wrap(ctx, lesson.title, 1000 - padding * 2)
     titleLines.forEach((line, i) => ctx.fillText(line, textX, 132 + i * 52))
-    const start = 155 + titleLines.length * 52
+    const titleEnd = 132 + titleLines.length * 52
+    const showQuote = quote && mode === 'highlight'
+    const quoteY = titleEnd + 17
+    const start = titleEnd + (showQuote ? 75 : 24)
     const footer = h - 130
     let size = Math.round(39 * fontSize)
     let lines: string[] = []
@@ -128,7 +131,7 @@ export function ShareStudio({ lesson, subject, draft, onClose }: Props) {
     ctx.font = `500 ${size}px system-ui`
     ctx.fillStyle = muted
     lines.forEach((line, i) => ctx.fillText(line, textX, start + i * size * 1.3))
-    if (quote && mode === 'highlight') { ctx.fillStyle = accent; ctx.font = '700 54px Georgia'; ctx.fillText('“', textX, start - 44) }
+    if (showQuote) { ctx.fillStyle = accent; ctx.font = '700 50px Georgia'; ctx.fillText('“', textX, quoteY) }
     if (tag) { ctx.fillStyle = accent; ctx.font = '600 14px system-ui'; ctx.fillText(mode.toUpperCase(), textX, 112) }
     if (meta) { ctx.fillStyle = muted; ctx.font = '500 13px system-ui'; ctx.fillText(lesson.title, textX, footer - 20) }
     ctx.textAlign = 'left'
@@ -217,10 +220,11 @@ export function ShareStudio({ lesson, subject, draft, onClose }: Props) {
     </header>
     <div className="share-studio-layout">
       <div className="share-preview">
-        <div className="share-options" role="group" aria-label="Card format">
-          {(Object.keys(formats) as Format[]).map(item =>
-            <button type="button" key={item} aria-pressed={format === item} onClick={() => setFormat(item)}>{item}</button>)}
-        </div>
+        <label className="share-format">Format
+          <select value={format} onChange={event => setFormat(event.target.value as Format)}>
+            {(Object.keys(formats) as Format[]).map(item => <option key={item} value={item}>{item}</option>)}
+          </select>
+        </label>
         <div className="share-canvas"><canvas ref={canvas} aria-label="Share card preview" /></div>
         <div className="share-preview-footer">
           <p className="share-dimensions">{formats[format][0]} × {formats[format][1]} px · {resolution}× export</p>
@@ -236,15 +240,17 @@ export function ShareStudio({ lesson, subject, draft, onClose }: Props) {
           ))}
         </div>
         <div className="share-controls" hidden={panel !== 'content'}>
-        <fieldset><legend>Content</legend><div className="share-options">
-          {(['highlight', 'section', 'lesson'] as const).map(item => <button key={item} type="button" aria-pressed={mode === item}
-            onClick={() => {
-              setMode(item)
-              if (item === 'lesson') setText(lesson.summary)
-              else if (item === 'highlight') setText(draft.label === 'Selected text' ? draft.text : lesson.sections.find(s => s.id === section)?.summary ?? '')
-              else setText(document.getElementById(section)?.querySelector('.prose p')?.textContent?.trim() ?? lesson.sections.find(s => s.id === section)?.summary ?? '')
-            }}>{item[0].toUpperCase() + item.slice(1)}</button>)}
-        </div></fieldset>
+        <label>Share
+          <select value={mode} onChange={event => {
+            const item = event.target.value as 'highlight' | 'section' | 'lesson'
+            setMode(item)
+            if (item === 'lesson') setText(lesson.summary)
+            else if (item === 'highlight') setText(draft.label === 'Selected text' ? draft.text : lesson.sections.find(s => s.id === section)?.summary ?? '')
+            else setText(document.getElementById(section)?.querySelector('.prose p')?.textContent?.trim() ?? lesson.sections.find(s => s.id === section)?.summary ?? '')
+          }}>
+            <option value="highlight">Highlighted text</option><option value="section">Section</option><option value="lesson">Lesson summary</option>
+          </select>
+        </label>
         {mode !== 'lesson' && <label>Section<select value={section} onChange={event => {
           const id = event.target.value
           setSection(id)
@@ -256,14 +262,14 @@ export function ShareStudio({ lesson, subject, draft, onClose }: Props) {
         <p className="share-hint">{text.length} characters</p>
         </div>
         <div className="share-controls" hidden={panel !== 'style'}>
-        <fieldset><legend>Card style</legend><div className="share-options">
-          {(['paper', 'night', 'signal', 'press'] as const).map(item => <button key={item} type="button" aria-pressed={theme === item} onClick={() => setTheme(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}
-        </div></fieldset>
+        <label>Card theme<select value={theme} onChange={event => setTheme(event.target.value as typeof theme)}>
+          <option value="paper">Paper</option><option value="night">Night</option><option value="signal">Signal</option><option value="press">Press</option>
+        </select></label>
         <label>Accent<input type="color" value={accent} onChange={event => setAccent(event.target.value)} /></label>
         <fieldset><legend>Typography and layout</legend>
           <label>Text size <input type="range" min=".7" max="1.35" step=".05" value={fontSize} onChange={event => setFontSize(Number(event.target.value))} /></label>
           <label>Margin <input type="range" min="40" max="120" step="2" value={padding} onChange={event => setPadding(Number(event.target.value))} /></label>
-          <div className="share-options">{(['left', 'center'] as const).map(item => <button key={item} type="button" aria-pressed={alignment === item} onClick={() => setAlignment(item)}>{item === 'left' ? 'Left' : 'Center'}</button>)}</div>
+          <label>Text alignment<select value={alignment} onChange={event => setAlignment(event.target.value as 'left' | 'center')}><option value="left">Left</option><option value="center">Center</option></select></label>
           {([['Quote mark', quote, setQuote], ['Section tag', tag, setTag], ['Meta strip', meta, setMeta], ['Outline', outline, setOutline], ['Grain', grain, setGrain], ['Grid', grid, setGrid]] as const).map(([label, value, change]) =>
             <label className="share-check" key={label}><input type="checkbox" checked={value} onChange={event => change(event.target.checked)} />{label}</label>)}
         </fieldset>
@@ -285,7 +291,7 @@ export function ShareStudio({ lesson, subject, draft, onClose }: Props) {
         </div>
         <div className="share-controls" hidden={panel !== 'export'}>
         <fieldset><legend>StackUnfold mark</legend>
-          <div className="share-options">{(['left', 'right'] as const).map(item => <button key={item} type="button" aria-pressed={corner === item} onClick={() => setCorner(item)}>Bottom {item}</button>)}</div>
+          <label>Position<select value={corner} onChange={event => setCorner(event.target.value as 'left' | 'right')}><option value="right">Bottom right</option><option value="left">Bottom left</option></select></label>
           <label>Presence <input type="range" min=".2" max="1" step=".05" value={presence} onChange={event => setPresence(Number(event.target.value))} /></label>
           <label className="share-check"><input type="checkbox" checked={showUrl} onChange={event => setShowUrl(event.target.checked)} /> Show site</label>
         </fieldset>
