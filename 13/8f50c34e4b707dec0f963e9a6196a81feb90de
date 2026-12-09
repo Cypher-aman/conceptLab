@@ -1,0 +1,22 @@
+public/fonts/lesson/bricolage-grotesque-OFL.txt
+  h_5c67a249a9fbf4 1-93
+public/fonts/lesson/instrument-sans-OFL.txt
+  h_5c67a249a9fbf4 1-93
+public/fonts/lesson/jetbrains-mono-OFL.txt
+  h_5c67a249a9fbf4 1-93
+src/lesson/fonts.css
+  h_5c67a249a9fbf4 1-124
+src/lesson/reader.css
+  h_5c67a249a9fbf4 1-2,26-30,32-40,45-51,70-71,73,80-83,91,187-189,193-215
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "138f50c34e4b707dec0f963e9a6196a81feb90de",
+  "prompts": {},
+  "humans": {
+    "h_5c67a249a9fbf4": {
+      "author": "amanrai <aman.rai@boomi.com>"
+    }
+  }
+}
