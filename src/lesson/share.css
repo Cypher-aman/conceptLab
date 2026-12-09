@@ -71,3 +71,39 @@
 .share-hint, .share-dimensions { color: var(--muted); font-size: .75rem; }
 .share-dimensions { text-align: center; margin-top: 6px; }
 @media (max-width: 700px) { .share-studio-layout { grid-template-columns: 1fr; } .share-canvas canvas { max-height: 340px; } }
+
+/* Keep the section action compact while making it discoverable by hover or keyboard. */
+.editorial-lesson-main .lesson-section-share {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 3px;
+  justify-content: center;
+  font-size: 1rem;
+  opacity: .62;
+}
+.chapter-heading:hover .lesson-section-share,
+.lesson-section-share:focus-visible { opacity: 1; }
+.lesson-selection-share {
+  position: fixed;
+  top: auto;
+  left: auto;
+  transform: translate(-50%, -100%);
+  margin: 0;
+  white-space: nowrap;
+}
+.lesson-selection-share > button:not(.lesson-share-trigger) {
+  min-height: 37px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-size: .8rem;
+  font-weight: 650;
+}
+@media(pointer: coarse) {
+  .editorial-lesson-main .lesson-section-share { min-width: 44px; min-height: 44px; opacity: 1; }
+}
+.share-controls select { width: 100%; min-height: 38px; padding: 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--sheet); color: var(--ink); }
+.share-controls fieldset .share-check { margin-top: 7px; }
+.share-studio .share-options button { animation: none; }

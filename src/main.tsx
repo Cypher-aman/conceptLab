@@ -252,26 +252,40 @@ function Lesson({
 }) {
   const article = useRef<HTMLElement>(null)
   const [shareDraft, setShareDraft] = useState<ShareDraft>()
-  const [selectedText, setSelectedText] = useState<ShareDraft>()
+  const [selectedText, setSelectedText] = useState<(ShareDraft & { x: number; y: number })>()
+  const [selectionStatus, setSelectionStatus] = useState('')
   useEffect(() => {
     const inspect = () => {
       const selection = window.getSelection()
       const text = selection?.toString().replace(/\s+/g, ' ').trim() ?? ''
       const start = selection?.anchorNode?.parentElement
       const end = selection?.focusNode?.parentElement
-      const startSection = start?.closest('.reading-chapter')
-      const endSection = end?.closest('.reading-chapter')
-      if (text && startSection && startSection === endSection && !start?.closest('[data-loading-section]') && !end?.closest('[data-loading-section]') && article.current?.contains(startSection)) {
-        setSelectedText({ text, section: startSection.id, label: 'Selected text' })
+      const section = start?.closest('.reading-chapter')
+      if (!text || !selection?.rangeCount || !section || section !== end?.closest('.reading-chapter') ||
+          start?.closest('[data-loading-section]') || !article.current?.contains(section)) {
+        setSelectedText(undefined)
+        return
       }
+      const rect = selection.getRangeAt(0).getBoundingClientRect()
+      setSelectionStatus('')
+      setSelectedText({ text, section: section.id, label: 'Selected text',
+        x: Math.max(120, Math.min(window.innerWidth - 120, rect.left + rect.width / 2)),
+        y: rect.top > 65 ? rect.top - 8 : rect.bottom + 48 })
     }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSelectedText(undefined)
+      else if (event.shiftKey || event.key === 'Shift') inspect()
+    }
+    const clearOnScroll = () => setSelectedText(undefined)
+    window.addEventListener('scroll', clearOnScroll, { passive: true })
     document.addEventListener('mouseup', inspect)
     document.addEventListener('touchend', inspect)
-    document.addEventListener('keyup', inspect)
+    document.addEventListener('keyup', onKey)
     return () => {
       document.removeEventListener('mouseup', inspect)
       document.removeEventListener('touchend', inspect)
-      document.removeEventListener('keyup', inspect)
+      document.removeEventListener('keyup', onKey)
+      window.removeEventListener('scroll', clearOnScroll)
     }
   }, [])
   const target = anchor || 'opening'
@@ -350,12 +364,12 @@ function Lesson({
       content: (
         <section className="chapter reading-chapter" id={section.id}>
           <div className="chapter-heading"><h2>{section.title}</h2><div className="lesson-section-actions">
-            <button type="button" className="lesson-share-trigger" onClick={() => {
+            <button type="button" className="lesson-share-trigger lesson-section-share" aria-label={`Share ${section.title}`} title={`Share ${section.title}`} onClick={() => {
               const content = document.getElementById(section.id)?.querySelector('.prose')
               const first = content?.querySelector('p')
               const excerpt = (first?.textContent ?? section.summary ?? '').replace(/\s+/g, ' ').trim()
               setShareDraft({ text: excerpt, section: section.id, label: section.title })
-            }}>✦ Share section</button>
+            }}>↗</button>
             {saveButton(c.id + '/' + section.id, 'Save ' + section.title)}
           </div></div>
           <div className="prose"><Suspense fallback={<p data-loading-section role="status">Loading section…</p>}><View /></Suspense></div>
@@ -432,12 +446,17 @@ function Lesson({
         onSave={() => state.save(c.id)}
         onShare={() => setShareDraft({ text: c.summary, label: 'Lesson summary' })}
       />
-      <div className="lesson-selection-slot">{selectedText && <div className="lesson-selection-share">
-        <button type="button" className="lesson-share-trigger" disabled={selectedText.text.length > 220} onMouseDown={event => event.preventDefault()}
-          onClick={() => setShareDraft(selectedText)}>✦ Share highlight</button>
-        {selectedText.text.length > 220 && <span>Choose 220 characters or fewer.</span>}
+      <div className="lesson-selection-slot">{selectedText && <div className="lesson-selection-share"
+        style={{ left: selectedText.x, top: selectedText.y }} role="toolbar" aria-label="Selected text actions"
+        onMouseDown={event => event.preventDefault()} onMouseUp={event => event.stopPropagation()}>
+        <button type="button" onClick={async () => {
+          try { await navigator.clipboard.writeText(selectedText.text); setSelectionStatus('Copied') }
+          catch { setSelectionStatus('Copy unavailable') }
+        }}>Copy text</button>
+        <button type="button" className="lesson-share-trigger" onClick={() => setShareDraft(selectedText)}>✦ Share highlight</button>
+        {selectionStatus && <span role="status">{selectionStatus}</span>}
       </div>}</div>
-      <div className="lesson-share-slot">{shareDraft && <ShareStudio lesson={c} subject={subjectName(c) ?? 'Course'} draft={{ ...shareDraft, text: shareDraft.text.slice(0, 220) }} onClose={() => setShareDraft(undefined)} />}</div>
+      <div className="lesson-share-slot">{shareDraft && <ShareStudio lesson={c} subject={subjectName(c) ?? 'Course'} draft={shareDraft} onClose={() => setShareDraft(undefined)} />}</div>
       <div className="reader-layout">
         <ReaderSidebar lesson={c} links={links} anchor={anchor ?? links[0]?.id} progress={state.reading[c.id] ?? 0} />
         <div id="notes" className="reader-flow">
