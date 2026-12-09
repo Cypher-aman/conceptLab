@@ -9,8 +9,9 @@ export type TraceEvent = {
   id?:string; from:number; to:number; label:string; detail:string; fields?:string; stopped?:boolean; phase?:string; protocol?:string; visibility?:string
 }
 
-export default function TracePlayer({actors,events,title='Trace replay',onSelect,summary,setup,scenario,protocols,initialMessage,basePath,renderFrame,networkLinks,networkActors,evidence}:{
+export default function TracePlayer({actors,events,title='Trace replay',onSelect,summary,setup,scenario,protocols,initialMessage,basePath,renderFrame,networkLinks,networkActors,evidence,onShareResult}:{
   actors:TraceActor[];events:TraceEvent[];title?:string;
+  onShareResult?: (event: TraceEvent) => void;
   onSelect?:(index:number)=>void;summary?:{title:string;detail:string};
   networkLinks?:ReadonlyArray<TraceLink>;networkActors?:TraceActor[];evidence?:(index:number)=>ReactNode;setup?:ReactNode;scenario?:string;protocols?:ProtocolLink[];initialMessage?:string;basePath?:string;renderFrame?:(index:number)=>ReactNode
 }) {
@@ -138,6 +139,7 @@ export default function TracePlayer({actors,events,title='Trace replay',onSelect
             {current.fields && <details className="trace-fields" key={'fields-'+position}><summary>Inspect packet and device details</summary><pre>{current.fields}</pre></details>}
           </>}
         </>}
+        {last && current && onShareResult && <button type="button" onClick={() => onShareResult(current)}>Explore this result →</button>}
         {evidence&&<div className="trace-extra-evidence">{evidence(position)}</div>}
       </aside>
       <section className="protocol-packet-flow" aria-label={renderFrame?'Operation history':'Packet flow'}>

@@ -6,6 +6,7 @@ import CourseJourney, { hasCourseJourney } from './network/CourseJourney'
 import NetworkJourney, { hasNetworkJourney } from './network/NetworkJourney'
 import PhotoJourney from './stories/PhotoJourney'
 import LessonConnections from './map/LessonConnections'
+import { ChallengePage, ResultReflection, type AhaMoment } from './lesson/Engagement'
 import './map/map.css'
 import VisualLesson from './stories/VisualLesson'
 import { isTopic } from './stories/lessons'
@@ -28,11 +29,9 @@ import {
   findConcept,
   lessonLink,
   orderedConcepts,
-  search,
   subjects,
   type Concept,
 } from './curriculum'
-import LessonCover from './LessonCover'
 import { design } from './lessonDesign'
 import GatewayLab from './labs/GatewayLab'
 import DiagnosticBench from './labs/DiagnosticBench'
@@ -54,12 +53,21 @@ import './style.css'
 import './playground.css'
 import './editorial.css'
 import { Home } from './home/Home'
+import { GlobalSearch, SiteNavigation } from './navigation/SiteNavigation'
 import { ReaderFinish, ReaderOpening, ReaderSidebar, type ReaderLink } from './lesson/ReaderChrome'
 import { findLessonFilm, ReaderFilm } from './lesson/ReaderFilm'
 import './lesson/reader.css'
 import { ShareStudio, type ShareDraft } from './lesson/ShareStudio'
 import { CoursePages } from './course/CoursePages'
+import { LearningStudio, dateKey, type Activity, type DailyAttempts } from './studio/LearningStudio'
+import { SectionQuiz } from './studio/SectionQuiz'
+import { QuizMaker, QuizPlayer } from './studio/QuizExperience'
+import { StudyPlans } from './studio/Planner'
+import { ProgressPage } from './studio/ProgressPage'
+import type { ActivityDetails, NewActivity } from './studio/activity'
 import './course/courses.css'
+import './design-system.css'
+import { LabDirectory, LabNavigation } from './labs/LabDirectory'
 
 const LoadBalancerLab = lazy(() => import('./labs/LoadBalancerLab'))
 const PathMtuLab = lazy(() => import('./labs/TransportLimitsLab').then(module=>({default:module.PathMtuLab})))
@@ -126,58 +134,6 @@ function toggle(list: string[], item: string) {
 const subjectName = (c: Concept) =>
   subjects.find((s) => s.id === c.subjectId)?.title
 
-function SearchBox() {
-  const [query, set] = useState('')
-  const ref = useRef<HTMLInputElement>(null)
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault()
-        ref.current?.focus()
-      }
-      if (e.key === 'Escape') set('')
-    }
-    const clear = () => set('')
-    window.addEventListener('keydown', key)
-    window.addEventListener('hashchange', clear)
-    return () => {
-      window.removeEventListener('keydown', key)
-      window.removeEventListener('hashchange', clear)
-    }
-  }, [])
-  const results = query.trim() ? search(query) : []
-  return (
-    <div
-      className="search"
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) set('')
-      }}
-    >
-      <label>
-        <span aria-hidden="true">⌕</span>
-        <input
-          ref={ref}
-          aria-label="Search lessons"
-          placeholder="Search lessons"
-          type="search"
-          value={query}
-          onChange={(e) => set(e.target.value)}
-        />
-      </label>
-      {query.trim() && (
-        <div className="results">
-          {results.map((c) => (
-            <a key={c.id} href={lessonLink(c)} onClick={() => set('')}>
-              {c.title}
-              <small>{subjectName(c)}</small>
-            </a>
-          ))}
-          {!results.length && <p>No matching lessons.</p>}
-        </div>
-      )}
-    </div>
-  )
-}
 function Lab({ id }: { id: string }) {
   const View = labs[id]
   const dialog = useRef<HTMLDialogElement>(null)
@@ -236,6 +192,10 @@ type ReaderState = {
   bookmarks: string[]
   completed: string[]
   reading: Record<string, number>
+  ahaMoments: AhaMoment[]
+  saveAha: (moment: AhaMoment) => void
+  savedMaps: string[]
+  saveMap: (id: string) => void
   save: (key: string) => void
   finish: (id: string) => void
 }
@@ -252,6 +212,8 @@ function Lesson({
 }) {
   const article = useRef<HTMLElement>(null)
   const [shareDraft, setShareDraft] = useState<ShareDraft>()
+  const [guideResult, setGuideResult] = useState<ShareDraft>()
+  const [labResult, setLabResult] = useState<ShareDraft>()
   const [selectedText, setSelectedText] = useState<(ShareDraft & { x: number; y: number })>()
   const [selectionStatus, setSelectionStatus] = useState<'idle' | 'copied' | 'error'>('idle')
   const copyFeedbackTimer = useRef<number | undefined>(undefined)
@@ -271,7 +233,7 @@ function Lesson({
       window.clearTimeout(copyFeedbackTimer.current)
       setSelectionStatus('idle')
       setSelectedText({ text, section: section.id, label: 'Selected text',
-        x: Math.max(120, Math.min(window.innerWidth - 120, rect.left + rect.width / 2)),
+        x: Math.max(Math.min(190, window.innerWidth / 2), Math.min(window.innerWidth - Math.min(190, window.innerWidth / 2), rect.left + rect.width / 2)),
         y: rect.top > 65 ? rect.top - 8 : rect.bottom + 48 })
     }
     const onKey = (event: KeyboardEvent) => {
@@ -390,8 +352,9 @@ function Lesson({
         <div className="reader-moment"><span>Interactive</span><h2>Follow what happens</h2></div>
         {courseJourney && <CourseJourney slug={slug} />}
         {photoJourney && <PhotoJourney />}
-        {networkJourney && <NetworkJourney slug={c.slug} />}
+        {networkJourney && <NetworkJourney slug={c.slug} onShareResult={({ action, result }) => setGuideResult({ text: `${action} — ${result}`, label: 'Interactive result', badge: 'Lab result', section: 'visual-guide', url: lessonLink(c, 'visual-guide') })} />}
         {topicGuide && <VisualLesson topic={slug} />}
+        {guideResult && <ResultReflection key={guideResult.text} lesson={c} draft={guideResult} onSave={state.saveAha} saved={state.ahaMoments.some(item => item.id === `${c.id}:result:${guideResult.text}`)} onShare={setShareDraft} />}
       </section>
     ),
   }
@@ -404,7 +367,8 @@ function Lesson({
           <span>Practice</span><h2>Use the {bench.name.toLowerCase()}</h2>
           <a className="open-workspace" href={labLink(c)}>Open full lab ↗</a>
         </div>
-        <div className="instrument-surface"><LessonInstrument lesson={c} /></div>
+        <div className="instrument-surface"><LessonInstrument lesson={c} onShareResult={({ action, result, scenario, message }) => setLabResult({ text: `${action} — ${result}`, label: 'Lab result', badge: 'Lab result', section: 'play', url: scenario && message ? labLink(c) + '?' + new URLSearchParams({ case: scenario, message }) : lessonLink(c, 'play') })} /></div>
+        {labResult && <ResultReflection key={labResult.text} lesson={c} draft={labResult} onSave={state.saveAha} saved={state.ahaMoments.some(item => item.id === `${c.id}:result:${labResult.text}`)} onShare={setShareDraft} />}
       </section>
     ),
   }
@@ -464,6 +428,7 @@ function Lesson({
           }
           copyFeedbackTimer.current = window.setTimeout(() => setSelectionStatus('idle'), 2200)
         }}>{selectionStatus === 'copied' ? '✓ Copied' : selectionStatus === 'error' ? 'Copy failed' : 'Copy text'}</button>
+        <button type="button" onClick={() => state.saveAha({ id: `${c.id}:${selectedText.section}:${selectedText.text}`, lessonId: c.id, section: selectedText.section, text: selectedText.text, note: '' })}>{state.ahaMoments.some(item => item.id === `${c.id}:${selectedText.section}:${selectedText.text}`) ? '★ Saved' : '☆ Aha moment'}</button>
         <button type="button" className="lesson-share-trigger" onClick={() => setShareDraft(selectedText)}>✦ Share highlight</button>
       </div>}</div>
       <div className="lesson-share-slot">{shareDraft && <ShareStudio lesson={c} subject={subjectName(c) ?? 'Course'} draft={shareDraft} onClose={() => setShareDraft(undefined)} />}</div>
@@ -477,8 +442,8 @@ function Lesson({
           {c.visualizations.length > 0 && <details className="bench-help" id="technical" key={anchor === 'technical' ? 'open' : 'closed'} open={anchor === 'technical'}>
             <summary>Technical experiment</summary>{c.visualizations.map(id => <div key={id}><LabIntro brief={workbenchBriefs[c.slug] ?? traceBriefs[c.slug]} /><Lab id={id} /></div>)}
           </details>}
-          <LessonConnections id={c.id} />
-          <div id="recall"><Recall c={c} /></div>
+          <LessonConnections id={c.id} saved={state.savedMaps.includes(c.id)} onSave={() => state.saveMap(c.id)} onShare={setShareDraft} />
+          <div id="recall"><QuizMaker lesson={c} /></div>
         </div>
       </div>
       <ReaderFinish
@@ -490,24 +455,24 @@ function Lesson({
     </article>
   )
 }
-function LessonInstrument({lesson:c,protocols,start}:{lesson:Concept;protocols?:ProtocolLink[];start?:TraceStart}) {
-  const basePath=start ? labLink(c) : undefined
+function LessonInstrument({lesson:c,protocols,start,onShareResult,hideOutcome}:{lesson:Concept;protocols?:ProtocolLink[];start?:TraceStart;hideOutcome?:boolean;onShareResult?: (result: { action: string; result: string; scenario?: string; message?: string }) => void}) {
+  const basePath=labLink(c)
   const slug=c.slug
   const modes:LabMode[]=[]
   const advanced=networkCases[slug]
   const bench=instrument(slug)
   const trace=slug==='tls' ? <TlsLab protocols={protocols} start={start} basePath={basePath}/> :
-    hasProtocolTrace(slug) && <ProtocolTrace slug={slug} protocols={protocols} start={start} basePath={basePath}/>
+    hasProtocolTrace(slug) && <ProtocolTrace slug={slug} protocols={protocols} start={start} basePath={basePath} onShareResult={onShareResult}/>
   if(trace) modes.push({id:'trace',title:slug==='array-memory'?'Code walkthrough':'Packet walkthrough',brief:traceBriefs[slug],panel:trace})
   const specialized = slug==='cloud-networking' ? <LoadBalancerLab/> :
     slug==='tcp-close' ? <TcpWindowLab/> : slug==='forwarding-and-mtu' ? <PathMtuLab/> :
-    slug==='dns' ? <DnsRolloutLab/> : slug==='http' ? <HttpStreamsLab/> : slug==='merge-sort' ? <MergeSortLab/> : null
+    slug==='dns' ? <DnsRolloutLab/> : slug==='http' ? <HttpStreamsLab/> : slug==='merge-sort' ? <MergeSortLab initialArray={start?.array} initialFrame={start?.frame}/> : null
   if(specialized) modes.push({id:'experiment',title:'Change the inputs',brief:experimentBriefs[slug],
     panel:<Suspense fallback={<p data-loading-section role="status">Loading lab…</p>}>{specialized}</Suspense>})
   if(advanced&&slug!=='ip') modes.push({id:'case',title:'Compare conditions',
     brief:{title:advanced.title,setup:advanced.setup,goal:'Follow each checkpoint, then compare '+advanced.runs[0][0]+' with '+advanced.runs[1][0]+'.',
       finish:advanced.runs.map(run=>run[1]).join(' ')},
-    panel:<AdvancedNetworkCase key={slug} model={advanced}/>})
+    panel:<AdvancedNetworkCase key={slug} model={advanced} onShareResult={onShareResult}/>})
   const workbench=slug==='array-memory' ? <Lab id="array-memory"/> :
     slug==='network-boundaries' ? <GatewayLab/> :
     slug==='network-layers' ? <OsiPlayground/> :
@@ -519,72 +484,50 @@ function LessonInstrument({lesson:c,protocols,start}:{lesson:Concept;protocols?:
   if(workbench) modes.push({id:'workbench',title:slug==='http'||slug==='troubleshooting'?'Network inspector':'Practice bench',
     brief:workbenchBriefs[slug],panel:workbench})
   if(!modes.length)return <p>{c.summary}</p>
-  const initialId=start?.message||start?.scenario?'trace':
+  const initialId=start?.mode==='experiment'?'experiment':start?.message||start?.scenario?'trace':
     ['cloud-networking','merge-sort'].includes(slug)?'experiment':slug==='troubleshooting'?'workbench':undefined
-  return <LabSession key={slug+'|'+(start?.scenario??'')+'|'+(start?.message??'')} modes={modes} initialId={initialId}/>
+  return <LabSession key={slug+'|'+(start?.scenario??'')+'|'+(start?.message??'')} modes={modes} initialId={initialId} hideOutcome={hideOutcome}/>
 }
 
-function LabWorkspace({lesson,start}:{lesson:Concept;start:TraceStart}) {
+function LabWorkspace({lesson,start,challenge}:{lesson:Concept;start:TraceStart;challenge?:boolean}) {
+  const [embedStatus, setEmbedStatus] = useState('')
+  const embedUrl = new URL(`#/embed/${lesson.subjectId}/${lesson.slug}`, location.href).href
+  const embedCode = `<iframe src="${embedUrl}" title="StackUnfold lab" width="100%" height="720" loading="lazy"></iframe>`
   const exploration=lesson.slug==='tls'||hasProtocolTrace(lesson.slug)
   const protocols=exploration && lesson.subjectId==='computer-networks' ? explorerTopics.flatMap(({slug,name})=>{
     const entry=concepts.find(c=>c.subjectId==='computer-networks'&&c.slug===slug)
     return entry ? [{name,href:labLink(entry),active:lesson.slug===slug}] : []
   }) : undefined
-  return <section className={'lab-workspace'+(exploration?' protocol-workspace':'')}>
+  return <div className="lab-page-layout"><LabNavigation current={lesson}/><section className={'lab-workspace'+(exploration?' protocol-workspace':'')}>
     <nav className="workspace-nav" aria-label="Lab navigation">
       <a href="#/playground">← All labs</a>
       <a href={lessonLink(lesson)}>Read the lesson ↗</a>
     </nav>
     <header className="editorial-page-heading">
+      <p className="labs-kicker">{subjects.find(s => s.id === lesson.subjectId)?.title.toUpperCase()} / INTERACTIVE LAB</p>
       <h1>{lesson.title}</h1>
       <p>{instrument(lesson.slug).action}</p>
     </header>
-    <div className="instrument-surface"><LessonInstrument lesson={lesson} protocols={protocols} start={start}/></div>
-  </section>
+    {challenge && <section className="lab-challenge-banner"><p className="studio-kicker">YOU’VE BEEN CHALLENGED</p><h2>Can you explain what happens?</h2><p>A friend chose the scenario below. Follow the trace, predict the outcome, and see what changes.</p><a href={lessonLink(lesson)}>Read the lesson ↗</a></section>}
+    <div className="instrument-surface"><LessonInstrument lesson={lesson} protocols={protocols} start={start} hideOutcome={challenge}/></div>
+    <details className="lab-embed"><summary>Embed this lab ↗</summary><p>Place this interactive lab on your website. The embed links back to StackUnfold.</p><textarea readOnly aria-label="Embed code" value={embedCode} rows={3} /><button onClick={async()=>{ try { await navigator.clipboard.writeText(embedCode); setEmbedStatus('✓ Embed code copied') } catch { setEmbedStatus('Copy the code above') } }}>{embedStatus || 'Copy embed code'}</button></details>
+  </section></div>
 }
 
-function Playground({ id }: { id?: string }) {
-  const [query,setQuery] = useState('')
-  const [subject,setSubject] = useState('')
-  const legacy = concepts.find(c => c.visualizations.includes(id ?? ''))
-  useEffect(() => {
-    if (legacy) location.replace(lessonLink(legacy, 'technical'))
-  }, [legacy])
-  const matching = orderedConcepts.filter(c => (!subject || c.subjectId === subject) &&
-    [c.title,c.summary,c.slug,instrument(c.slug).name].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
-  return <section className="directory">
-    <h1>Hands-on playgrounds</h1>
-    <p className="lead">Pick a lab, change the inputs, and inspect what happens.</p>
-    <section className="explorer-directory"><h2>Trace explorer</h2><p>Open a lab to see the starting setup and follow the exchange.</p>
-      <nav aria-label="Explore traces">{explorerTopics.map(topic=><a key={topic.slug}
-        href={labLink({subjectId:topic.slug==='array-memory'?'programming':'computer-networks',slug:topic.slug})}>
-        <b>{topic.name}</b><span>{(topic.slug==='cloud-networking'?experimentBriefs[topic.slug]:traceBriefs[topic.slug]).title} ↗</span></a>)}</nav>
-    </section>
-    <div className="directory-controls"><label>Find a playground<input type="search" value={query} placeholder="Try TCP, memory, or routing" onChange={e=>setQuery(e.target.value)}/></label>
-      <label>Subject<select value={subject} onChange={e=>setSubject(e.target.value)}><option value="">All subjects</option>
-        {subjects.filter(s=>concepts.some(c=>c.subjectId===s.id)).map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select></label></div>
-    <p role="status">{matching.length} {matching.length === 1 ? 'playground' : 'playgrounds'}</p>
-    <div className="directory-grid">{matching.map(c => {
-      const bench = instrument(c.slug)
-      return <a href={labLink(c)} key={c.id}><LessonCover slug={c.slug}/><div><small>{bench.name}</small><h2>{c.title}</h2><p>{bench.action}</p></div></a>
-    })}</div>
-    {!matching.length && <button onClick={()=>{setQuery('');setSubject('')}}>Clear filters</button>}
-  </section>
-}
-const nav = [
-  ['Home', ''],
-  ['Courses', 'subjects'],
-  ['Labs', 'playground'],
-  ['Roadmap', 'map'],
-  ['Revision', 'revision'],
-  ['Saved', 'bookmarks'],
-]
+const pageTitles: Record<string, string> = { subjects: 'Courses', playground: 'Labs', map: 'Roadmap', revision: 'Revision', bookmarks: 'Saved', studio: 'Progress', plans: 'Study plans' }
 function App() {
   const [route, setRoute] = useState(location.hash || '#/')
+  const [savedShare, setSavedShare] = useState<{ lesson: Concept; draft: ShareDraft }>()
   const [path,query] = route.split('?',2)
   const [, page, subject, slug, anchor] = path.split('/')
   const traceParams=new URLSearchParams(query)
+  const [activityLog, setActivityLog] = useStored<Activity>('activity-log', {})
+  const [dailyAttempts, setDailyAttempts] = useStored<DailyAttempts>('daily-fold', {})
+  const [activityDetails, setActivityDetails] = useStored<ActivityDetails>('activity-details', {})
+  const logActivity = (event: NewActivity) => { const now = new Date(); const day = dateKey(now); setActivityLog(log => ({ ...log, [day]: (log[day] ?? 0) + 1 })); setActivityDetails(log => ({ ...log, [day]: [{ ...event, id: `${now.getTime()}-${Math.random().toString(36).slice(2,8)}`, at: now.toISOString() }, ...(log[day] ?? [])] })) }
   const [bookmarks, setBookmarks] = useStored<string[]>('bookmarks', [])
+  const [ahaMoments, setAhaMoments] = useStored<AhaMoment[]>('aha-moments', [])
+  const [savedMaps, setSavedMaps] = useStored<string[]>('saved-connections', [])
   const [completed, setCompleted] = useStored<string[]>('completed', [])
   const [reading, setReading] = useStored<Record<string, number>>('reading', {})
   const [last, setLast] = useStored('last-lesson', '')
@@ -606,7 +549,7 @@ function App() {
   useEffect(() => {
     const courseTitle = page === 'subjects' ? subjects.find(item => item.id === subject)?.title : undefined
     document.title =
-      (active?.title ?? (openLab ? openLab.title+' lab' : undefined) ?? courseTitle ?? nav.find((n) => n[1] === page)?.[0] ?? 'Studio') +
+      (active?.title ?? (openLab ? openLab.title+' lab' : undefined) ?? courseTitle ?? pageTitles[page] ?? 'Studio') +
       ' · ' + brandName
     if (page === 'subjects' && slug) document.getElementById(slug)?.scrollIntoView({block:'start'})
     else if (!page && !path.startsWith('#/')) {
@@ -623,18 +566,37 @@ function App() {
   )
   const state = {
     bookmarks,
+    ahaMoments,
+    saveAha: (moment: AhaMoment) => setAhaMoments(items => items.some(item => item.id === moment.id) ? items : [moment, ...items]),
+    savedMaps,
+    saveMap: (id: string) => setSavedMaps(items => toggle(items, id)),
     completed,
     reading,
     save: (key: string) => setBookmarks((b) => toggle(b, key)),
-    finish: (id: string) => setCompleted((v) => toggle(v, id)),
+    finish: (id: string) => { if (!completed.includes(id)) { const lesson=findConcept(id); if (lesson) logActivity({ kind:'lesson', title:lesson.title, detail:'Completed a lesson', href:lessonLink(lesson) }) } setCompleted((v) => toggle(v, id)) },
   }
   let view: ReactNode
   if (active)
     view = <Lesson key={active.id} c={active} anchor={anchor} state={state} record={record} />
+  else if (page === 'quiz') {
+    const lesson = concepts.find(c => c.subjectId === subject && c.slug === slug)
+    view = lesson ? (traceParams.has('data') ? <QuizPlayer key={route} lesson={lesson} raw={traceParams.get('data')} /> : <SectionQuiz key={route} lesson={lesson} section={anchor} answer={traceParams.get('answer') ?? ''} />) : <p>Quiz not found. <a href="#/subjects">Explore courses →</a></p>
+  }
+  else if (page === 'challenge') {
+    const lesson = concepts.find(c => c.subjectId === subject && c.slug === slug)
+    view = lesson ? <ChallengePage key={lesson.id} lesson={lesson} /> : <p>Challenge not found. <a href="#/subjects">Explore courses →</a></p>
+  }
   else if (!page) view = <Home last={last} />
+  else if (page === 'embed') {
+    const lesson = concepts.find(c => c.subjectId === subject && c.slug === slug)
+    view = lesson ? <section className="embedded-lab"><header><strong>{lesson.title}</strong><a href={labLink(lesson)} target="_blank" rel="noreferrer">Open in StackUnfold ↗</a></header><LessonInstrument lesson={lesson} /></section> : <p>Lab not found.</p>
+  }
+  else if (page === 'studio') view = <ProgressPage completed={completed} activity={activityLog} details={activityDetails} />
+  else if (page === 'plans') view = <StudyPlans completed={completed} onToggle={state.finish} />
+  else if (page === 'daily') view = <div className="daily-only"><LearningStudio completed={completed} activity={activityLog} daily={dailyAttempts} setDaily={setDailyAttempts} recordActivity={logActivity} /></div>
   else if (page === 'subjects') view = <CoursePages subject={subject} activeModule={slug} activity={{ last, completed: new Set(completed), reading }} />
-  else if (openLab) view = <LabWorkspace key={route} lesson={openLab} start={{scenario:traceParams.get('case')??undefined,message:traceParams.get('message')??undefined}}/>
-  else if (page === 'playground') view = <Playground id={subject} />
+  else if (openLab) view = <LabWorkspace key={route} lesson={openLab} challenge={traceParams.get('challenge') === '1'} start={{scenario:traceParams.get('case')??undefined,message:traceParams.get('message')??undefined,array:traceParams.get('array')??undefined,frame:traceParams.get('frame')??undefined,mode:traceParams.get('mode')??undefined}}/>
+  else if (page === 'playground') view = <LabDirectory id={subject} />
   else if (page === 'map') view=<MapView mode={subject} item={slug} stop={anchor}/>
   else if (page === 'revision') {
     const studied = orderedConcepts.filter(
@@ -668,12 +630,21 @@ function App() {
         <h1>
           Saved pages<span>.</span>
         </h1>
-        {!bookmarks.length && (
+        {!bookmarks.length && !ahaMoments.length && !savedMaps.length && (
           <p className="empty">
             Use ☆ Save beside a lesson or section to keep it here.{' '}
             <a href="#/subjects">Browse lessons →</a>
           </p>
         )}
+        {savedShare && <ShareStudio lesson={savedShare.lesson} subject={subjectName(savedShare.lesson) ?? 'Course'} draft={savedShare.draft} onClose={() => setSavedShare(undefined)} />}
+        {ahaMoments.length > 0 && <section><h2>Your moments</h2><p>Insights and experiment results, saved on this device.</p>{ahaMoments.map(moment => {
+          const lesson = findConcept(moment.lessonId)
+          return lesson && <article className="aha-saved" key={moment.id}><a href={moment.url ?? lessonLink(lesson, moment.section)}>{lesson.title} ↗</a><small>{moment.kind === 'result' ? 'Experiment result' : 'Aha moment'}</small><blockquote>“{moment.text}”</blockquote>
+            <label>What clicked for you? <textarea value={moment.note} maxLength={500} placeholder="Add a note (optional)" onChange={event => setAhaMoments(items => items.map(item => item.id === moment.id ? { ...item, note: event.target.value } : item))} /></label>
+            <button onClick={() => setSavedShare({ lesson, draft: { text: moment.note.trim() ? `${moment.text}\n\nWhat clicked for me: ${moment.note}` : moment.text, label: moment.kind === 'result' ? 'Experiment result' : 'Aha moment', badge: moment.kind === 'result' ? 'Lab result' : 'Aha moment', section: moment.section, url: moment.url ?? lessonLink(lesson, moment.section) } })}>Share moment ↗</button><button onClick={() => setAhaMoments(items => items.filter(item => item.id !== moment.id))}>Remove</button></article>
+        })}</section>}
+        {savedMaps.length > 0 && <section><h2>Concept maps</h2>{savedMaps.map(id => { const lesson = findConcept(id); return lesson && <div className="saved-row" key={id}><a href={lessonLink(lesson, 'connections')}>{lesson.title} · Connections ↗</a><button onClick={() => state.saveMap(id)}>Remove</button></div> })}</section>}
+        {bookmarks.length > 0 && <h2>Lessons and sections</h2>}
         {bookmarks.map((key) => {
           const [id, s] = key.split('/')
           const c = findConcept(id)
@@ -702,6 +673,8 @@ function App() {
         <a href="#/">Return to studio</a>
       </>
     )
+  if (page === 'embed') return <main className="embedded-lab-main">{view}</main>
+  if (page === 'quiz' && traceParams.has('data')) return <>{view}</>
   return (
     <>
       <a
@@ -717,23 +690,18 @@ function App() {
       <div className={`app-header editorial-header${page ? '' : ' homepage-header'}`}>
         <header className="mast">
           <BrandLink className="wordmark" />
-          {page ? <>
-            <nav className="top-nav" aria-label="Main navigation">
-              {nav.map(([name, key]) => <a key={key} href={'#/' + key}
-                aria-current={page === key || (page === 'lesson' && key === 'subjects') ? 'page' : undefined}>{name}</a>)}
-            </nav>
-            <SearchBox />
-          </> : <nav className="top-nav" aria-label="Homepage navigation">
+          {page ? <SiteNavigation page={page} /> : <nav className="top-nav" aria-label="Homepage navigation">
             <a href="#lab">Lab</a><a href="#atlas">Atlas</a><a href="#/subjects">Courses</a>
             <a href="#play">Playground</a><a href="#plans">Pricing</a>
           </nav>}
+          <GlobalSearch />
           <button className="theme" aria-label={dark ? 'Use light theme' : 'Use dark theme'} onClick={() => setDark(!dark)}>
             {dark ? '☀' : '◐'}
           </button>
           {!page && <a className="homepage-start" href="#lab">Start free</a>}
         </header>
       </div>
-      <main id="main" className={!page ? 'home-main' : active ? 'editorial-lesson-main' : page === 'subjects' ? 'editorial-course-main' : undefined} tabIndex={-1}>
+      <main id="main" className={!page ? 'home-main' : active ? 'editorial-lesson-main' : page === 'subjects' ? 'editorial-course-main' : page === 'playground' ? 'labs-page-main' : undefined} tabIndex={-1}>
         <Suspense fallback={<p role="status">Opening lesson…</p>}>
           {view}
         </Suspense>

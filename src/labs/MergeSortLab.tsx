@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { mergeCode, parseMergeInput, traceMergeSort, type MergeFrame, type SortCall } from './mergeSort'
+import { downloadReceipt } from '../studio/receipt'
 import './merge-sort.css'
 
 const examples = [
@@ -27,12 +28,16 @@ function CallTree({path,calls,current,visited,reveal}:{path:string;calls:Record<
   </ul>}</li>
 }
 
-export default function MergeSortLab() {
-  const [values,setValues] = useState(examples[0].values)
-  const [draft,setDraft] = useState(examples[0].values.join(', '))
+export default function MergeSortLab({ initialArray, initialFrame }: { initialArray?: string; initialFrame?: string } = {}) {
+  const initialValues = (initialArray && parseMergeInput(initialArray)) || examples[0].values
+  const initialPosition = Math.max(0, Math.min(traceMergeSort(initialValues).frames.length - 1, Number(initialFrame) || 0))
+  const [values,setValues] = useState(initialValues)
+  const [draft,setDraft] = useState(initialValues.join(', '))
   const [error,setError] = useState('')
-  const [position,setPosition] = useState(0)
-  const [furthest,setFurthest] = useState(0)
+  const [position,setPosition] = useState(initialPosition)
+  const [furthest,setFurthest] = useState(initialPosition)
+  const [predictions,setPredictions] = useState<Record<number, boolean>>({})
+  const [copyStatus,setCopyStatus] = useState('')
   const {frames,calls} = useMemo(()=>traceMergeSort(values),[values])
   const frame = frames[position]
   const comparing = frame.line===9
@@ -43,6 +48,8 @@ export default function MergeSortLab() {
     setError('')
     setPosition(0)
     setFurthest(0)
+    setPredictions({})
+    setCopyStatus('')
   }
   function submit(event:FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -54,6 +61,10 @@ export default function MergeSortLab() {
     setPosition(index)
     setFurthest(previous=>Math.max(previous,index))
   }
+  const results = Object.entries(predictions).sort((a,b)=>Number(a[0])-Number(b[0])).map(([,right])=>right)
+  const receipt = `Merge-sort predictions · StackUnfold\n${results.map(right=>right?'🟩':'⬛').join('')}\n${results.filter(Boolean).length} of ${results.length} correct\n${new URL('#/playground/programming/merge-sort', location.href).href}`
+  async function copy(text:string, label:string) { try { await navigator.clipboard.writeText(text); setCopyStatus(label) } catch { setCopyStatus('Could not copy the link.') } }
+  const moment = new URL('#/playground/programming/merge-sort?' + new URLSearchParams({ array: values.join(','), frame: String(position), mode:'experiment' }), location.href).href
   function reveal(path:string) {
     setPosition(frames.findIndex(step=>step.path===path))
   }
@@ -77,10 +88,13 @@ export default function MergeSortLab() {
         {frames.map((step,index)=><option key={index} value={index}>{index+1}. {step.action}</option>)}
       </select></label>
     </div>
+    <div className="merge-moment"><button type="button" onClick={()=>copy(moment,'Moment link copied.')}>↗ Copy link to this moment</button><span role="status">{copyStatus}</span></div>
     <div className="merge-status" aria-live="polite">
       <small>Operation {position+1} of {frames.length} · Line {frame.line}</small>
       <h3>{frame.action}</h3><p>{frame.detail}</p>
     </div>
+    {comparing && <section className="merge-predict"><p>Before the next step</p><h4>Which side moves next?</h4><div>{(['left','right'] as const).map(side=><button key={side} disabled={predictions[position] !== undefined} onClick={() => setPredictions(old => ({...old,[position]:side === (frame.left[0].value <= frame.right[0].value ? 'left' : 'right')}))}>{side === 'left' ? 'Left' : 'Right'} · {side === 'left' ? frame.left[0].value : frame.right[0].value}</button>)}</div>{predictions[position] !== undefined && <p role="status">{predictions[position] ? 'You called it.' : 'Not quite — follow the next operation to see why.'}</p>}</section>}
+    {position === frames.length - 1 && results.length > 0 && <section className="merge-receipt"><small>PREDICTION RECEIPT</small><h3>You called {results.filter(Boolean).length} of {results.length} comparisons.</h3><p>{results.map(v=>v?'🟩':'⬛').join('')}</p><div className="receipt-actions"><button onClick={()=>copy(receipt,'Prediction receipt copied.')}>Copy spoiler-free receipt ↗</button><button onClick={()=>downloadReceipt('Merge-sort predictions.', `${results.filter(Boolean).length} of ${results.length} correct`, results, 'stackunfold-predictions.png')}>Download receipt ↓</button></div></section>}
     <div className="merge-work" key={position}>
       <section><h4>This call’s input</h4><Values items={frame.input}/></section>
       {[3,4,5,6,9,10,12,15].includes(frame.line)&&<div className="merge-halves">

@@ -190,7 +190,7 @@ export function hasNetworkJourney(slug: string) {
   return Object.hasOwn(journeys, slug) || slug === 'join-network' || slug === 'local-delivery-lab'
 }
 
-function Walkthrough({ scenes }: { scenes: Scene[] }) {
+function Walkthrough({ scenes, onShareResult }: { scenes: Scene[]; onShareResult?: (result: { action: string; result: string }) => void }) {
   const [index, setIndex] = useState(0)
   const [acted, setActed] = useState(false)
   const scene = scenes[index]
@@ -219,6 +219,7 @@ function Walkthrough({ scenes }: { scenes: Scene[] }) {
           {acted ? last ? 'Start again' : 'Next step' : scene.action}
         </button>
         {index > 0 && <button onClick={() => goTo(index - 1)}>Previous step</button>}
+        {acted && onShareResult && <button onClick={() => onShareResult({ action: scene.action, result: scene.result })}>Explore this result →</button>}
       </div>
     </section>
   )
@@ -308,10 +309,10 @@ function PrintChallenge() {
   )
 }
 
-export default function NetworkJourney({ slug }: { slug: string }) {
+export default function NetworkJourney({ slug, onShareResult }: { slug: string; onShareResult?: (result: { action: string; result: string }) => void }) {
   if (slug === 'join-network') return <JoinStory guided />
   if (slug === 'local-delivery-lab') return <PrintChallenge />
 
   const scenes = journeys[slug as keyof typeof journeys]
-  return scenes ? <Walkthrough scenes={scenes} /> : null
+  return scenes ? <Walkthrough scenes={scenes} onShareResult={onShareResult} /> : null
 }

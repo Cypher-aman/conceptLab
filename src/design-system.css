@@ -1,0 +1,48 @@
+/* Shared product palette, based on the course and study-plan pages. */
+body {
+  --paper:#f4f3ef; --sheet:#faf9f5; --ink:#121214; --muted:#66666d;
+  --line:#d4d1c9; --rule:#a9a59c; --accent:#a85f00; --tint:#eae8e2;
+  --board:#eeece6; --instrument:#202024; --instrument-text:#f2efe9;
+  --signal:#f7e3c2; --signal-ink:#362816;
+  background:var(--paper); color:var(--ink);
+}
+:root[data-theme='dark'] body {
+  --paper:#07070a; --sheet:#121217; --ink:#f2efe9; --muted:#a4a4ad;
+  --line:#303037; --rule:#696970; --accent:#ffc35c; --tint:#1b1d1b;
+  --board:#1b1b20; --instrument:#121217; --instrument-text:#f2efe9;
+  --signal:#ffc35c; --signal-ink:#17120a;
+}
+/* Standalone revision, saved, map and lab directories share the course typography. */
+#main:not(.home-main):not(.editorial-lesson-main) {
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  font-family:var(--sans);
+}
+.directory h1,.directory h2,#main > h1,#main > h2 {font-family:var(--sans);letter-spacing:-.045em}
+.directory-controls {background:var(--tint);border-color:var(--line)}
+.directory-controls input,.directory-controls select,.atlas-index input,.atlas-index select {background:var(--sheet);border-color:var(--line);color:var(--ink)}
+.directory-grid>a,.review-item,.saved-row {background:var(--sheet);border-color:var(--line);color:var(--ink)}
+.instrument-surface {background:var(--board);border-color:var(--line);box-shadow:none}
+.trace-rail button,.memory-source button {background:#333337;color:#f2efe9;border-color:#59595d}
+.trace-rail button[aria-pressed=true] {background:#49443a;border-color:var(--accent);color:#fff}
+.trace-reading {background:#303034;border-color:var(--accent)}
+.osi-object {background:#333337;border-color:#74747a;color:#f2efe9}
+.osi-path b {border-color:#77777d}.osi-path b[data-active=true] {border-color:var(--accent);color:var(--accent)}
+/* The standalone shareable quiz follows the same theme in both modes. */
+.quiz-player {background:var(--paper);color:var(--ink);font-family:var(--sans,system-ui,sans-serif)}
+.quiz-player > header,.quiz-score,.quiz-play-feedback {border-color:var(--line)}
+.quiz-player > header a span,.quiz-player > header > span,.quiz-play-kicker,.quiz-play-top > span:last-child,.quiz-play-body h1 em,.quiz-question-card > small,.quiz-back-lesson {color:var(--accent)}
+.quiz-play-body h1,.quiz-question-card h2 {font-family:var(--sans,system-ui,sans-serif)}
+.quiz-play-body > p,.quiz-play-feedback p,.quiz-score p {color:var(--muted)}
+.quiz-play-progress i {background:var(--line)}.quiz-play-progress i[data-active=true] {background:var(--accent)}
+.quiz-question-card {background:var(--sheet);border-color:var(--line);box-shadow:none}
+.quiz-play-options button {background:transparent;color:var(--ink);border-color:var(--line)}
+.quiz-play-options button span {background:var(--tint);color:var(--accent)}
+.quiz-play-options button b {color:var(--accent)}
+.quiz-play-primary {background:var(--ink);color:var(--paper)}
+:root[data-theme='dark'] .quiz-play-options button[data-choice=correct] {background:#1b3025;border-color:#548867}
+:root[data-theme='dark'] .quiz-play-options button[data-choice=wrong] {background:#38241f;border-color:#a26653}
+/* Legacy headings used a serif face; use the course and plan type outside lessons. */
+#main:not(.home-main):not(.editorial-lesson-main) h1,
+#main:not(.home-main):not(.editorial-lesson-main) h2,
+#main:not(.home-main):not(.editorial-lesson-main) h3,
+#main:not(.home-main):not(.editorial-lesson-main) h4 {font-family:var(--sans)}

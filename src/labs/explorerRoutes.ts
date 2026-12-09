@@ -30,7 +30,7 @@ export const explorerTopics = [
   {slug:'troubleshooting',name:'Request timing',step:'timing-conclusion',label:'Inspect where the response took time'},
 ] as const
 
-export type TraceStart = {scenario?:string;message?:string}
+export type TraceStart = {scenario?:string;message?:string;array?:string;frame?:string;mode?:string}
 
 export function labLink(lesson:Pick<Concept,'subjectId'|'slug'>, start:TraceStart={}) {
   const params = new URLSearchParams()

@@ -74,8 +74,9 @@ const topologyByScenario=Object.fromEntries(Object.entries(scenarios).map(([slug
 
 export const hasProtocolTrace = (slug:string) => Object.hasOwn(scenarios,slug)
 
-export default function ProtocolTrace({slug,protocols,start,basePath}:{slug:string;protocols?:ProtocolLink[];start?:TraceStart;basePath?:string}) {
+export default function ProtocolTrace({slug,protocols,start,basePath,onShareResult}:{slug:string;protocols?:ProtocolLink[];start?:TraceStart;basePath?:string;onShareResult?: (result: { action: string; result: string; scenario?: string; message?: string }) => void}) {
   const extraLoss = slug==='tcp'
+  const [challengeStatus,setChallengeStatus] = useState('')
   const [selection,setSelection] = useState(()=>start?.scenario==='alternate'||(extraLoss&&start?.scenario==='segment-loss') ? start.scenario : 'standard')
   const scenario=scenarios[slug]
   const topology=scenario.topology?.(selection==='alternate')
@@ -85,6 +86,7 @@ export default function ProtocolTrace({slug,protocols,start,basePath}:{slug:stri
     : scenario.events(selection==='alternate')
   return <section className="protocol-trace">
     <TracePlayer scenario={selection} initialMessage={start?.message} basePath={basePath} protocols={protocols} actors={topology?.actors??scenario.actors} events={events} title={scenario.title}
+      onShareResult={onShareResult ? event => onShareResult({ action: selection === 'segment-loss' ? 'Middle data segment gets lost' : scenario.options[selection === 'alternate' ? 1 : 0], result: event.detail, scenario: selection, message: event.id ?? event.label }) : undefined}
       networkLinks={topology?.links??topologyByScenario[slug]}
       evidence={slug==='ip'?position=><Ipv4RouteTable withdrawn={selection==='alternate'} checked={position>=1}/>:undefined}
       renderFrame={memory ? position=><MemoryFrame frames={memory} position={position}/> : undefined}
@@ -92,6 +94,7 @@ export default function ProtocolTrace({slug,protocols,start,basePath}:{slug:stri
         {scenario.options.map((label,i)=><option key={label} value={i?'alternate':'standard'}>{label}</option>)}
         {extraLoss&&<option value="segment-loss">Middle data segment gets lost</option>}
       </select></label>}/>
+    {basePath && <div className="trace-challenge"><div><strong>Challenge someone with this scenario.</strong><p>Send the current conditions and ask them to explain the outcome.</p></div><button type="button" onClick={async()=>{ const url = new URL(basePath + '?' + new URLSearchParams({ case:selection, challenge:'1' }), location.href).href; try { await navigator.clipboard.writeText(url); setChallengeStatus('✓ Challenge link copied') } catch { setChallengeStatus('Could not copy the link') } }}>{challengeStatus || 'Copy challenge link ↗'}</button></div>}
     {!memory&&<p className="protocol-trace-note">Simulated trace. Select a record to inspect what happened and why.</p>}
   </section>
 }

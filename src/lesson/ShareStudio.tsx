@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { lessonLink, type Concept } from '../curriculum'
 import './share.css'
 
-export type ShareDraft = { text: string; section?: string; label: string }
+export type ShareDraft = { text: string; section?: string; label: string; url?: string; badge?: string; visual?: { from: string; to: string; relation: string } }
 type Props = { lesson: Concept; subject: string; draft: ShareDraft; onClose: () => void }
 const formats = {
   'Instagram post': [1080, 1080],
@@ -118,7 +118,24 @@ export function ShareStudio({ lesson, subject, draft, onClose }: Props) {
     const titleEnd = 132 + titleLines.length * 52
     const showQuote = quote && mode === 'highlight'
     const quoteY = titleEnd + 17
-    const start = titleEnd + (showQuote ? 75 : 24)
+    let start = titleEnd + (showQuote ? 75 : 24)
+    if (draft.visual) {
+      const y = titleEnd + 28
+      const nodeWidth = (1000 - padding * 2 - 100) / 2
+      ctx.textAlign = 'left'
+      ctx.fillStyle = dark ? '#ffffff12' : '#00000009'
+      ctx.fillRect(padding, y, nodeWidth, 70)
+      ctx.fillRect(padding + nodeWidth + 100, y, nodeWidth, 70)
+      ctx.strokeStyle = accent
+      ctx.beginPath(); ctx.moveTo(padding + nodeWidth, y + 35); ctx.lineTo(padding + nodeWidth + 100, y + 35); ctx.stroke()
+      ctx.fillStyle = muted; ctx.font = '600 13px system-ui'
+      ctx.fillText(draft.visual.relation.toUpperCase(), padding + nodeWidth + 8, y + 13, 84)
+      ctx.fillStyle = ink; ctx.font = '700 20px system-ui'
+      ctx.fillText(draft.visual.from, padding + 14, y + 25, nodeWidth - 28)
+      ctx.fillText(draft.visual.to, padding + nodeWidth + 114, y + 25, nodeWidth - 28)
+      ctx.textAlign = alignment
+      start = y + 90
+    }
     const footer = h - 130
     let size = Math.round(39 * fontSize)
     let lines: string[] = []
@@ -132,7 +149,7 @@ export function ShareStudio({ lesson, subject, draft, onClose }: Props) {
     ctx.fillStyle = muted
     lines.forEach((line, i) => ctx.fillText(line, textX, start + i * size * 1.3))
     if (showQuote) { ctx.fillStyle = accent; ctx.font = '700 50px Georgia'; ctx.fillText('“', textX, quoteY) }
-    if (tag) { ctx.fillStyle = accent; ctx.font = '600 14px system-ui'; ctx.fillText(mode.toUpperCase(), textX, 112) }
+    if (tag) { ctx.fillStyle = accent; ctx.font = '600 14px system-ui'; ctx.fillText((draft.badge ?? mode).toUpperCase(), textX, 112) }
     if (meta) { ctx.fillStyle = muted; ctx.font = '500 13px system-ui'; ctx.fillText(lesson.title, textX, footer - 20) }
     ctx.textAlign = 'left'
     ctx.strokeStyle = dark ? '#526054' : '#d4d1c9'
@@ -177,10 +194,10 @@ export function ShareStudio({ lesson, subject, draft, onClose }: Props) {
     if (showUrl) { ctx.font = '500 12px system-ui'; ctx.fillText(location.host, brandX, footer + 70) }
     if (author && handle) { ctx.font = '500 14px system-ui'; ctx.fillText(handle, authorLeft + 62, footer + 72, 300) }
     ctx.globalAlpha = 1
-  }, [text, format, theme, accent, fontSize, padding, alignment, quote, tag, meta, outline, grain, grid, corner, presence, showUrl, handle, mode, name, showName, image, logo, lesson.title, subject])
+  }, [text, format, theme, accent, fontSize, padding, alignment, quote, tag, meta, outline, grain, grid, corner, presence, showUrl, handle, mode, name, showName, image, logo, lesson.title, subject, draft.badge, draft.visual])
 
   const baseUrl = new URL(lessonLink(lesson, mode === 'lesson' ? undefined : section), location.href).href
-  const url = mode === 'highlight' && draft.label === 'Selected text' && section === draft.section
+  const url = draft.url ? new URL(draft.url, location.href).href : mode === 'highlight' && draft.label === 'Selected text' && section === draft.section
     ? baseUrl + ':~:text=' + encodeURIComponent(draft.text.slice(0, 90)) : baseUrl
   const caption = `${text.trim()}\n\n${lesson.title} · StackUnfold\n${url}`
 
@@ -245,7 +262,7 @@ export function ShareStudio({ lesson, subject, draft, onClose }: Props) {
           ))}
         </div>
         <div className="share-controls" hidden={panel !== 'content'}>
-        <fieldset className="share-source"><legend>Share</legend>
+        {!draft.badge && <fieldset className="share-source"><legend>Share</legend>
           <div className="share-source-list">
             {(['highlight', 'section', 'lesson'] as const).map(item => (
               <label key={item}>
@@ -259,15 +276,15 @@ export function ShareStudio({ lesson, subject, draft, onClose }: Props) {
               </label>
             ))}
           </div>
-        </fieldset>
-        {mode !== 'lesson' && <label>Section<select value={section} onChange={event => {
+        </fieldset>}
+        {!draft.badge && mode !== 'lesson' && <label>Section<select value={section} onChange={event => {
           const id = event.target.value
           setSection(id)
           setText(document.getElementById(id)?.querySelector('.prose p')?.textContent?.trim() ?? lesson.sections.find(s => s.id === id)?.summary ?? '')
         }}>{lesson.sections.map(item => <option value={item.id} key={item.id}>{item.title}</option>)}</select></label>}
         <label>Card text<textarea value={text} maxLength={1500} onChange={event => setText(event.target.value)} rows={5} /></label>
         <div className="share-options"><button type="button" onClick={() => setText(value => value.length > 220 ? value.slice(0, 217).trimEnd() + '…' : value)}>Trim to 220</button>
-          <button type="button" onClick={() => setText(mode === 'lesson' ? lesson.summary : lesson.sections.find(s => s.id === section)?.summary ?? lesson.summary)}>Use key line</button></div>
+          {!draft.badge && <button type="button" onClick={() => setText(mode === 'lesson' ? lesson.summary : lesson.sections.find(s => s.id === section)?.summary ?? lesson.summary)}>Use key line</button>}</div>
         <p className="share-hint">{text.length} characters</p>
         </div>
         <div className="share-controls" hidden={panel !== 'style'}>

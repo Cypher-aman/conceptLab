@@ -23,7 +23,7 @@ export function NetworkDebrief({model}:{model:NetworkCase}) {
   </section>
 }
 
-export default function AdvancedNetworkCase({model}:{model:NetworkCase}) {
+export default function AdvancedNetworkCase({model,onShareResult}:{model:NetworkCase;onShareResult?: (result: { action: string; result: string }) => void}) {
   const [variant,setVariant]=useState<0|1>(0)
   const [index,setIndex]=useState(0)
   const [compare,setCompare]=useState(false)
@@ -54,6 +54,7 @@ export default function AdvancedNetworkCase({model}:{model:NetworkCase}) {
       <button className="primary" disabled={index===steps.length-1} onClick={()=>setIndex(index+1)}>Next checkpoint</button>
     </div>
     {index===steps.length-1&&<p><strong>{condition}</strong> · {result}</p>}
+    {index===steps.length-1&&onShareResult&&<button onClick={() => onShareResult({ action: condition, result })}>Explore this result →</button>}
     {index===steps.length-1&&compare&&<p><strong>{otherCondition}</strong> · {otherResult}</p>}
   </section>
 }

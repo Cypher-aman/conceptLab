@@ -1,4 +1,5 @@
-import { Directory, Compass } from './map/TopicCompass'
+import { Compass } from './map/TopicCompass'
+import LearningAtlas from './map/LearningAtlas'
 import Roadmap from './map/Roadmap'
 import { useState } from 'react'
 import { subjects } from './curriculum'
@@ -157,7 +158,7 @@ export default function KnowledgeMap({
     flow.steps.length - 1,
     Math.max(0, (Number.parseInt(stop ?? '1', 10) || 1) - 1),
   )
-  if (!mode) return <Directory/>
+  if (!mode) return <LearningAtlas/>
   if (tab === 'topic' && topic) return <Compass key={topic.id} topic={topic}/>
   if (tab === 'road') return <Roadmap id={item}/>
   return (

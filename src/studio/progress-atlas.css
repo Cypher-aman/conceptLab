@@ -1,0 +1,178 @@
+.progress-atlas { padding:85px 0; }
+.progress-atlas-head { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:30px; align-items:center; margin-bottom:28px; }
+.progress-atlas-head .studio-kicker { grid-column:1; grid-row:1; }
+.progress-atlas-head h2 { grid-column:1; grid-row:2; }
+.progress-atlas-action { grid-column:2; grid-row:2; justify-self:end; position:relative; }
+.progress-atlas-subtitle { grid-column:1; grid-row:3; }
+.progress-atlas-head h2 { margin:12px 0; font:700 clamp(2rem,3.5vw,3rem)/1 var(--sans); letter-spacing:-.055em; }
+.progress-atlas-head h2 em { color:var(--accent); font-style:normal; }
+.progress-atlas-head p:not(.studio-kicker) { max-width:51ch; color:var(--muted); }
+.progress-atlas-download { display:inline-flex; align-items:center; gap:18px; min-height:46px; padding:12px 18px; border:0; border-radius:999px; background:var(--ink); color:var(--paper); font:700 .82rem var(--sans); cursor:pointer; white-space:nowrap; }
+.progress-atlas-download:hover { opacity:.82; }.progress-atlas-download span { font-size:1.15rem; }
+.progress-atlas-status { position:absolute; top:100%; right:0; margin-top:5px; color:var(--muted); font-size:.72rem; white-space:nowrap; }
+.progress-atlas-frame { background:#101728; color:#f0f2fa; border:1px solid #34435f; border-radius:14px; overflow:hidden; }
+.progress-atlas-top { display:flex; justify-content:space-between; gap:15px; align-items:start; padding:25px 28px 0; }
+.progress-atlas-top>div { display:grid; gap:7px; }.progress-atlas-top span { color:#aab8d4; font:600 .61rem/1.3 var(--mono,monospace); letter-spacing:.1em; }.progress-atlas-top strong { font:650 1.05rem var(--sans); letter-spacing:-.02em; }
+.progress-atlas-map { overflow-x:auto; }.progress-atlas-map svg { width:100%; min-width:640px; height:auto; display:block; }
+.progress-atlas-point { cursor:pointer; outline:none; }.progress-atlas-point:focus-visible circle:first-child { stroke:#f4f3ef; stroke-width:2; }.progress-atlas-point:hover .atlas-star { stroke:#f4f3ef; stroke-width:2; }
+.progress-atlas-ratio { fill:#f2efe9; font:700 15px var(--sans); }.progress-atlas-course { fill:#e0e8dd; font:650 16px var(--sans); }
+.progress-atlas-legend { display:flex; align-items:center; gap:22px; flex-wrap:wrap; padding:0 28px 22px; color:#b4c2df; font:500 .72rem var(--sans); }.progress-atlas-legend span { display:flex; align-items:center; gap:7px; }.progress-atlas-legend span:last-child { margin-left:auto; }.progress-atlas-legend i,.atlas-subject-count i { display:inline-block; width:8px; height:8px; border-radius:50%; background:#91a8e9; }.progress-atlas-legend .atlas-legend-next { background:#7385ae; }
+.progress-atlas-detail { display:flex; justify-content:space-between; align-items:center; gap:25px; padding:22px 26px; border:1px solid var(--line); border-top:0; border-radius:0 0 12px 12px; margin:0 12px; background:var(--sheet); }.progress-atlas-detail>div:first-child { display:grid; gap:5px; }.progress-atlas-detail>div:first-child>span { color:var(--accent); font:700 .62rem var(--mono,monospace); letter-spacing:.07em; }.progress-atlas-detail strong { font:700 1.1rem var(--sans); }.progress-atlas-detail p { color:var(--muted); font-size:.78rem; max-width:62ch; }.progress-atlas-detail>a { flex:none; color:var(--accent); font-weight:700; font-size:.82rem; }.atlas-subject-count { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px 20px; }.atlas-subject-count span { display:flex; align-items:center; gap:7px; color:var(--muted); font-size:.73rem; }.atlas-subject-count b { color:var(--ink); }
+@media(max-width:720px) { .progress-atlas { padding:52px 0; }.progress-atlas-head { display:flex; align-items:start; flex-direction:column; gap:0; }.progress-atlas-action { margin-top:18px; }.progress-atlas-status { left:0; right:auto; }.progress-atlas-top { padding:22px 18px 0; }.progress-atlas-top>span { display:none; }.progress-atlas-legend { gap:12px 20px; padding:0 18px 19px; }.progress-atlas-legend span:last-child { flex-basis:100%; margin:0; }.progress-atlas-detail { align-items:start; flex-direction:column; margin:0 8px; padding:18px; }.atlas-subject-count { justify-content:flex-start; } }
+
+.progress-page .activity-story h2,.progress-page .progress-recent h2 { font-size:clamp(2rem,3.5vw,3rem); line-height:1.08; }
+/* The Atlas is an editorial learning map, using the site's paper and ink. */
+.progress-atlas-frame { background:#efede6; color:#121214; border-color:#d4d1c9; }
+.progress-atlas-top { padding:28px 30px 0; }
+.progress-atlas-top>div:first-child>span { color:#a35a00; }
+.progress-atlas-top>div:first-child>strong { color:#121214; font:700 clamp(1.4rem,2.5vw,2rem)/1.1 var(--sans); letter-spacing:-.045em; }
+.progress-atlas-top>div:first-child>strong span { color:#a35a00; font:inherit; letter-spacing:inherit; }
+.atlas-map-stats { display:flex; gap:24px; }
+.atlas-map-stats span { display:grid; gap:5px; color:#61616a; font:600 .59rem/1.3 var(--mono,monospace); }
+.atlas-map-stats strong { color:#121214; font:700 1.65rem/1 var(--sans); letter-spacing:-.04em; }
+.progress-atlas-ratio { fill:#24221e; font:700 14px var(--sans); }
+.progress-atlas-course { fill:#302d28; font:650 15px var(--sans); }
+.progress-atlas-point:focus-visible circle:first-child { stroke:#24221e; }
+.progress-atlas-point:hover .atlas-star { stroke:#24221e; }
+.progress-atlas-legend { color:#625e57; padding-top:5px; }
+.progress-atlas-legend i { background:#a35a00; }
+.progress-atlas-legend .atlas-legend-next { background:#b0ada4; }
+.atlas-example-note { color:var(--muted); font:700 .65rem var(--mono,monospace); white-space:nowrap; }
+@media(max-width:720px) { .atlas-map-stats { display:none; }.progress-atlas-top { padding:23px 18px 0; } }
+:root[data-theme=dark] .progress-atlas-frame { background:#20201d; color:#f2efe9; border-color:#45443c; }
+:root[data-theme=dark] .progress-atlas-top>div:first-child>strong,:root[data-theme=dark] .atlas-map-stats strong { color:#f2efe9; }
+:root[data-theme=dark] .progress-atlas-top>div:first-child>span,:root[data-theme=dark] .progress-atlas-top>div:first-child>strong span { color:#ffc36c; }
+:root[data-theme=dark] .atlas-map-stats span,:root[data-theme=dark] .progress-atlas-legend { color:#bdbbb2; }
+:root[data-theme=dark] .atlas-gradient-inner { stop-color:#36342d; }
+:root[data-theme=dark] .atlas-gradient-outer { stop-color:#20201d; }
+:root[data-theme=dark] .atlas-course-hub { fill:#20201d; stroke:#d2b386; }
+:root[data-theme=dark] .progress-atlas-ratio,:root[data-theme=dark] .progress-atlas-course { fill:#f2efe9; }
+:root[data-theme=dark] .progress-atlas-map svg line { stroke:#b9b2a0; stroke-opacity:.5; }
+:root[data-theme=dark] .progress-atlas-map .atlas-star { filter:brightness(1.7); }
+:root[data-theme=dark] .progress-atlas-point:focus-visible circle:first-child,:root[data-theme=dark] .progress-atlas-point:hover .atlas-star { stroke:#f2efe9; }
+/* An editorial index and a warm ink map form one reading surface. */
+.progress-atlas-frame,:root[data-theme=dark] .progress-atlas-frame { color:#f4efe7; background:#211d1a; border:1px solid #473b31; border-radius:12px; }
+.progress-atlas-top { display:flex; align-items:end; padding:34px 36px 28px; border-bottom:1px solid #4a3d33; }
+.progress-atlas-top>div:first-child>span,:root[data-theme=dark] .progress-atlas-top>div:first-child>span { color:#d4a571; font:700 .61rem var(--mono,monospace); letter-spacing:.11em; }
+.progress-atlas-top>div:first-child>strong,:root[data-theme=dark] .progress-atlas-top>div:first-child>strong { margin-top:8px; color:#f7f2e9; font:700 clamp(1.9rem,3vw,2.7rem)/1.03 var(--sans); letter-spacing:-.055em; }
+.progress-atlas-top>div:first-child>strong em { color:#cba274; font:400 1.07em Georgia,serif; letter-spacing:-.055em; }
+.progress-atlas-top p { margin:9px 0 0; color:#bcb0a3; font-size:.83rem; }
+.atlas-map-stats { gap:34px; }.atlas-map-stats span,:root[data-theme=dark] .atlas-map-stats span { color:#b8aa9a; }.atlas-map-stats strong,:root[data-theme=dark] .atlas-map-stats strong { color:#f5efe6; }
+.progress-atlas-stage { display:grid; grid-template-columns:245px minmax(0,1fr); }
+.atlas-index { padding:27px 20px 22px 28px; border-right:1px solid #4a3d33; }.atlas-index-title { display:flex; align-items:center; justify-content:space-between; margin-bottom:15px; color:#b6a693; font:700 .59rem var(--mono,monospace); letter-spacing:.09em; }.atlas-index-title button { padding:0; border:0; background:none; color:#d5a675; font:inherit; cursor:pointer; }.atlas-index-title button:hover { text-decoration:underline; }
+.atlas-index-item { display:flex; align-items:center; gap:10px; width:100%; min-height:55px; padding:8px 4px; border:0; border-top:1px solid #463b32; background:none; color:#eae1d6; text-align:left; cursor:pointer; }.atlas-index-item:hover,.atlas-index-item[aria-pressed=true] { color:#f2c994; }.atlas-index-number { align-self:flex-start; padding-top:3px; color:#9e8c79; font:600 .56rem var(--mono,monospace); }.atlas-index-copy { display:grid; gap:7px; flex:1; min-width:0; }.atlas-index-copy strong { font:650 .75rem/1.25 var(--sans); }.atlas-index-track { height:2px; background:#50443a; }.atlas-index-track i { display:block; height:100%; }.atlas-index-ratio { color:#efe4d7; font:700 .72rem var(--sans); white-space:nowrap; }.atlas-index-ratio small { color:#ae9d8b; font-weight:400; }.atlas-index p { color:#a99a89; font-size:.7rem; line-height:1.4; margin-top:18px; }
+.progress-atlas-map { min-width:0; display:flex; align-items:center; }.progress-atlas-map svg { min-width:600px; }
+.atlas-gradient-inner { stop-color:#4b3b2e!important; }.atlas-gradient-outer { stop-color:#211d1a!important; }
+.atlas-course-hub,:root[data-theme=dark] .atlas-course-hub { fill:#211d1a; stroke-width:1.5; }
+.progress-atlas-ratio,:root[data-theme=dark] .progress-atlas-ratio { fill:#f7efe6; font:700 13px var(--sans); }.progress-atlas-course,:root[data-theme=dark] .progress-atlas-course { fill:#f0e9df; font:600 14px var(--sans); }
+:root[data-theme=dark] .progress-atlas-map svg line { stroke-opacity:.5; }.progress-atlas-point:focus-visible circle:first-child,:root[data-theme=dark] .progress-atlas-point:focus-visible circle:first-child { stroke:#fff; }.progress-atlas-point:hover .atlas-star,:root[data-theme=dark] .progress-atlas-point:hover .atlas-star { stroke:#fff; }
+.progress-atlas-legend,:root[data-theme=dark] .progress-atlas-legend { border-top:1px solid #4a3d33; color:#b8aa9a; padding:16px 30px; }.progress-atlas-legend i { background:#e8ae60; }.progress-atlas-legend .atlas-legend-next { background:#81776c; }
+@media(max-width:850px) { .progress-atlas-stage { grid-template-columns:1fr; }.atlas-index { border-right:0; border-bottom:1px solid #4a3d33; padding:22px 24px; }.atlas-index-title { margin-bottom:8px; }.atlas-index-item { display:inline-flex; width:calc(50% - 9px); margin-right:9px; }.atlas-index p { margin-top:10px; }.progress-atlas-map svg { min-width:640px; }.progress-atlas-top { padding:25px 24px; } }
+@media(max-width:520px) { .atlas-index-item { width:100%; margin-right:0; }.atlas-map-stats { display:none; }.progress-atlas-legend { padding:16px 22px; } }
+
+.atlas-index-ratio small { display:inline; white-space:nowrap; }
+/* Warmer ink and a compact subject index with progress rings. */
+.progress-atlas-frame,:root[data-theme=dark] .progress-atlas-frame { background:#4a392e; border-color:#796152; }
+.progress-atlas-top { border-bottom-color:#806757; }
+.atlas-index { border-right-color:#806757; padding:26px 17px 20px 22px; }
+.atlas-index-title { margin:0 5px 14px; color:#ddc8b5; }
+.atlas-index-title button { color:#f3c691; }
+.atlas-index-list { display:grid; gap:4px; }
+.atlas-index-item { min-height:52px; gap:11px; padding:7px 8px; border:1px solid transparent; border-radius:9px; color:#f6ede5; transition:background .18s,border-color .18s; }
+.atlas-index-item:hover,.atlas-index-item[aria-pressed=true] { background:#ffffff12; border-color:#e5c5a23d; color:#fff6ed; }
+.atlas-index-ring { width:32px; height:32px; padding:2px; display:grid; place-items:center; flex:none; border-radius:50%; }
+.atlas-index-ring>span { width:100%; height:100%; display:grid; place-items:center; border-radius:50%; background:#4a392e; color:#ebd7c2; font:650 .58rem var(--mono,monospace); }
+.atlas-index-copy { gap:3px; }.atlas-index-copy strong { font-size:.77rem; }.atlas-index-copy small { display:block; color:#d3c3b2; font:400 .67rem var(--sans); }
+.atlas-index-arrow { color:#d4b698; opacity:.55; font-size:.9rem; }.atlas-index-item:hover .atlas-index-arrow,.atlas-index-item[aria-pressed=true] .atlas-index-arrow { opacity:1; }
+.atlas-index p { margin:15px 6px 0; color:#d2c0af; }
+.atlas-gradient-inner { stop-color:#725747!important; }.atlas-gradient-outer { stop-color:#4a392e!important; }
+.atlas-course-hub,:root[data-theme=dark] .atlas-course-hub { fill:#4a392e; }
+.progress-atlas-legend,:root[data-theme=dark] .progress-atlas-legend { border-top-color:#806757; color:#e1d1c1; }
+@media(max-width:850px) { .atlas-index { border-right:0; border-bottom-color:#806757; }.atlas-index-list { grid-template-columns:repeat(2,minmax(0,1fr)); }.atlas-index-item { width:100%; margin:0; } }
+@media(max-width:520px) { .atlas-index-list { grid-template-columns:1fr; } }
+
+/* A neutral graphite canvas keeps the map distinct without a brown cast. */
+.progress-atlas-frame,:root[data-theme=dark] .progress-atlas-frame { background:#353331; border-color:#605b55; }
+.atlas-index-ring>span,.atlas-course-hub,:root[data-theme=dark] .atlas-course-hub { background:#353331; fill:#353331; }
+.atlas-gradient-inner { stop-color:#625b54!important; }.atlas-gradient-outer { stop-color:#353331!important; }
+.progress-atlas-top,.atlas-index,.progress-atlas-legend,:root[data-theme=dark] .progress-atlas-legend { border-color:#625d57; }
+.atlas-index-ring>span { background:#353331; }
+@media(max-width:850px) { .atlas-index { border-bottom-color:#625d57; } }
+/* Paper palette, shared with the surrounding progress page. */
+.progress-atlas-frame { background:#f0eee8; color:#121214; border-color:#d4d1c9; }
+.progress-atlas-top,.atlas-index,.progress-atlas-legend { border-color:#d4d1c9; }
+.progress-atlas-top>div:first-child>strong { color:#121214; }
+.progress-atlas-top>div:first-child>strong em { color:#a35a00; }
+.progress-atlas-top>div:first-child>span { color:#a35a00; }
+.progress-atlas-top p,.atlas-map-stats span,.progress-atlas-legend { color:#61616a; }
+.atlas-map-stats strong { color:#121214; }
+.atlas-index-title { color:#61616a; }.atlas-index-title button { color:#a35a00; }
+.atlas-index-item { color:#121214; }.atlas-index-item:hover,.atlas-index-item[aria-pressed=true] { background:#e4e1da; border-color:#d4d1c9; color:#121214; }
+.atlas-index-ring>span { background:#f0eee8; color:#302a25; }.atlas-index-copy small,.atlas-index p { color:#61616a; }.atlas-index-arrow { color:#a35a00; }
+.atlas-gradient-inner { stop-color:#faf9f5!important; }.atlas-gradient-outer { stop-color:#f0eee8!important; }
+.atlas-course-hub { fill:#faf9f5; }.progress-atlas-ratio,.progress-atlas-course { fill:#121214; }
+.progress-atlas-map svg line { stroke:#958b7d; stroke-opacity:.48; }.progress-atlas-map .atlas-star { filter:none; }
+.progress-atlas-point:focus-visible circle:first-child,.progress-atlas-point:hover .atlas-star { stroke:#121214; }
+.progress-atlas-legend i { background:#a35a00; }.progress-atlas-legend .atlas-legend-next { background:#aaa69e; }
+:root[data-theme=dark] .progress-atlas-frame { background:#353331; color:#f4efe7; border-color:#605b55; }
+:root[data-theme=dark] .progress-atlas-top,:root[data-theme=dark] .atlas-index,:root[data-theme=dark] .progress-atlas-legend { border-color:#625d57; }
+:root[data-theme=dark] .progress-atlas-top>div:first-child>strong,:root[data-theme=dark] .atlas-map-stats strong,:root[data-theme=dark] .progress-atlas-ratio,:root[data-theme=dark] .progress-atlas-course { color:#f4efe7; fill:#f4efe7; }
+:root[data-theme=dark] .progress-atlas-top>div:first-child>strong em,:root[data-theme=dark] .progress-atlas-top>div:first-child>span,:root[data-theme=dark] .atlas-index-title button { color:#e6b975; }
+:root[data-theme=dark] .progress-atlas-top p,:root[data-theme=dark] .atlas-map-stats span,:root[data-theme=dark] .progress-atlas-legend,:root[data-theme=dark] .atlas-index-title,:root[data-theme=dark] .atlas-index-copy small,:root[data-theme=dark] .atlas-index p { color:#d3c9bd; }
+:root[data-theme=dark] .atlas-index-item { color:#f4efe7; }:root[data-theme=dark] .atlas-index-item:hover,:root[data-theme=dark] .atlas-index-item[aria-pressed=true] { background:#ffffff12; border-color:#ffffff30; color:#fff; }
+:root[data-theme=dark] .atlas-index-ring>span { background:#353331; color:#f4efe7; }:root[data-theme=dark] .atlas-index-arrow { color:#e6b975; }
+:root[data-theme=dark] .atlas-gradient-inner { stop-color:#625b54!important; }:root[data-theme=dark] .atlas-gradient-outer { stop-color:#353331!important; }:root[data-theme=dark] .atlas-course-hub { fill:#353331; }
+:root[data-theme=dark] .progress-atlas-map svg line { stroke:#c6b8a5; stroke-opacity:.5; }:root[data-theme=dark] .progress-atlas-map .atlas-star { filter:brightness(1.6); }
+:root[data-theme=dark] .progress-atlas-point:focus-visible circle:first-child,:root[data-theme=dark] .progress-atlas-point:hover .atlas-star { stroke:#fff; }
+
+.progress-atlas-point[aria-pressed=true] circle:last-child { stroke:#121214; }
+:root[data-theme=dark] .progress-atlas-point[aria-pressed=true] circle:last-child { stroke:#f4efe7; }
+/* Match the interactive Atlas: neutral paper or charcoal, with amber nodes. */
+.progress-atlas .progress-atlas-frame,
+:root[data-theme=dark] .progress-atlas .progress-atlas-frame {
+  background:var(--board); color:var(--ink); border-color:var(--line);
+}
+.progress-atlas .progress-atlas-top,
+.progress-atlas .atlas-index,
+.progress-atlas .progress-atlas-legend,
+:root[data-theme=dark] .progress-atlas .progress-atlas-top,
+:root[data-theme=dark] .progress-atlas .atlas-index,
+:root[data-theme=dark] .progress-atlas .progress-atlas-legend { border-color:var(--line); }
+.progress-atlas .progress-atlas-top>div:first-child>strong,
+.progress-atlas .atlas-map-stats strong,
+:root[data-theme=dark] .progress-atlas .progress-atlas-top>div:first-child>strong,
+:root[data-theme=dark] .progress-atlas .atlas-map-stats strong { color:var(--ink); }
+.progress-atlas .progress-atlas-top>div:first-child>span,
+.progress-atlas .progress-atlas-top>div:first-child>strong em,
+.progress-atlas .atlas-index-title button,
+.progress-atlas .atlas-index-arrow,
+:root[data-theme=dark] .progress-atlas .progress-atlas-top>div:first-child>span,
+:root[data-theme=dark] .progress-atlas .progress-atlas-top>div:first-child>strong em,
+:root[data-theme=dark] .progress-atlas .atlas-index-title button,
+:root[data-theme=dark] .progress-atlas .atlas-index-arrow { color:var(--accent); }
+.progress-atlas .progress-atlas-top p,.progress-atlas .atlas-map-stats span,
+.progress-atlas .progress-atlas-legend,.progress-atlas .atlas-index-title,
+.progress-atlas .atlas-index-copy small,.progress-atlas .atlas-index p,
+:root[data-theme=dark] .progress-atlas .progress-atlas-top p,
+:root[data-theme=dark] .progress-atlas .atlas-map-stats span,
+:root[data-theme=dark] .progress-atlas .progress-atlas-legend,
+:root[data-theme=dark] .progress-atlas .atlas-index-title,
+:root[data-theme=dark] .progress-atlas .atlas-index-copy small,
+:root[data-theme=dark] .progress-atlas .atlas-index p { color:var(--muted); }
+.progress-atlas .atlas-index-item,:root[data-theme=dark] .progress-atlas .atlas-index-item { color:var(--ink); }
+.progress-atlas .atlas-index-item:hover,.progress-atlas .atlas-index-item[aria-pressed=true],
+:root[data-theme=dark] .progress-atlas .atlas-index-item:hover,
+:root[data-theme=dark] .progress-atlas .atlas-index-item[aria-pressed=true] { background:var(--tint); border-color:var(--line); color:var(--ink); }
+.progress-atlas .atlas-index-ring>span,:root[data-theme=dark] .progress-atlas .atlas-index-ring>span { background:var(--board); color:var(--ink); }
+.progress-atlas .atlas-gradient-inner,:root[data-theme=dark] .progress-atlas .atlas-gradient-inner { stop-color:var(--sheet)!important; }
+.progress-atlas .atlas-gradient-outer,:root[data-theme=dark] .progress-atlas .atlas-gradient-outer { stop-color:var(--board)!important; }
+.progress-atlas .atlas-course-hub,:root[data-theme=dark] .progress-atlas .atlas-course-hub { fill:var(--sheet); stroke:var(--accent); }
+.progress-atlas .progress-atlas-ratio,.progress-atlas .progress-atlas-course,
+:root[data-theme=dark] .progress-atlas .progress-atlas-ratio,
+:root[data-theme=dark] .progress-atlas .progress-atlas-course { fill:var(--ink); }
+.progress-atlas .progress-atlas-map svg line,:root[data-theme=dark] .progress-atlas .progress-atlas-map svg line { stroke:var(--rule); stroke-opacity:.4; }
+.progress-atlas .progress-atlas-map svg > circle { fill:var(--muted); }
+.progress-atlas .atlas-star.is-complete,:root[data-theme=dark] .progress-atlas .atlas-star.is-complete { fill:var(--accent); filter:none; }
+.progress-atlas .atlas-star.is-upcoming,:root[data-theme=dark] .progress-atlas .atlas-star.is-upcoming { fill:var(--rule); filter:none; }
+.progress-atlas .progress-atlas-legend i { background:var(--accent); }
+.progress-atlas .progress-atlas-legend .atlas-legend-next { background:var(--rule); }
