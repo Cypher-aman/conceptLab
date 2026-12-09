@@ -3,7 +3,7 @@ import { lessonLink, subjectLink, type Concept } from '../curriculum'
 export type ReaderLink = { id: string; title: string }
 
 export function ReaderOpening({
-  lesson, subject, summary, coursePosition, courseTotal, lead, practice, saved, onSave,
+  lesson, subject, summary, coursePosition, courseTotal, lead, practice, saved, onSave, onShare,
 }: {
   lesson: Concept
   subject: string
@@ -14,6 +14,7 @@ export function ReaderOpening({
   practice: ReaderLink
   saved: boolean
   onSave: () => void
+  onShare: () => void
 }) {
   return (
     <header id="opening" className="lesson-opening">
@@ -27,6 +28,7 @@ export function ReaderOpening({
       <div className="lesson-opening-actions">
         {lead && <a className="lesson-pill lesson-pill-primary" href={lessonLink(lesson, lead.id)}>{lead.title} ↓</a>}
         <a className={`lesson-pill${lead ? '' : ' lesson-pill-primary'}`} href={lessonLink(lesson, practice.id)}>{practice.title} ↓</a>
+        <button className="lesson-pill lesson-share-trigger" type="button" onClick={onShare}>✦ Share card</button>
         <button className="lesson-pill lesson-pill-quiet" type="button" aria-pressed={saved} onClick={onSave}>
           {saved ? '★ Lesson saved' : '☆ Save lesson'}
         </button>

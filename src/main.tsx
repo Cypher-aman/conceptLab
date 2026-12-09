@@ -57,6 +57,7 @@ import { Home } from './home/Home'
 import { ReaderFinish, ReaderOpening, ReaderSidebar, type ReaderLink } from './lesson/ReaderChrome'
 import { findLessonFilm, ReaderFilm } from './lesson/ReaderFilm'
 import './lesson/reader.css'
+import { ShareStudio, type ShareDraft } from './lesson/ShareStudio'
 import { CoursePages } from './course/CoursePages'
 import './course/courses.css'
 
@@ -250,6 +251,29 @@ function Lesson({
   record: (key: string, progress: number) => void
 }) {
   const article = useRef<HTMLElement>(null)
+  const [shareDraft, setShareDraft] = useState<ShareDraft>()
+  const [selectedText, setSelectedText] = useState<ShareDraft>()
+  useEffect(() => {
+    const inspect = () => {
+      const selection = window.getSelection()
+      const text = selection?.toString().replace(/\s+/g, ' ').trim() ?? ''
+      const start = selection?.anchorNode?.parentElement
+      const end = selection?.focusNode?.parentElement
+      const startSection = start?.closest('.reading-chapter')
+      const endSection = end?.closest('.reading-chapter')
+      if (text && startSection && startSection === endSection && !start?.closest('[data-loading-section]') && !end?.closest('[data-loading-section]') && article.current?.contains(startSection)) {
+        setSelectedText({ text, section: startSection.id, label: 'Selected text' })
+      }
+    }
+    document.addEventListener('mouseup', inspect)
+    document.addEventListener('touchend', inspect)
+    document.addEventListener('keyup', inspect)
+    return () => {
+      document.removeEventListener('mouseup', inspect)
+      document.removeEventListener('touchend', inspect)
+      document.removeEventListener('keyup', inspect)
+    }
+  }, [])
   const target = anchor || 'opening'
   const slug = c.slug
   const bench = instrument(slug)
@@ -325,7 +349,15 @@ function Lesson({
       title: section.title,
       content: (
         <section className="chapter reading-chapter" id={section.id}>
-          <div className="chapter-heading"><h2>{section.title}</h2>{saveButton(c.id + '/' + section.id, 'Save ' + section.title)}</div>
+          <div className="chapter-heading"><h2>{section.title}</h2><div className="lesson-section-actions">
+            <button type="button" className="lesson-share-trigger" onClick={() => {
+              const content = document.getElementById(section.id)?.querySelector('.prose')
+              const first = content?.querySelector('p')
+              const excerpt = (first?.textContent ?? section.summary ?? '').replace(/\s+/g, ' ').trim()
+              setShareDraft({ text: excerpt, section: section.id, label: section.title })
+            }}>✦ Share section</button>
+            {saveButton(c.id + '/' + section.id, 'Save ' + section.title)}
+          </div></div>
           <div className="prose"><Suspense fallback={<p data-loading-section role="status">Loading section…</p>}><View /></Suspense></div>
         </section>
       ),
@@ -398,7 +430,14 @@ function Lesson({
         practice={hasGuide ? { id: 'visual-guide', title: 'Try the interactive' } : { id: 'play', title: 'Try the lab' }}
         saved={state.bookmarks.includes(c.id)}
         onSave={() => state.save(c.id)}
+        onShare={() => setShareDraft({ text: c.summary, label: 'Lesson summary' })}
       />
+      <div className="lesson-selection-slot">{selectedText && <div className="lesson-selection-share">
+        <button type="button" className="lesson-share-trigger" disabled={selectedText.text.length > 220} onMouseDown={event => event.preventDefault()}
+          onClick={() => setShareDraft(selectedText)}>✦ Share highlight</button>
+        {selectedText.text.length > 220 && <span>Choose 220 characters or fewer.</span>}
+      </div>}</div>
+      <div className="lesson-share-slot">{shareDraft && <ShareStudio lesson={c} subject={subjectName(c) ?? 'Course'} draft={{ ...shareDraft, text: shareDraft.text.slice(0, 220) }} onClose={() => setShareDraft(undefined)} />}</div>
       <div className="reader-layout">
         <ReaderSidebar lesson={c} links={links} anchor={anchor ?? links[0]?.id} progress={state.reading[c.id] ?? 0} />
         <div id="notes" className="reader-flow">
