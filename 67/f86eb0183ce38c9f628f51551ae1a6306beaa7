@@ -1,0 +1,74 @@
+src/KnowledgeMap.tsx
+  h_5c67a249a9fbf4 1-2,161
+src/design-system.css
+  h_5c67a249a9fbf4 1-48
+src/labs/AdvancedNetworkCase.tsx
+  h_5c67a249a9fbf4 26,57
+src/labs/LabDirectory.tsx
+  h_5c67a249a9fbf4 1-34
+src/labs/LabSession.tsx
+  h_5c67a249a9fbf4 7,13,18,25
+src/labs/MergeSortLab.tsx
+  h_5c67a249a9fbf4 3,31-35,37-40,51-52,64-67,91,96-97
+src/labs/ProtocolTrace.tsx
+  h_5c67a249a9fbf4 77,79,89,97
+src/labs/TracePlayer.tsx
+  h_5c67a249a9fbf4 12,14,142
+src/labs/explorerRoutes.ts
+  h_5c67a249a9fbf4 33
+src/labs/lab-directory.css
+  h_5c67a249a9fbf4 1-67
+src/labs/merge-sort.css
+  h_5c67a249a9fbf4 32
+src/lesson/Engagement.tsx
+  h_5c67a249a9fbf4 1-65
+src/lesson/ShareStudio.tsx
+  h_5c67a249a9fbf4 5,121-138,152,197,200,265,279-280,287
+src/lesson/engagement.css
+  h_5c67a249a9fbf4 1-38
+src/main.tsx
+  h_5c67a249a9fbf4 9,56,62-67,69-70,195-198,215-216,236,355,357,370-371,431,445-446,458-459,465,469,475,487,489,492-495,501,507,511-514,517,520,524-527,529-530,552,569-572,576,581-588,590-596,598-599,633,639-647,676-677,693,697,704
+src/map/LearningAtlas.tsx
+  h_5c67a249a9fbf4 1-71
+src/map/LessonConnections.tsx
+  h_5c67a249a9fbf4 1-2,5,7-8,10-22
+src/map/learning-atlas.css
+  h_5c67a249a9fbf4 1-118
+src/navigation/SiteNavigation.tsx
+  h_5c67a249a9fbf4 1-112
+src/navigation/navigation.css
+  h_5c67a249a9fbf4 1-58
+src/network/NetworkJourney.tsx
+  h_5c67a249a9fbf4 193,222,312,317
+src/studio/LearningStudio.tsx
+  h_5c67a249a9fbf4 1-60
+src/studio/Planner.tsx
+  h_5c67a249a9fbf4 1-60
+src/studio/ProgressAtlas.tsx
+  h_5c67a249a9fbf4 1-75
+src/studio/ProgressPage.tsx
+  h_5c67a249a9fbf4 1-37
+src/studio/QuizExperience.tsx
+  h_5c67a249a9fbf4 1-24
+src/studio/SectionQuiz.tsx
+  h_5c67a249a9fbf4 1-11
+src/studio/activity.ts
+  h_5c67a249a9fbf4 1-3
+src/studio/progress-atlas.css
+  h_5c67a249a9fbf4 1-178
+src/studio/receipt.ts
+  h_5c67a249a9fbf4 1-11
+src/studio/studio.css
+  h_5c67a249a9fbf4 1-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "67f86eb0183ce38c9f628f51551ae1a6306beaa7",
+  "prompts": {},
+  "humans": {
+    "h_5c67a249a9fbf4": {
+      "author": "amanrai <aman.rai@boomi.com>"
+    }
+  }
+}
