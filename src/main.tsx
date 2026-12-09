@@ -253,7 +253,8 @@ function Lesson({
   const article = useRef<HTMLElement>(null)
   const [shareDraft, setShareDraft] = useState<ShareDraft>()
   const [selectedText, setSelectedText] = useState<(ShareDraft & { x: number; y: number })>()
-  const [selectionStatus, setSelectionStatus] = useState('')
+  const [selectionStatus, setSelectionStatus] = useState<'idle' | 'copied' | 'error'>('idle')
+  const copyFeedbackTimer = useRef<number | undefined>(undefined)
   useEffect(() => {
     const inspect = () => {
       const selection = window.getSelection()
@@ -267,7 +268,8 @@ function Lesson({
         return
       }
       const rect = selection.getRangeAt(0).getBoundingClientRect()
-      setSelectionStatus('')
+      window.clearTimeout(copyFeedbackTimer.current)
+      setSelectionStatus('idle')
       setSelectedText({ text, section: section.id, label: 'Selected text',
         x: Math.max(120, Math.min(window.innerWidth - 120, rect.left + rect.width / 2)),
         y: rect.top > 65 ? rect.top - 8 : rect.bottom + 48 })
@@ -286,6 +288,7 @@ function Lesson({
       document.removeEventListener('touchend', inspect)
       document.removeEventListener('keyup', onKey)
       window.removeEventListener('scroll', clearOnScroll)
+      window.clearTimeout(copyFeedbackTimer.current)
     }
   }, [])
   const target = anchor || 'opening'
@@ -451,12 +454,17 @@ function Lesson({
       <div className="lesson-selection-slot">{selectedText && <div className="lesson-selection-share"
         style={{ left: selectedText.x, top: selectedText.y }} role="toolbar" aria-label="Selected text actions"
         onMouseDown={event => event.preventDefault()} onMouseUp={event => event.stopPropagation()}>
-        <button type="button" onClick={async () => {
-          try { await navigator.clipboard.writeText(selectedText.text); setSelectionStatus('Copied') }
-          catch { setSelectionStatus('Copy unavailable') }
-        }}>Copy text</button>
+        <button type="button" className="lesson-copy-selection" aria-live="polite" onClick={async () => {
+          window.clearTimeout(copyFeedbackTimer.current)
+          try {
+            await navigator.clipboard.writeText(selectedText.text)
+            setSelectionStatus('copied')
+          } catch {
+            setSelectionStatus('error')
+          }
+          copyFeedbackTimer.current = window.setTimeout(() => setSelectionStatus('idle'), 2200)
+        }}>{selectionStatus === 'copied' ? '✓ Copied' : selectionStatus === 'error' ? 'Copy failed' : 'Copy text'}</button>
         <button type="button" className="lesson-share-trigger" onClick={() => setShareDraft(selectedText)}>✦ Share highlight</button>
-        {selectionStatus && <span role="status">{selectionStatus}</span>}
       </div>}</div>
       <div className="lesson-share-slot">{shareDraft && <ShareStudio lesson={c} subject={subjectName(c) ?? 'Course'} draft={shareDraft} onClose={() => setShareDraft(undefined)} />}</div>
       <div className="reader-layout">

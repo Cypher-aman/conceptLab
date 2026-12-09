@@ -269,3 +269,7 @@
 @media (pointer: coarse) {
   .share-format-choice span, .share-source-list label span { min-height: 44px; }
 }
+.lesson-selection-share .lesson-copy-selection {
+  min-width: 84px;
+  white-space: nowrap;
+}
