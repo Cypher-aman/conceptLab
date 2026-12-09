@@ -1,3 +1,5 @@
+@import './fonts.css';
+
 /* Paper, ink and amber match the homepage. The existing lesson instruments set their own colors. */
 body:has(.editorial-lesson-main, .editorial-course-main) {
   --paper: #f4f3ef;
@@ -21,10 +23,30 @@ body:has(.editorial-lesson-main, .editorial-course-main) {
   --lesson-practice: #1b2420;
 }
 
+/* A softer reading canvas is specific to lessons; other pages retain their theme. */
+:root[data-theme='dark'] body:has(.editorial-lesson-main) {
+  background-color: #1d1c1b;
+}
+
 .editorial-lesson-main {
-  --lesson-display: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --lesson-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --sans: 'Instrument Sans', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --lesson-text: #3a342c;
+  --lesson-text-muted: #7c7466;
+  --lesson-text-accent: #c05b3c;
+  color: var(--lesson-text);
+  font: 400 16px/1.7 var(--sans);
+  -webkit-font-smoothing: antialiased;
   width: min(1120px, calc(100% - clamp(32px, 7vw, 96px)));
   padding-top: 0;
+}
+
+:root[data-theme='dark'] .editorial-lesson-main {
+  --lesson-text: #f2ece3;
+  --lesson-text-muted: #bfb8ad;
+  --lesson-text-accent: #e8a989;
+  --lesson-body-text: #d8d2ca;
 }
 
 .lesson-opening {
@@ -45,18 +67,20 @@ body:has(.editorial-lesson-main, .editorial-course-main) {
 
 .lesson-opening .lesson-kicker,
 .editorial-lesson-main .reader-moment > span {
-  font: 600 .68rem/1.4 var(--mono);
-  letter-spacing: .12em;
+  font: 600 9.5px/1.4 var(--mono);
+  letter-spacing: .2em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--lesson-text-accent);
 }
 
 .lesson-opening .lesson-kicker { margin-top: 13px; }
 .lesson-opening h1 {
   margin: 10px auto 0;
   max-width: 19ch;
-  font: 730 clamp(2.5rem, 7.6vw, 6rem)/.98 var(--lesson-display);
-  letter-spacing: -.065em;
+  font: 700 clamp(2.1rem, 4.6vw, 3.4rem)/1.04 var(--lesson-display);
+  letter-spacing: -.045em;
+  font-variation-settings: 'wdth' 88;
+  color: var(--lesson-text);
   text-wrap: balance;
   overflow-wrap: break-word;
 }
@@ -64,7 +88,7 @@ body:has(.editorial-lesson-main, .editorial-course-main) {
 .lesson-opening .lesson-deck {
   max-width: 50ch;
   margin: 17px auto 0;
-  color: var(--muted);
+  color: var(--lesson-text-muted);
   font-size: clamp(1rem, 2vw, 1.21rem);
   line-height: 1.47;
 }
@@ -160,10 +184,34 @@ body:has(.editorial-lesson-main, .editorial-course-main) {
 .editorial-lesson-main .reader-flow .reader-moment h2,
 .editorial-lesson-main .reader-flow .chapter-heading h2,
 .editorial-lesson-main .reader-flow .reader-review h2 {
-  font: 690 clamp(1.5rem, 4vw, 2.65rem)/1.08 var(--lesson-display);
-  letter-spacing: -.05em;
+  font: 700 clamp(1.6rem, 2.6vw, 1.9rem)/1.14 var(--lesson-display);
+  letter-spacing: -.035em;
+  color: var(--lesson-text);
   text-wrap: balance;
 }
+
+.editorial-lesson-main .reader-flow .prose {
+  font: 400 18px/1.85 var(--sans);
+  color: var(--lesson-body-text, var(--lesson-text));
+}
+
+.editorial-lesson-main .reader-flow .prose :is(h2, h3, h4) {
+  font-family: var(--lesson-display);
+  font-weight: 700;
+  color: var(--lesson-text);
+  letter-spacing: -.025em;
+  line-height: 1.25;
+  margin: 1.5em 0 .45em;
+}
+
+.editorial-lesson-main .reader-flow .prose h2 { font-size: clamp(1.25rem, 1.6vw, 1.375rem); }
+.editorial-lesson-main .reader-flow .prose h3 { font-size: 1.125rem; }
+.editorial-lesson-main .reader-flow .prose h4 { font-size: 1rem; }
+.editorial-lesson-main .reader-flow .prose > :is(h2, h3, h4):first-child { margin-top: .8em; }
+.editorial-lesson-main .reader-flow .prose :is(p, ul, ol) { margin-bottom: 17px; }
+.editorial-lesson-main .reader-flow .prose p { line-height: inherit; }
+.editorial-lesson-main .reader-flow .prose :is(b, strong) { font-weight: 700; }
+.editorial-lesson-main .reader-flow .prose code { font: 500 14px var(--mono); }
 
 .editorial-lesson-main .reader-flow > * + * {
   margin-top: clamp(23px, 4vw, 42px);
