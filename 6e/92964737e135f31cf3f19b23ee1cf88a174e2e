@@ -1,0 +1,16 @@
+src/home/Hero.tsx
+  h_5c67a249a9fbf4 2,4-31,33-56,58-61,63-66,68-84
+src/home/unfold-hero.css
+  h_5c67a249a9fbf4 1-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "6e92964737e135f31cf3f19b23ee1cf88a174e2e",
+  "prompts": {},
+  "humans": {
+    "h_5c67a249a9fbf4": {
+      "author": "amanrai <aman.rai@boomi.com>"
+    }
+  }
+}
